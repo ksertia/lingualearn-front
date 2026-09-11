@@ -16,6 +16,21 @@ import type {
 } from "~/types/learning";
 import type { CreateUserPayload, UpdateUserPayload, UserFilter } from "~/types/user";
 import type { module, moduleRequest, moduleResponse } from "~/types/modules";
+import type {
+  Theme,
+  ThemeCreateRequest,
+  ThemeUpdateRequest,
+  SubTheme,
+  SubThemeCreateRequest,
+  SubThemeUpdateRequest,
+} from "~/types/theme";
+import type {
+  Content,
+  ContentCreateRequest,
+  ContentUpdateRequest,
+  BlockCreateRequest,
+  BlockUpdateRequest,
+} from "~/types/content";
 import type { StatTotalResponse, UsersTotalParams } from "~/types/dashboard";
 import type {
   CreateDiscoverSectionRequest,
@@ -358,6 +373,145 @@ class ApiService {
   async deleteModule(id: string): Promise<ApiResponse<void>> {
     return await this.api(`/v1/modules/${id}`, {
       method: "DELETE",
+    });
+  }
+
+  /* ===================== THEMES ===================== */
+
+  async getThemes(moduleId?: string): Promise<ApiResponse<Theme[]>> {
+    return await this.api("/v1/themes", {
+      query: moduleId ? { moduleId } : {},
+    });
+  }
+
+  async getThemesByModule(moduleId: string, userId?: string): Promise<ApiResponse<Theme[]>> {
+    return await this.api(`/v1/themes/module/${moduleId}`, {
+      query: userId ? { userId } : {},
+    });
+  }
+
+  async getTheme(id: string): Promise<ApiResponse<Theme>> {
+    return await this.api(`/v1/themes/${id}`);
+  }
+
+  async createTheme(data: ThemeCreateRequest): Promise<ApiResponse<Theme>> {
+    return await this.api("/v1/themes", {
+      method: "POST",
+      body: data,
+    });
+  }
+
+  async updateTheme(id: string, data: ThemeUpdateRequest): Promise<ApiResponse<Theme>> {
+    return await this.api(`/v1/themes/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+  }
+
+  async deleteTheme(id: string): Promise<ApiResponse<void>> {
+    return await this.api(`/v1/themes/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  /* ===================== SUB-THEMES ===================== */
+
+  async getSubThemes(themeId?: string): Promise<ApiResponse<SubTheme[]>> {
+    return await this.api("/v1/sub-themes", {
+      query: themeId ? { themeId } : {},
+    });
+  }
+
+  async getSubThemesByTheme(themeId: string, userId?: string): Promise<ApiResponse<SubTheme[]>> {
+    return await this.api(`/v1/sub-themes/theme/${themeId}`, {
+      query: userId ? { userId } : {},
+    });
+  }
+
+  async getSubTheme(id: string): Promise<ApiResponse<SubTheme>> {
+    return await this.api(`/v1/sub-themes/${id}`);
+  }
+
+  async createSubTheme(data: SubThemeCreateRequest): Promise<ApiResponse<SubTheme>> {
+    return await this.api("/v1/sub-themes", {
+      method: "POST",
+      body: data,
+    });
+  }
+
+  async updateSubTheme(id: string, data: SubThemeUpdateRequest): Promise<ApiResponse<SubTheme>> {
+    return await this.api(`/v1/sub-themes/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+  }
+
+  async deleteSubTheme(id: string): Promise<ApiResponse<void>> {
+    return await this.api(`/v1/sub-themes/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  /* ===================== CONTENTS ===================== */
+
+  async getContents(subThemeId?: string): Promise<ApiResponse<Content[]>> {
+    return await this.api("/v1/contents", {
+      query: subThemeId ? { subThemeId } : {},
+    });
+  }
+
+  async getContentsBySubTheme(subThemeId: string): Promise<ApiResponse<Content[]>> {
+    return await this.api(`/v1/contents/sub-theme/${subThemeId}`);
+  }
+
+  async getContent(id: string): Promise<ApiResponse<Content>> {
+    return await this.api(`/v1/contents/${id}`);
+  }
+
+  async createContent(data: ContentCreateRequest): Promise<ApiResponse<Content>> {
+    return await this.api("/v1/contents", {
+      method: "POST",
+      body: data,
+    });
+  }
+
+  async updateContent(id: string, data: ContentUpdateRequest): Promise<ApiResponse<Content>> {
+    return await this.api(`/v1/contents/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+  }
+
+  async deleteContent(id: string): Promise<ApiResponse<void>> {
+    return await this.api(`/v1/contents/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  async createContentBlock(contentId: string, data: BlockCreateRequest): Promise<ApiResponse<any>> {
+    return await this.api(`/v1/contents/${contentId}/blocks`, {
+      method: "POST",
+      body: data,
+    });
+  }
+
+  async updateContentBlock(contentId: string, blockId: string, data: BlockUpdateRequest): Promise<ApiResponse<any>> {
+    return await this.api(`/v1/contents/${contentId}/blocks/${blockId}`, {
+      method: "PATCH",
+      body: data,
+    });
+  }
+
+  async deleteContentBlock(contentId: string, blockId: string): Promise<ApiResponse<void>> {
+    return await this.api(`/v1/contents/${contentId}/blocks/${blockId}`, {
+      method: "DELETE",
+    });
+  }
+
+  async reorderContentBlocks(contentId: string, orderedIds: string[]): Promise<ApiResponse<any>> {
+    return await this.api(`/v1/contents/${contentId}/blocks/reorder`, {
+      method: "PATCH",
+      body: { orderedIds },
     });
   }
 
@@ -877,7 +1031,7 @@ class ApiService {
 
   async updateAdminSetting(key: string, value: string): Promise<{ data: { key: string; value: string } }> {
     return await this.api(`/v1/admin/settings/${key}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: { value },
     })
   }

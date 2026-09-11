@@ -9,23 +9,23 @@
         </svg>
       </button>
       <div>
-        <h1 class="page-heading">Parcours du module</h1>
-        <p class="page-sub">Gérez les parcours d'apprentissage de ce module</p>
+        <h1 class="page-heading">Thèmes du module</h1>
+        <p class="page-sub">Gérez les thèmes de ce module</p>
       </div>
     </div>
 
     <!-- Loading -->
-    <div v-if="parcoursStore.isLoading" class="state-center">
+    <div v-if="themeStore.isLoading" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement du parcours…</p>
+      <p class="state-text">Chargement des thèmes…</p>
     </div>
 
     <!-- Error -->
-    <div v-else-if="parcoursStore.error" class="error-card">
+    <div v-else-if="themeStore.error" class="error-card">
       <svg class="error-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <p class="error-title">{{ parcoursStore.error }}</p>
+      <p class="error-title">{{ themeStore.error }}</p>
       <p class="error-sub">Veuillez réessayer dans quelques instants.</p>
     </div>
 
@@ -38,24 +38,24 @@
 
       <!-- Create form -->
       <div class="card">
-        <h3 class="card-title">Ajouter un nouveau parcours</h3>
+        <h3 class="card-title">Ajouter un nouveau thème</h3>
         <div class="form-grid">
           <div class="field">
-            <label class="field-label">Titre du parcours</label>
-            <input v-model="titleInput" type="text" class="field-input" placeholder="Ex: «Parcours Débutant»" />
+            <label class="field-label">Titre du thème</label>
+            <input v-model="titleInput" type="text" class="field-input" placeholder="Ex: «Les salutations»" />
           </div>
           <div class="field">
             <label class="field-label">Description courte</label>
-            <input v-model="pathDescription" type="text" class="field-input" placeholder="Ex: Introduction aux bases..." />
+            <input v-model="descriptionInput" type="text" class="field-input" placeholder="Ex: Introduction aux bases..." />
           </div>
         </div>
-        <p v-if="errorPath" class="form-error">{{ errorPath }}</p>
+        <p v-if="errorTheme" class="form-error">{{ errorTheme }}</p>
         <div class="form-actions">
-          <button class="btn-primary" @click="addPath">
+          <button class="btn-primary" @click="addTheme">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-ico">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Créer parcours
+            Créer thème
           </button>
         </div>
       </div>
@@ -63,34 +63,46 @@
       <!-- List -->
       <div class="card card--flush">
         <div class="card-header">
-          <h3 class="card-title">Parcours existants</h3>
-          <span class="badge">{{ parcoursStore.parcours.length }}</span>
+          <h3 class="card-title">Thèmes existants</h3>
+          <span class="badge">{{ themeStore.themes.length }}</span>
         </div>
 
-        <div v-if="parcoursStore.parcours.length" class="table-wrap">
+        <div v-if="themeStore.themes.length" class="table-wrap">
           <table class="tbl">
             <thead>
               <tr>
                 <th>#</th>
                 <th>Titre</th>
                 <th>Description</th>
+                <th>Statut</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(p, index) in parcoursStore.parcours" :key="p.id">
+              <tr v-for="(t, index) in themeStore.themes" :key="t.id">
                 <td class="td-num">{{ index + 1 }}</td>
-                <td><span class="td-title">{{ p.title }}</span></td>
-                <td><span class="td-desc">{{ p.description || 'Aucune description' }}</span></td>
+                <td><span class="td-title">{{ t.title }}</span></td>
+                <td><span class="td-desc">{{ t.description || 'Aucune description' }}</span></td>
+                <td>
+                  <span class="status-badge" :class="t.isActive ? 'status-badge--on' : 'status-badge--off'">
+                    {{ t.isActive ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
                 <td>
                   <div class="row-actions">
-                    <button class="btn-action btn-action--go" @click="goToEtapes(p)">
+                    <button class="btn-action btn-action--go" @click="goToSubThemes(t)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
-                      Étapes
+                      Sous-thèmes
                     </button>
-                    <button class="btn-action btn-action--del" @click="removePath(p)">
+                    <button class="btn-action btn-action--edit" @click="openEdit(t)">
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      Modifier
+                    </button>
+                    <button class="btn-action btn-action--del" @click="removeTheme(t)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
@@ -104,16 +116,45 @@
         </div>
 
         <div v-else class="empty-state">
-          <div class="empty-icon">📋</div>
-          <p class="empty-title">Aucun parcours</p>
-          <p class="empty-sub">Créez votre premier parcours pour commencer à organiser le contenu d'apprentissage.</p>
+          <div class="empty-icon">🗂️</div>
+          <p class="empty-title">Aucun thème</p>
+          <p class="empty-sub">Créez votre premier thème pour commencer à organiser le contenu d'apprentissage.</p>
         </div>
       </div>
 
     </template>
 
+    <!-- Edit modal -->
+    <div v-if="themeToEdit" class="modal-overlay" @click.self="themeToEdit = null">
+      <div class="modal-box">
+        <div class="edit-header">
+          <p class="edit-title">Modifier le thème</p>
+          <button class="modal-close" @click="themeToEdit = null">✕</button>
+        </div>
+        <div class="form-grid form-grid--modal">
+          <div class="field">
+            <label class="field-label">Titre</label>
+            <input v-model="editTitle" type="text" class="field-input" />
+          </div>
+          <div class="field">
+            <label class="field-label">Description</label>
+            <input v-model="editDescription" type="text" class="field-input" />
+          </div>
+          <label class="field-checkbox">
+            <input type="checkbox" v-model="editIsActive" />
+            Thème actif
+          </label>
+        </div>
+        <p v-if="errorEdit" class="form-error">{{ errorEdit }}</p>
+        <div class="del-actions">
+          <button class="btn-cancel" @click="themeToEdit = null">Annuler</button>
+          <button class="btn-primary" @click="confirmEditTheme">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Delete modal -->
-    <div v-if="pathToDelete" class="modal-overlay">
+    <div v-if="themeToDelete" class="modal-overlay">
       <div class="modal-box">
         <div class="del-header">
           <div class="del-icon">
@@ -122,14 +163,14 @@
             </svg>
           </div>
           <div>
-            <p class="del-title">Supprimer le parcours</p>
+            <p class="del-title">Supprimer le thème</p>
             <p class="del-sub">Cette action est irréversible.</p>
           </div>
         </div>
-        <p class="del-msg">Voulez-vous supprimer <span class="del-name">{{ pathToDelete.title }}</span> ?</p>
+        <p class="del-msg">Voulez-vous supprimer <span class="del-name">{{ themeToDelete.title }}</span> et tous ses sous-thèmes ?</p>
         <div class="del-actions">
-          <button class="btn-cancel" @click="pathToDelete = null">Annuler</button>
-          <button class="btn-danger" @click="confirmRemovePath">Supprimer</button>
+          <button class="btn-cancel" @click="themeToDelete = null">Annuler</button>
+          <button class="btn-danger" @click="confirmRemoveTheme">Supprimer</button>
         </div>
       </div>
     </div>
@@ -140,7 +181,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useParcoursStore } from '~/stores/parcoursStore'
+import { useThemeStore } from '~/stores/themeStore'
+import type { Theme } from '~/types/theme'
 
 definePageMeta({
   layout: 'formateur'
@@ -150,18 +192,24 @@ const route = useRoute()
 const router = useRouter()
 const moduleId = route.params.id as string
 
-const parcoursStore = useParcoursStore()
+const themeStore = useThemeStore()
 
 onMounted(async () => {
-  await parcoursStore.fetchAll(moduleId)
+  await themeStore.fetchByModule(moduleId)
 })
 
 const goBack = () => router.back()
 
 const titleInput = ref('')
-const pathDescription = ref('')
-const errorPath = ref('')
-const pathToDelete = ref<any | null>(null)
+const descriptionInput = ref('')
+const errorTheme = ref('')
+const themeToDelete = ref<Theme | null>(null)
+const themeToEdit = ref<Theme | null>(null)
+const editTitle = ref('')
+const editDescription = ref('')
+const editIsActive = ref(true)
+const errorEdit = ref('')
+
 const toast = ref({ message: '', type: 'success' as 'success' | 'error' })
 
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
@@ -169,47 +217,70 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   setTimeout(() => (toast.value.message = ''), 3000)
 }
 
-const addPath = async () => {
-  errorPath.value = ''
+const addTheme = async () => {
+  errorTheme.value = ''
   if (!titleInput.value.trim()) {
-    errorPath.value = 'Le titre est obligatoire'
+    errorTheme.value = 'Le titre est obligatoire'
     return
   }
 
   try {
     const createdTitle = titleInput.value.trim()
-    await parcoursStore.create({
-      moduleId: moduleId,
+    await themeStore.createTheme({
+      moduleId,
       title: createdTitle,
-      description: pathDescription.value.trim(),
-      thumbnailUrl: "",
-      difficulty: "easy",
-      estimatedHours: 0,
-      isActive: true
+      description: descriptionInput.value.trim() || null,
     })
     titleInput.value = ''
-    pathDescription.value = ''
-    showToast(`Le parcours "${createdTitle}" a été créé avec succès.`)
+    descriptionInput.value = ''
+    showToast(`Le thème "${createdTitle}" a été créé avec succès.`)
   } catch (err: any) {
-    errorPath.value = err.message || 'Erreur lors de la création'
-    showToast(errorPath.value, 'error')
+    errorTheme.value = err.message || 'Erreur lors de la création'
+    showToast(errorTheme.value, 'error')
   }
 }
 
-const goToEtapes = (p: any) => {
-  router.push(`/module-formateur/etapes/${p.id}`)
+const goToSubThemes = (t: Theme) => {
+  router.push(`/module-formateur/sous-themes/${t.id}`)
 }
 
-const removePath = async (p: any) => {
-  pathToDelete.value = p
+const openEdit = (t: Theme) => {
+  themeToEdit.value = t
+  editTitle.value = t.title
+  editDescription.value = t.description || ''
+  editIsActive.value = t.isActive
+  errorEdit.value = ''
 }
 
-const confirmRemovePath = async () => {
-  if (!pathToDelete.value) return
-  const title = pathToDelete.value.title
-  await parcoursStore.removePath(pathToDelete.value.id)
-  pathToDelete.value = null
-  showToast(`Le parcours "${title}" a été supprimé avec succès.`)
+const confirmEditTheme = async () => {
+  if (!themeToEdit.value) return
+  if (!editTitle.value.trim()) {
+    errorEdit.value = 'Le titre est obligatoire'
+    return
+  }
+  try {
+    await themeStore.updateTheme(themeToEdit.value.id, {
+      title: editTitle.value.trim(),
+      description: editDescription.value.trim() || null,
+      isActive: editIsActive.value,
+    })
+    showToast('Le thème a été mis à jour avec succès.')
+    themeToEdit.value = null
+  } catch (err: any) {
+    errorEdit.value = err.message || 'Erreur lors de la mise à jour'
+  }
+}
+
+const removeTheme = (t: Theme) => {
+  themeToDelete.value = t
+}
+
+const confirmRemoveTheme = async () => {
+  if (!themeToDelete.value) return
+  const title = themeToDelete.value.title
+  await themeStore.deleteTheme(themeToDelete.value.id)
+  themeToDelete.value = null
+  showToast(`Le thème "${title}" a été supprimé avec succès.`)
 }
 </script>
 
@@ -337,6 +408,7 @@ const confirmRemovePath = async () => {
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+.form-grid--modal { grid-template-columns: 1fr; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field-label { font-size: 12px; font-weight: 500; color: #374151; }
 .field-input {
@@ -351,6 +423,14 @@ const confirmRemovePath = async () => {
   font-family: inherit;
 }
 .field-input:focus { border-color: #16A34A; background: #fff; }
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+}
 .form-error {
   font-size: 12px;
   color: #DC2626;
@@ -405,7 +485,17 @@ const confirmRemovePath = async () => {
 .td-num { font-size: 13px; font-weight: 600; color: #374151; width: 48px; }
 .td-title { font-size: 13px; font-weight: 600; color: #111827; }
 .td-desc { font-size: 12px; color: #6B7280; }
-.row-actions { display: flex; gap: 8px; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: inline-block;
+}
+.status-badge--on { background: rgba(22,163,74,0.1); color: #16A34A; }
+.status-badge--off { background: #F3F4F6; color: #6B7280; }
 
 .btn-action {
   display: inline-flex;
@@ -423,6 +513,8 @@ const confirmRemovePath = async () => {
 .btn-action-ico { width: 13px; height: 13px; }
 .btn-action--go { background: rgba(22,163,74,0.1); color: #15803D; }
 .btn-action--go:hover { background: rgba(22,163,74,0.18); }
+.btn-action--edit { background: rgba(37,99,235,0.08); color: #2563EB; }
+.btn-action--edit:hover { background: rgba(37,99,235,0.15); }
 .btn-action--del { background: rgba(220,38,38,0.08); color: #DC2626; }
 .btn-action--del:hover { background: rgba(220,38,38,0.14); }
 
@@ -461,6 +553,21 @@ const confirmRemovePath = async () => {
   flex-direction: column;
   gap: 16px;
 }
+.edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.edit-title { font-size: 14px; font-weight: 600; color: #111827; margin: 0; }
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #9CA3AF;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-close:hover { color: #374151; }
 .del-header { display: flex; align-items: center; gap: 12px; }
 .del-icon {
   width: 40px; height: 40px;

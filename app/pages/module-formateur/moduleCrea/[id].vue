@@ -50,7 +50,7 @@
               <th class="th">Nom</th>
               <th class="th">Niveau</th>
               <th class="th th-hide-mobile">Description</th>
-              <th class="th th-center">Parcours</th>
+              <th class="th th-center">Thèmes</th>
               <th class="th th-right">Actions</th>
             </tr>
           </thead>
@@ -73,13 +73,13 @@
 
               <!-- COUNT -->
               <td class="td td-center">
-                <span class="parcours-count">{{ parcoursCount[m.id] ?? 0 }}</span>
+                <span class="parcours-count">{{ themeCount[m.id] ?? 0 }}</span>
               </td>
 
               <!-- ACTIONS -->
               <td class="td td-right">
                 <div class="action-btns">
-                  <button class="btn-ghost-blue" @click="goToParcours(m.id)">Parcours</button>
+                  <button class="btn-ghost-blue" @click="goToThemes(m.id)">Thèmes</button>
                   <button class="btn-ghost-red" @click="removeModule(m.id)">Supprimer</button>
                 </div>
               </td>
@@ -217,7 +217,7 @@
           <!-- Body -->
           <div class="modal-body">
             <p class="delete-confirm-text">
-              Êtes-vous sûr de vouloir supprimer ce module ? Tous les parcours associés seront également supprimés.
+              Êtes-vous sûr de vouloir supprimer ce module ? Tous les thèmes associés seront également supprimés.
             </p>
           </div>
 
@@ -239,7 +239,6 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useModuleStore } from '~/stores/moduleStore'
 import { useLevelStore } from '~/stores/levelStore'
-import { useParcoursStore } from '~/stores/parcoursStore'
 import { useLanguageStore } from '~/stores/languageStore'
 import { useApiService } from '~/services/api'
 
@@ -254,7 +253,6 @@ const router = useRouter()
 /* ================= STORES ================= */
 const moduleStore = useModuleStore()
 const levelStore = useLevelStore()
-const parcoursStore = useParcoursStore()
 const languageStore = useLanguageStore()
 const apiService = useApiService()
 
@@ -263,15 +261,15 @@ const languageName = computed(() =>
 )
 
 
-// Stocke le nombre de parcours par module
-const parcoursCount = ref<Record<string, number>>({})
+// Stocke le nombre de thèmes par module
+const themeCount = ref<Record<string, number>>({})
 
 // Fonction pour récupérer les modules par langue via les niveaux
 const fetchModulesByLanguage = async (languageId: string) => {
   try {
     isFetchingModules.value = true
     moduleStore.module = []
-    parcoursCount.value = {}
+    themeCount.value = {}
 
     await levelStore.fetchLevelsByLanguage(languageId)
 
@@ -290,8 +288,7 @@ const fetchModulesByLanguage = async (languageId: string) => {
 
     moduleStore.module = allModules
 
-    await parcoursStore.fetchAll()
-    computeCounts()
+    await computeCounts(allModules)
   } catch (error) {
     console.error('Erreur lors de la récupération des modules:', error)
   } finally {
@@ -324,15 +321,19 @@ watch(() => route.params.id, async (newLanguageId) => {
 }, { immediate: false })
 
 
-// 🆕 Fonction pour charger le nombre de parcours par module
-const computeCounts = () => {
+// Fonction pour charger le nombre de thèmes par module
+const computeCounts = async (modulesList: any[]) => {
   const counts: Record<string, number> = {}
-  parcoursStore.parcours.forEach((p: any) => {
-    if (p.moduleId) {
-      counts[p.moduleId] = (counts[p.moduleId] || 0) + 1
+  await Promise.all(modulesList.map(async (m: any) => {
+    try {
+      const response = await apiService.getThemesByModule(m.id)
+      const data = (response?.data as any) ?? response
+      counts[m.id] = Array.isArray(data) ? data.length : 0
+    } catch (err) {
+      counts[m.id] = 0
     }
-  })
-  parcoursCount.value = counts
+  }))
+  themeCount.value = counts
 }
 
 /* ================= DATA ================= */
@@ -374,13 +375,13 @@ const goBack = () => {
 }
 
 /**
- * Navigation vers les parcours
+ * Navigation vers les thèmes
  * IMPORTANT :
  * → on passe l'ID DU MODULE
  */
-const goToParcours = (moduleId: string) => {
+const goToThemes = (moduleId: string) => {
   router.push({
-    path: `/module-formateur/parcours/${moduleId}`
+    path: `/module-formateur/themes/${moduleId}`
   })
 }
 

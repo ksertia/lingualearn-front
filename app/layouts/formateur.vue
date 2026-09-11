@@ -85,9 +85,9 @@ const pageTitle = computed(() => {
   if (route.path === '/module-formateur') return 'Langues'
   if (route.path.startsWith('/module-formateur/learner')) return 'Apprenants'
   if (route.path.startsWith('/module-formateur/moduleCrea')) return 'Modules'
-  if (route.path.startsWith('/module-formateur/parcours')) return 'Parcours'
-  if (route.path.startsWith('/module-formateur/etapes/edit')) return 'Modifier l\'étape'
-  if (route.path.startsWith('/module-formateur/etapes')) return 'Étapes'
+  if (route.path.startsWith('/module-formateur/themes')) return 'Thèmes'
+  if (route.path.startsWith('/module-formateur/sous-themes')) return 'Sous-thèmes'
+  if (route.path.startsWith('/module-formateur/contents')) return 'Contenus'
   return 'Formateur'
 })
 </script>
