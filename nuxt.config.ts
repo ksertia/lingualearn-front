@@ -22,9 +22,17 @@ export default defineNuxtConfig({
       sourcemap: false,
     },
   },
+  // Le navigateur appelle l'API en same-origin (HTTPS) ; le serveur Nuxt relaie vers le backend HTTP.
+  // Évite l'erreur "Mixed Content". Cible modifiable via API_PROXY_TARGET.
+  routeRules: {
+    '/api/v1/**': {
+      proxy: `${process.env.API_PROXY_TARGET || 'http://213.32.120.11:4001'}/api/v1/**`,
+    },
+  },
   runtimeConfig: {
     public: {
-      apiBase: '',
+      // Relatif par défaut. Ne pas définir NUXT_PUBLIC_API_BASE avec une URL http:// en prod.
+      apiBase: '/api/v1',
       discoverApiBase: '',
     },
     apiSecret: '',
