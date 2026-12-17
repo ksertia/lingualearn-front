@@ -113,6 +113,36 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     }
   };
 
+  const fetchLanguagePreview = async (code: string): Promise<any> => {
+    try {
+      const response = await api.getDiscoverLanguagePreview(code);
+      return extractPayload(response);
+    } catch {
+      error.value = "Erreur lors du chargement de l'aperçu";
+      return null;
+    }
+  };
+
+  const fetchLanguageDemo = async (code: string): Promise<any> => {
+    try {
+      const response = await api.getDiscoverLanguageDemo(code);
+      return extractPayload(response);
+    } catch {
+      error.value = "Erreur lors du chargement de la démonstration";
+      return null;
+    }
+  };
+
+  const tryDemo = async (contentId: string, answer: string | any[]) => {
+    try {
+      const response = await api.tryDiscoverDemo(contentId, answer);
+      return extractPayload(response);
+    } catch {
+      error.value = "Erreur lors de la tentative de démonstration";
+      return null;
+    }
+  };
+
   const createSession = async (payload: Record<string, any> = {}) => {
     isCreatingSession.value = true;
     error.value = null;
@@ -467,6 +497,9 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     isLoadingScore,
     error,
     fetchLanguages,
+    fetchLanguagePreview,
+    fetchLanguageDemo,
+    tryDemo,
     createSession,
     fetchScore,
 

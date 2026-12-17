@@ -1,339 +1,313 @@
-<script setup lang="ts">
-import DiscoverySectionForm from '~/components/gestionnaire/Discoverysectionform.vue'
-import { useDiscoveryStore } from '~/stores/discoveryStore'
-
-definePageMeta({ layout: 'gestionnaire' })
-
-const store = useDiscoveryStore()
-
-const showForm = ref(false)
-const editingSectionId = ref<string | null>(null)
-const sectionToDeleteId = ref<string | null>(null)
-const toast = ref<{ show: boolean; message: string; type: 'success' | 'error' }>({ show: false, message: '', type: 'success' })
-
-const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  toast.value = { show: true, message, type }
-  setTimeout(() => { toast.value.show = false }, 3000)
-}
-
-const loadSections = async () => {
-  try { await store.fetchAdminSections() }
-  catch { showToast(store.adminError ?? 'Erreur lors du chargement', 'error') }
-}
-
-const startCreating = () => { editingSectionId.value = null; showForm.value = true }
-const startEditing  = (id: string) => { editingSectionId.value = id; showForm.value = true }
-const resetForm     = () => { showForm.value = false; editingSectionId.value = null }
-
-const handleSaved = async () => {
-  resetForm()
-  await loadSections()
-  showToast('Section enregistrée avec succès')
-}
-
-const deleteSection = (id: string) => { sectionToDeleteId.value = id }
-
-const confirmDeleteSection = async () => {
-  if (!sectionToDeleteId.value) return
-  const success = await store.deleteAdminSection(sectionToDeleteId.value)
-  showToast(success ? 'Section supprimée avec succès.' : (store.adminError ?? 'Erreur lors de la suppression'), success ? 'success' : 'error')
-  sectionToDeleteId.value = null
-}
-
-const sectionTypeLabel = (type: string) => {
-  const map: Record<string, string> = { audio: 'Audio', video: 'Vidéo', qcm: 'QCM', dragdrop: 'Glisser-déposer', lesson: 'Cours', exercise: 'Quiz' }
-  return map[type] ?? type
-}
-
-const sectionTypeIcon = (type: string) => {
-  const map: Record<string, string> = { audio: '🎵', video: '🎬', qcm: '☑️', dragdrop: '🔀', lesson: '📖', exercise: '✏️' }
-  return map[type] ?? '📄'
-}
-
-const sectionTypeColor = (type: string) => {
-  const map: Record<string, string> = {
-    audio: 'tag--blue', video: 'tag--purple', qcm: 'tag--orange',
-    dragdrop: 'tag--green', lesson: 'tag--indigo', exercise: 'tag--amber',
-  }
-  return map[type] ?? 'tag--gray'
-}
-
-const sectionCardClass = (type: string) => {
-  const map: Record<string, string> = {
-    audio: 'scard--blue', video: 'scard--purple', qcm: 'scard--orange',
-    dragdrop: 'scard--green', lesson: 'scard--indigo', exercise: 'scard--amber',
-  }
-  return map[type] ?? 'scard--gray'
-}
-
-onMounted(loadSections)
-</script>
-
 <template>
   <div class="page-root">
-
-    <!-- Hero -->
     <div class="page-hero">
       <div>
         <h1 class="page-heading">Découverte</h1>
-        <p class="page-sub">Créez et gérez les sections de découverte affichées aux utilisateurs</p>
+        <p class="page-sub">Explorez l’aperçu pédagogique et le contenu de démonstration des langues.</p>
       </div>
-      <button v-if="!showForm" class="btn-new" @click="startCreating">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-        </svg>
-        Nouvelle section
-      </button>
     </div>
 
-    <!-- Form -->
-    <Transition name="disc-form">
-      <div v-if="showForm" class="form-wrap">
-        <DiscoverySectionForm
-          :section-id="editingSectionId ?? undefined"
-          @cancel="resetForm"
-          @saved="handleSaved"
-        />
-      </div>
-    </Transition>
+    <div v-if="store.isLoadingLanguages" class="state-card">
+      <div class="spinner"></div>
+      <p>Chargement des langues…</p>
+    </div>
 
-    <!-- Sections list -->
-    <template v-if="!showForm">
+    <template v-else>
+      <div v-if="store.error" class="error-card">{{ store.error }}</div>
 
-      <!-- Loading -->
-      <div v-if="store.isLoadingAdminSections" class="state-center">
-        <div class="spinner"></div>
-        <p class="state-text">Chargement des sections…</p>
-      </div>
-
-      <!-- Empty -->
-      <div v-else-if="store.adminSections.length === 0" class="empty-card">
-        <div class="empty-icon">📚</div>
-        <p class="empty-title">Aucune section pour le moment</p>
-        <p class="empty-sub">Créez une première section pour commencer</p>
-        <button class="btn-new" @click="startCreating">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-          </svg>
-          Créer une section
-        </button>
-      </div>
-
-      <!-- Grid -->
-      <div v-else class="sections-grid">
-          <div
-            v-for="section in store.adminSections"
-            :key="section.id"
-            class="section-card"
-            :class="sectionCardClass(section.type)"
+      <div v-if="languages.length" class="layout">
+        <aside class="language-panel">
+          <div class="panel-heading">
+            <h2>Langues</h2>
+            <span>{{ languages.length }}</span>
+          </div>
+          <button
+            v-for="language in languages"
+            :key="language.id || language.code"
+            type="button"
+            class="language-item"
+            :class="{ active: selectedCode === language.code }"
+            @click="selectLanguage(language)"
           >
-            <!-- Top row -->
-            <div class="section-top">
-              <span class="tag" :class="sectionTypeColor(section.type)">
-                {{ sectionTypeIcon(section.type) }} {{ sectionTypeLabel(section.type) }}
-              </span>
-              <span class="section-count" :class="section.contents?.length ? 'section-count--on' : 'section-count--off'">
-                {{ section.contents?.length ?? 0 }}
-              </span>
-            </div>
+            <span class="language-avatar">{{ language.code?.slice(0, 2) }}</span>
+            <span class="language-text">
+              <strong>{{ language.name || language.code }}</strong>
+              <small>{{ language.code }}</small>
+            </span>
+          </button>
+        </aside>
 
-            <!-- Title -->
-            <h3 class="section-title">{{ section.title }}</h3>
-
-            <!-- Actions -->
-            <div class="section-actions">
-              <button class="btn-edit" @click="startEditing(section.id!)">Éditer</button>
-              <button class="btn-del" :disabled="store.isDeletingAdminSection" @click="deleteSection(section.id!)">Supprimer</button>
-            </div>
+        <main class="content-panel">
+          <div v-if="!selectedCode" class="placeholder">
+            <div class="placeholder-icon">◎</div>
+            <h2>Sélectionnez une langue</h2>
+            <p>Choisissez une langue pour consulter son programme et sa démonstration.</p>
           </div>
-        </div>
 
+          <div v-else-if="loadingDetail" class="state-card">
+            <div class="spinner"></div>
+            <p>Chargement de l’aperçu…</p>
+          </div>
+
+          <template v-else>
+            <section v-if="preview" class="language-summary">
+              <div class="summary-icon">{{ preview.code?.slice(0, 2) }}</div>
+              <div>
+                <span class="eyebrow">Langue</span>
+                <h2>{{ preview.name || selectedLanguage?.name }}</h2>
+                <p>{{ preview.description || selectedLanguage?.description || 'Aucune description disponible.' }}</p>
+              </div>
+            </section>
+
+            <section class="section-block">
+              <div class="section-title">
+                <div>
+                  <span class="eyebrow">Aperçu pédagogique</span>
+                  <h2>Programme de la langue</h2>
+                </div>
+                <span class="count">{{ previewLevels.length }} niveau(x)</span>
+              </div>
+
+              <div v-if="previewLevels.length" class="levels">
+                <article v-for="level in previewLevels" :key="level.id" class="level-card">
+                  <div class="level-head">
+                    <span class="level-code">{{ level.code || level.index + 1 }}</span>
+                    <div>
+                      <h3>{{ level.name }}</h3>
+                      <p>{{ level.description || 'Aucune description.' }}</p>
+                    </div>
+                  </div>
+                  <div v-if="level.themes?.length" class="themes">
+                    <div v-for="theme in level.themes" :key="theme.id" class="theme">
+                      <span class="theme-number">{{ (theme.index ?? 0) + 1 }}</span>
+                      <div>
+                        <strong>{{ theme.title }}</strong>
+                        <p>{{ theme.description || 'Aucune description.' }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <p v-else class="muted">Aucun thème dans ce niveau.</p>
+                </article>
+              </div>
+              <div v-else class="empty-inline">Aucun niveau disponible.</div>
+            </section>
+
+            <section class="section-block demo-block">
+              <div class="section-title">
+                <div>
+                  <span class="eyebrow">Contenu public</span>
+                  <h2>Démonstration</h2>
+                </div>
+                <span v-if="demoSubTheme" class="demo-badge">Démonstration</span>
+              </div>
+
+              <template v-if="demoSubTheme">
+                <div class="demo-context">
+                  <div>
+                    <span>Sous-thème</span>
+                    <strong>{{ demoSubTheme.title }}</strong>
+                  </div>
+                  <div v-if="demoSubTheme.description">
+                    <span>Description</span>
+                    <p>{{ demoSubTheme.description }}</p>
+                  </div>
+                </div>
+
+                <div v-if="demoCourses.length" class="contents">
+                  <article v-for="content in demoCourses" :key="content.id" class="content-card">
+                    <div class="content-head">
+                      <span class="content-type">Cours</span>
+                      <h3>{{ content.title }}</h3>
+                    </div>
+                    <p v-if="content.summary" class="content-summary">{{ content.summary }}</p>
+                    <div v-if="content.blocks?.length" class="blocks">
+                      <div v-for="block in sortedBlocks(content.blocks)" :key="block.id" class="block">
+                        <span>{{ block.caption || block.sectionType }}</span>
+                        <p>{{ block.content }}</p>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div v-if="demoExercises.length" class="exercise-section">
+                  <h3>Exercices de démonstration</h3>
+                  <article v-for="exercise in demoExercises" :key="exercise.id" class="exercise-card">
+                    <div>
+                      <span class="content-type exercise">Exercice</span>
+                      <h4>{{ exercise.title }}</h4>
+                    </div>
+                    <p v-if="exercise.statement" class="exercise-statement">{{ exercise.statement }}</p>
+                    <p class="question">{{ exercise.question }}</p>
+                    <div class="answers">
+                      <label v-for="answerOption in exercise.possibleAnswers || []" :key="answerOption" class="answer">
+                        <input v-model="exerciseAnswers[exercise.id]" type="radio" :value="answerOption" />
+                        <span>{{ answerOption }}</span>
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      class="try-button"
+                      :disabled="!exerciseAnswers[exercise.id]"
+                      @click="tryExercise(exercise)"
+                    >
+                      Tester la réponse
+                    </button>
+                    <div v-if="attemptResults[exercise.id]" class="attempt-result" :class="attemptResults[exercise.id].isCorrect ? 'correct' : 'incorrect'">
+                      {{ attemptResults[exercise.id].isCorrect ? 'Bonne réponse' : 'Réponse incorrecte' }}
+                      <p v-if="attemptResults[exercise.id].explanation">{{ attemptResults[exercise.id].explanation }}</p>
+                    </div>
+                  </article>
+                </div>
+              </template>
+              <p v-else class="empty-inline">Aucune démonstration disponible pour cette langue.</p>
+            </section>
+          </template>
+        </main>
+      </div>
+      <div v-else class="empty-card">Aucune langue disponible à la découverte.</div>
     </template>
-
-    <!-- Confirm delete modal -->
-    <Teleport to="body">
-      <div v-if="sectionToDeleteId" class="modal-overlay" @click.self="sectionToDeleteId = null">
-        <div class="modal-box">
-          <h3 class="modal-title">Supprimer cette section ?</h3>
-          <p class="modal-msg">La section et ses contenus seront définitivement supprimés.</p>
-          <div class="modal-actions">
-            <button class="btn-cancel" @click="sectionToDeleteId = null">Annuler</button>
-            <button class="btn-danger" @click="confirmDeleteSection">Supprimer</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
-    <!-- Toast -->
-    <Transition name="toast">
-      <div v-if="toast.show" class="page-toast" :class="toast.type === 'success' ? 'page-toast--ok' : 'page-toast--err'">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path v-if="toast.type === 'success'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          <path v-else stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        {{ toast.message }}
-      </div>
-    </Transition>
-
   </div>
 </template>
 
+<script setup lang="ts">
+import { useDiscoveryStore } from "~/stores/discoveryStore";
+
+definePageMeta({ layout: "gestionnaire" });
+
+const store = useDiscoveryStore();
+const selectedCode = ref("");
+const selectedLanguage = ref<any>(null);
+const preview = ref<any>(null);
+const demo = ref<any>(null);
+const loadingDetail = ref(false);
+const exerciseAnswers = ref<Record<string, string>>({});
+const attemptResults = ref<Record<string, any>>({});
+
+const languages = computed(() => store.languages);
+const previewLevels = computed(() => preview.value?.levels || []);
+const demoSubTheme = computed(() => demo.value?.subTheme || null);
+const demoContents = computed(() => Array.isArray(demo.value?.contents) ? demo.value.contents : []);
+const demoCourses = computed(() => demoContents.value.filter((content: any) => content.contentType === "course"));
+const demoExercises = computed(() => demoContents.value.filter((content: any) => content.contentType === "exercise"));
+
+const sortedBlocks = (blocks: any[] = []) =>
+  [...blocks].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+
+const selectLanguage = async (language: any) => {
+  selectedCode.value = language.code;
+  selectedLanguage.value = language;
+  preview.value = null;
+  demo.value = null;
+  exerciseAnswers.value = {};
+  attemptResults.value = {};
+  loadingDetail.value = true;
+
+  const [previewResult, demoResult] = await Promise.all([
+    store.fetchLanguagePreview(language.code),
+    store.fetchLanguageDemo(language.code),
+  ]);
+  preview.value = previewResult;
+  demo.value = demoResult;
+  loadingDetail.value = false;
+};
+
+const tryExercise = async (exercise: any) => {
+  const answer = exerciseAnswers.value[exercise.id];
+  if (!exercise.id || !answer) return;
+  const result = await store.tryDemo(exercise.id, answer);
+  if (result) attemptResults.value[exercise.id] = result;
+};
+
+onMounted(async () => {
+  await store.fetchLanguages();
+});
+</script>
+
 <style scoped>
-.page-root { padding: 32px; display: flex; flex-direction: column; gap: 20px; }
-
-.page-hero { display: flex; align-items: center; justify-content: space-between; }
-.page-heading { font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.03em; }
-.page-sub { font-size: 13px; color: #9CA3AF; margin-top: 3px; }
-
-.btn-new {
-  display: flex; align-items: center; gap: 7px;
-  padding: 8px 14px;
-  background: #16A34A; color: white;
-  border: none; border-radius: 8px;
-  font-size: 13px; font-weight: 500; cursor: pointer;
-  box-shadow: 0 1px 3px rgba(22,163,74,.3);
-  transition: background 0.15s;
-}
-.btn-new:hover { background: #15803D; }
-
-.form-wrap {
-  background: #FFFFFF;
-  border-radius: 14px; overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.06);
-}
-
-/* States */
-.state-center {
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; padding: 80px 0; gap: 12px;
-}
-.spinner {
-  width: 28px; height: 28px;
-  border: 2.5px solid #E5E7EB; border-top-color: #16A34A;
-  border-radius: 50%; animation: spin 0.7s linear infinite;
-}
+.page-root { padding: 32px; }
+.page-hero { margin-bottom: 24px; }
+.page-heading { margin: 0; font-size: 22px; font-weight: 700; color: #111827; }
+.page-sub { margin: 4px 0 0; color: #9ca3af; font-size: 13px; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+.language-panel, .content-panel { background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+.language-panel { padding: 16px; position: sticky; top: 20px; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.panel-heading h2 { margin: 0; font-size: 15px; }
+.panel-heading span { background: #f1f5f9; color: #64748b; border-radius: 999px; padding: 3px 8px; font-size: 12px; }
+.language-item { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 9px; margin-bottom: 6px; cursor: pointer; text-align: left; }
+.language-item:hover { background: #f8fafc; }
+.language-item.active { background: #f0fdf4; border-color: #bbf7d0; }
+.language-avatar, .summary-icon { display: grid; place-items: center; background: #16a34a; color: white; border-radius: 10px; font-weight: 700; text-transform: uppercase; flex-shrink: 0; }
+.language-avatar { width: 38px; height: 38px; font-size: 12px; }
+.language-text { display: flex; flex-direction: column; min-width: 0; }
+.language-text strong { color: #111827; font-size: 13px; }
+.language-text small { color: #94a3b8; }
+.content-panel { overflow: hidden; }
+.language-summary { display: flex; gap: 16px; padding: 24px; background: linear-gradient(135deg,#f0fdf4,#fff); border-bottom: 1px solid #e5e7eb; }
+.summary-icon { width: 54px; height: 54px; font-size: 16px; }
+.language-summary h2 { margin: 3px 0 6px; font-size: 21px; }
+.language-summary p { max-width: 800px; color: #64748b; line-height: 1.6; font-size: 13px; }
+.eyebrow { color: #16a34a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.section-block { padding: 24px; border-bottom: 1px solid #edf0f2; }
+.section-block:last-child { border-bottom: 0; }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.section-title h2 { margin: 3px 0 0; font-size: 17px; }
+.count, .demo-badge { color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 5px 9px; font-size: 11px; }
+.demo-badge { color: #15803d; background: #dcfce7; }
+.levels { display: grid; gap: 12px; }
+.level-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+.level-head { display: flex; gap: 12px; align-items: flex-start; }
+.level-code { min-width: 38px; height: 38px; display: grid; place-items: center; background: #eff6ff; color: #2563eb; border-radius: 9px; font-size: 12px; font-weight: 700; }
+.level-head h3 { margin: 0 0 4px; font-size: 15px; }
+.level-head p, .theme p { color: #64748b; font-size: 12px; line-height: 1.5; margin: 0; }
+.themes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 14px; padding-left: 50px; }
+.theme { display: flex; gap: 8px; padding: 10px; background: #f8fafc; border-radius: 9px; }
+.theme strong { font-size: 12px; }
+.theme-number { color: #16a34a; font-size: 11px; font-weight: 700; }
+.muted { color: #94a3b8; font-size: 12px; }
+.demo-context { display: grid; grid-template-columns: 220px 1fr; gap: 16px; background: #f8fafc; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.demo-context span { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+.demo-context strong { font-size: 14px; }
+.demo-context p { color: #64748b; font-size: 12px; margin: 0; }
+.contents { display: grid; gap: 12px; }
+.content-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+.content-head { display: flex; align-items: center; gap: 10px; }
+.content-head h3 { margin: 0; font-size: 15px; }
+.content-type { background: #dcfce7; color: #15803d; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 700; }
+.content-type.exercise { background: #ffedd5; color: #c2410c; }
+.content-summary { color: #64748b; font-size: 13px; }
+.blocks { display: grid; gap: 8px; }
+.block { border-left: 3px solid #86efac; background: #f8fafc; padding: 10px 12px; }
+.block span { color: #16a34a; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.block p { color: #475569; font-size: 12px; line-height: 1.55; margin: 3px 0 0; }
+.exercise-section { margin-top: 20px; }
+.exercise-section > h3 { font-size: 15px; }
+.exercise-card { border: 1px solid #fed7aa; border-radius: 12px; padding: 16px; margin-top: 10px; }
+.exercise-card h4 { display: inline; margin-left: 8px; font-size: 14px; }
+.exercise-statement { color: #64748b; font-size: 12px; }
+.question { font-weight: 600; font-size: 13px; }
+.answers { display: grid; gap: 7px; }
+.answer { display: flex; align-items: center; gap: 8px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+.try-button { margin-top: 10px; border: 0; background: #16a34a; color: white; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+.try-button:disabled { opacity: .45; cursor: not-allowed; }
+.attempt-result { margin-top: 10px; border-radius: 8px; padding: 10px; font-size: 12px; font-weight: 700; }
+.attempt-result.correct { background: #dcfce7; color: #166534; }
+.attempt-result.incorrect { background: #fee2e2; color: #991b1b; }
+.attempt-result p { margin: 4px 0 0; font-weight: 400; }
+.placeholder, .state-card, .empty-card, .empty-inline { text-align: center; color: #64748b; }
+.placeholder { padding: 90px 20px; }
+.placeholder-icon { color: #16a34a; font-size: 44px; }
+.placeholder h2 { color: #111827; }
+.state-card { padding: 60px; }
+.spinner { width: 26px; height: 26px; border: 3px solid #e5e7eb; border-top-color: #16a34a; border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 10px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.state-text { font-size: 13px; color: #9CA3AF; }
-
-.empty-card {
-  display: flex; flex-direction: column; align-items: center;
-  padding: 64px 32px; gap: 10px;
-  background: #FFFFFF;
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.06);
-  text-align: center;
+.error-card { background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 10px; margin-bottom: 16px; }
+.empty-card { background: white; border-radius: 14px; padding: 60px; }
+.empty-inline { padding: 18px; background: #f8fafc; border-radius: 10px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .language-panel { position: static; }
+  .themes { grid-template-columns: 1fr; padding-left: 0; }
+  .demo-context { grid-template-columns: 1fr; }
 }
-.empty-icon  { font-size: 40px; }
-.empty-title { font-size: 15px; font-weight: 600; color: #111827; }
-.empty-sub   { font-size: 13px; color: #9CA3AF; margin-bottom: 6px; }
-
-/* Grid */
-.sections-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-
-.section-card {
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 18px 20px;
-  background: #FFFFFF;
-  border-radius: 12px;
-  border-left: 3px solid transparent;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.06);
-  transition: box-shadow 0.2s, transform 0.2s;
-}
-.section-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.07);
-}
-
-/* Colored left borders by type */
-.scard--blue   { border-left-color: #2563EB; }
-.scard--purple { border-left-color: #7C3AED; }
-.scard--orange { border-left-color: #C2410C; }
-.scard--green  { border-left-color: #16A34A; }
-.scard--indigo { border-left-color: #4338CA; }
-.scard--amber  { border-left-color: #B45309; }
-.scard--gray   { border-left-color: #6B7280; }
-
-.section-top { display: flex; align-items: center; justify-content: space-between; }
-
-/* Content count badge */
-.section-count {
-  font-size: 12px; font-weight: 700;
-  width: 24px; height: 24px; border-radius: 6px;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.section-count--on  { background: #EFF6FF; color: #2563EB; }
-.section-count--off { background: #F3F4F6; color: #9CA3AF; }
-
-.tag {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 10px; border-radius: 100px;
-  font-size: 11.5px; font-weight: 600;
-}
-.tag--blue   { background: #EFF6FF; color: #1D4ED8; }
-.tag--purple { background: #F5F3FF; color: #7C3AED; }
-.tag--orange { background: #FFF7ED; color: #C2410C; }
-.tag--green  { background: #F0FDF4; color: #15803D; }
-.tag--indigo { background: #EEF2FF; color: #4338CA; }
-.tag--amber  { background: #FFFBEB; color: #B45309; }
-.tag--gray   { background: #F9FAFB; color: #6B7280; }
-
-.section-title { font-size: 14px; font-weight: 600; color: #111827; line-height: 1.45; }
-
-
-.section-actions {
-  display: flex; gap: 8px;
-  padding-top: 10px; margin-top: 2px;
-  border-top: 1px solid #F3F4F6;
-}
-.btn-edit {
-  flex: 1; height: 32px; font-size: 12.5px; font-weight: 500;
-  color: #2563EB; background: #EFF6FF; border: none; border-radius: 7px; cursor: pointer;
-  transition: background 0.12s;
-}
-.btn-edit:hover { background: #DBEAFE; }
-
-.btn-del {
-  height: 32px; padding: 0 12px; font-size: 12.5px; font-weight: 500;
-  color: #DC2626; background: #FEF2F2; border: none; border-radius: 7px; cursor: pointer;
-  transition: background 0.12s;
-}
-.btn-del:hover { background: #FEE2E2; }
-.btn-del:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Modal */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 60;
-  background: rgba(0,0,0,0.35); backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
-}
-.modal-box {
-  background: white; border-radius: 14px; padding: 28px; max-width: 400px; width: 100%;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(17,24,39,0.06);
-}
-.modal-title { font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 8px; }
-.modal-msg   { font-size: 13px; color: #6B7280; line-height: 1.6; margin-bottom: 20px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.btn-cancel { height: 34px; padding: 0 14px; font-size: 13px; font-weight: 500; color: #6B7280; background: none; border: none; border-radius: 7px; cursor: pointer; transition: background 0.12s; }
-.btn-cancel:hover { background: #F3F4F6; }
-.btn-danger { height: 34px; padding: 0 18px; font-size: 13px; font-weight: 500; color: white; background: #DC2626; border: none; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
-.btn-danger:hover { background: #B91C1C; }
-
-/* Toast */
-.page-toast {
-  position: fixed; bottom: 24px; right: 24px; z-index: 60;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-}
-.page-toast--ok  { background: #16A34A; color: white; }
-.page-toast--err { background: #DC2626; color: white; }
-.toast-enter-active, .toast-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(6px); }
-
-.disc-form-enter-active, .disc-form-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.disc-form-enter-from, .disc-form-leave-to { opacity: 0; transform: translateY(-8px); }
 </style>

@@ -156,7 +156,7 @@ export const useContenuStore = defineStore('contenu', () => {
   })
 
   // Action: Récupérer les modules (contenus) par langue via les niveaux
-  async function fetchContenus() {
+  async function fetchContenusLegacy() {
     isLoading.value = true
     error.value = null
 
@@ -297,8 +297,89 @@ export const useContenuStore = defineStore('contenu', () => {
     }
   }
 
+  async function fetchContenus() {
+    isLoading.value = true
+    error.value = null
+
+    const extractArray = (response: any, keys: string[]): any[] => {
+      const data = response?.data ?? response
+      for (const key of keys) {
+        if (Array.isArray(data?.[key])) return data[key]
+        if (Array.isArray(response?.[key])) return response[key]
+      }
+      if (Array.isArray(data)) return data
+      if (Array.isArray(response)) return response
+      return []
+    }
+
+    try {
+      const [contentsResponse, subThemesResponse, themesResponse, languagesResponse] = await Promise.all([
+        apiService.getContents(undefined, { page: 1, limit: 20 }),
+        apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
+        apiService.getThemes(undefined, { page: 1, limit: 20 }),
+        apiService.getLanguages(),
+      ])
+
+      const [levelsResponse] = await Promise.all([apiService.getLevels()])
+      const contents = extractArray(contentsResponse, ['contents', 'items'])
+      const subThemes = extractArray(subThemesResponse, ['subThemes', 'sub_themes', 'items'])
+      const themes = extractArray(themesResponse, ['themes', 'items'])
+      const languages = extractArray(languagesResponse, ['languages', 'items'])
+      const levels = extractArray(levelsResponse, ['levels', 'items'])
+
+      const subThemeById = new Map(subThemes.map((item: any) => [String(item.id), item]))
+      const themeById = new Map(themes.map((item: any) => [String(item.id), item]))
+      const levelById = new Map(levels.map((item: any) => [String(item.id), item]))
+      const languageById = new Map(languages.map((item: any) => [String(item.id), item]))
+
+      contenus.value = contents.map((content: any) => {
+        const subThemeId = String(content.subThemeId || content.subTheme?.id || '')
+        const subTheme = subThemeById.get(subThemeId)
+        const themeId = String(content.themeId || subTheme?.themeId || '')
+        const theme = themeById.get(themeId)
+        const levelId = String(content.levelId || theme?.levelId || '')
+        const level = levelById.get(levelId)
+        const languageId = String(content.languageId || level?.languageId || '')
+        const language = languageById.get(languageId)
+
+        return {
+          id: String(content.id),
+          title: content.title || subTheme?.title || 'Contenu sans titre',
+          description: content.summary || content.description || subTheme?.description || '',
+          type: content.contentType === 'exercise' ? 'exercise' : 'course',
+          status: content.isActive === false ? 'disabled' : 'active',
+          language: {
+            id: languageId,
+            name: language?.name || 'Inconnue',
+            code: language?.code || '',
+          },
+          level: {
+            id: levelId,
+            name: level?.name || 'Inconnu',
+            code: level?.code || '',
+          },
+          module: {
+            id: themeId,
+            title: theme?.title || subTheme?.title || 'Thème',
+          },
+          auteur: { id: 'system', firstName: 'Admin', lastName: 'System', email: '' },
+          createdAt: content.createdAt || new Date().toISOString(),
+          publishedAt: content.updatedAt || content.createdAt || new Date().toISOString(),
+          stats: { enrolledCount: 0, completionRate: 0, averageScore: 0, reportsCount: 0 },
+        } as Contenu
+      })
+
+      pagination.value.total = contenus.value.length
+      pagination.value.totalPages = Math.ceil(contenus.value.length / pagination.value.limit)
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Erreur lors de la récupération des contenus'
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   // Action: Récupérer les détails d'un module (parcours + étapes)
-  async function fetchModuleDetails(moduleId: string) {
+  async function fetchModuleDetailsLegacy(moduleId: string) {
     isLoading.value = true
     error.value = null
     const targetModuleId = String(moduleId).trim();
@@ -382,6 +463,32 @@ export const useContenuStore = defineStore('contenu', () => {
     }
   }
 
+  async function fetchModuleDetails(contentId: string) {
+    isLoading.value = true
+    error.value = null
+    selectedModuleDetails.value = { parcours: [], steps: {} }
+
+    try {
+      const response: any = await apiService.getContent(contentId)
+      const data = response?.data ?? response
+      const content = data?.content ?? data?.data ?? data
+      if (!content?.id) return
+
+      const pseudoPath = {
+        id: content.id,
+        title: content.title || 'Contenu',
+        description: content.summary || content.description || '',
+      } as LearningPath
+
+      selectedModuleDetails.value.parcours = [pseudoPath]
+      selectedModuleDetails.value.steps[content.id] = []
+    } catch (err: any) {
+      error.value = err?.data?.message || err?.message || 'Erreur lors du chargement du contenu'
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   function setSort(field: ContenuSortField, order: ContenuSortOrder) {
     sort.value = { field, order }
   }
@@ -392,8 +499,7 @@ export const useContenuStore = defineStore('contenu', () => {
 
   async function disableContenu(id: string, reason?: string) {
     try {
-      // On suppose que désactiver un contenu = désactiver le module
-      const res = await apiService.updateModule(id, { isActive: false } as any)
+      const res = await apiService.updateContent(id, { isActive: false })
       if (res.success) {
         const c = contenus.value.find(item => item.id === id)
         if (c) {
@@ -401,7 +507,7 @@ export const useContenuStore = defineStore('contenu', () => {
           c.disabledByGestionnaire = true
           c.disabledReason = reason
         }
-        return { success: true, message: 'Module désactivé' }
+        return { success: true, message: 'Contenu désactivé' }
       }
       return { success: false, message: res.message || 'Erreur' }
     } catch (err) {
@@ -411,7 +517,7 @@ export const useContenuStore = defineStore('contenu', () => {
 
   async function enableContenu(id: string) {
     try {
-      const res = await apiService.updateModule(id, { isActive: true } as any)
+      const res = await apiService.updateContent(id, { isActive: true })
       if (res.success) {
         const c = contenus.value.find(item => item.id === id)
         if (c) {
@@ -419,7 +525,7 @@ export const useContenuStore = defineStore('contenu', () => {
           c.disabledByGestionnaire = false
           c.disabledReason = undefined
         }
-        return { success: true, message: 'Module activé' }
+        return { success: true, message: 'Contenu activé' }
       }
       return { success: false, message: res.message || 'Erreur' }
     } catch (err) {
@@ -429,10 +535,10 @@ export const useContenuStore = defineStore('contenu', () => {
 
   async function deleteContenu(id: string) {
     try {
-      const res = await apiService.deleteModule(id)
+      const res = await apiService.deleteContent(id)
       if (res.success) {
         contenus.value = contenus.value.filter(c => c.id !== id)
-        return { success: true, message: 'Module supprimé' }
+        return { success: true, message: 'Contenu supprimé' }
       }
       return { success: false, message: res.message || 'Erreur' }
     } catch (err) {

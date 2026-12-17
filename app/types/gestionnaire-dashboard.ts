@@ -87,6 +87,13 @@ export interface GestionnaireDashboardData {
     total: number;      // total modules
   };
 
+  formation?: {
+    themes: number;
+    subThemes: number;
+    contents: number;
+    levels: number;
+  };
+
   // Contenus (cours, étapes…) créés ce mois et au total
   contents: {
     createdThisMonth: number;

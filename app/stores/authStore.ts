@@ -126,6 +126,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (!token.value) {
       token.value = cookieToken
     }
+    apiService.setAccessToken(cookieToken)
 
     try {
       const response = await apiService.getMe()

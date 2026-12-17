@@ -81,7 +81,8 @@ class ApiService {
         if (!process.client) return;
 
         const status = response?.status;
-        if (status !== 401 && status !== 403) return;
+        // 403 = accès refusé/autorisations insuffisantes, pas forcément session expirée.
+        if (status !== 401) return;
 
         // Endpoints background — un 401 ne doit pas expirer la session
         const url = String(request ?? "");
@@ -144,8 +145,13 @@ class ApiService {
         }
       }>
   > {
+    const query = {
+      ...(filters ?? {}),
+      page: filters?.page && filters.page > 0 ? filters.page : 1,
+      limit: Math.min(filters?.limit && filters.limit > 0 ? filters.limit : 20, 20),
+    };
     return await this.api("/v1/users/profile-filters", {
-      query: filters,
+      query,
     });
   }
 
@@ -160,7 +166,7 @@ class ApiService {
 
   /* ===================== USERS ===================== */
 
-  async getUsers(): Promise<
+  async getUsers(params: { page?: number; limit?: number } = {}): Promise<
       ApiResponse<{
         users: User[]
         pagination: {
@@ -170,7 +176,9 @@ class ApiService {
         }
       }>
   > {
-    return await this.api("/v1/users");
+    return await this.api("/v1/users", {
+      query: { page: 1, limit: 20, ...params },
+    });
   }
 
   async updateUser(
@@ -378,9 +386,16 @@ class ApiService {
 
   /* ===================== THEMES ===================== */
 
-  async getThemes(levelId?: string): Promise<ApiResponse<Theme[]>> {
+  async getThemes(
+    levelId?: string,
+    params: { page?: number; limit?: number } = { page: 1, limit: 20 },
+  ): Promise<ApiResponse<Theme[]>> {
     return await this.api("/v1/themes", {
-      query: levelId ? { levelId } : {},
+      query: {
+        ...(levelId ? { levelId } : {}),
+        page: params.page ?? 1,
+        limit: Math.min(params.limit ?? 20, 20),
+      },
     });
   }
 
@@ -416,9 +431,16 @@ class ApiService {
 
   /* ===================== SUB-THEMES ===================== */
 
-  async getSubThemes(themeId?: string): Promise<ApiResponse<SubTheme[]>> {
+  async getSubThemes(
+    themeId?: string,
+    params: { page?: number; limit?: number } = { page: 1, limit: 20 },
+  ): Promise<ApiResponse<SubTheme[]>> {
     return await this.api("/v1/sub-themes", {
-      query: themeId ? { themeId } : {},
+      query: {
+        ...(themeId ? { themeId } : {}),
+        page: params.page ?? 1,
+        limit: Math.min(params.limit ?? 20, 20),
+      },
     });
   }
 
@@ -454,9 +476,16 @@ class ApiService {
 
   /* ===================== CONTENTS ===================== */
 
-  async getContents(subThemeId?: string): Promise<ApiResponse<Content[]>> {
+  async getContents(
+    subThemeId?: string,
+    params: { page?: number; limit?: number } = { page: 1, limit: 20 },
+  ): Promise<ApiResponse<Content[]>> {
     return await this.api("/v1/contents", {
-      query: subThemeId ? { subThemeId } : {},
+      query: {
+        ...(subThemeId ? { subThemeId } : {}),
+        page: params.page ?? 1,
+        limit: Math.min(params.limit ?? 20, 20),
+      },
     });
   }
 
@@ -788,6 +817,29 @@ class ApiService {
    */
   async uploadDiscoverMedia(file: File): Promise<any> {
     return this.uploadMedia(null, file);
+  }
+
+  /* ===================== DISCOVER — NOUVEAUX API ===================== */
+
+  async discoverLanguages(params: Record<string, any> = {}): Promise<any> {
+    return await this.discoverRequest("/v1/discover/languages", {
+      query: params,
+    });
+  }
+
+  async getDiscoverLanguagePreview(code: string): Promise<any> {
+    return await this.discoverRequest(`/v1/discover/languages/${encodeURIComponent(code)}/preview`);
+  }
+
+  async getDiscoverLanguageDemo(code: string): Promise<any> {
+    return await this.discoverRequest(`/v1/discover/languages/${encodeURIComponent(code)}/demo`);
+  }
+
+  async tryDiscoverDemo(contentId: string, answer: string | any[]): Promise<any> {
+    return await this.discoverRequest(`/v1/discover/demo/${encodeURIComponent(contentId)}/try`, {
+      method: "POST",
+      body: { answer },
+    });
   }
 
   /* ===================== DISCOVER — SECTIONS ===================== */

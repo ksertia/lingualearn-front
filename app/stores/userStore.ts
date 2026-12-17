@@ -38,10 +38,13 @@ export const useUserStore = defineStore('user', () => {
 
     try {
       const response: ApiResponse<UsersListResponse> =
-        await apiService.getUsers()
+        await apiService.getUsers({ page: 1, limit: pagination.value.limit || 20 })
 
       if (response.success && response.data) {
         users.value = response.data.users ?? []
+        if (response.data.pagination) {
+          pagination.value = response.data.pagination
+        }
       } else {
         error.value = 'Format de réponse invalide'
       }

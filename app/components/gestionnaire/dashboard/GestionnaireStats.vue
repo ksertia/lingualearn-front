@@ -92,22 +92,22 @@ const langRate = computed(() => {
         </svg>
       </div>
 
-      <div class="sk-value">{{ fmt((store.totalModules || 0) + (store.totalParcours || 0) + (store.totalEtapes || 0)) }}</div>
+      <div class="sk-value">{{ fmt((store.totalThemes || 0) + (store.totalSubThemes || 0) + (store.totalContents || 0)) }}</div>
 
       <div class="sk-breakdown">
         <div class="sk-break-item">
-          <span class="sk-break-val">{{ fmt(store.totalModules || 0) }}</span>
-          <span class="sk-break-label">Modules</span>
+          <span class="sk-break-val">{{ fmt(store.totalThemes || 0) }}</span>
+          <span class="sk-break-label">Thèmes</span>
         </div>
         <div class="sk-break-sep"></div>
         <div class="sk-break-item">
-          <span class="sk-break-val">{{ fmt(store.totalParcours || 0) }}</span>
-          <span class="sk-break-label">Parcours</span>
+          <span class="sk-break-val">{{ fmt(store.totalSubThemes || 0) }}</span>
+          <span class="sk-break-label">Sous-thèmes</span>
         </div>
         <div class="sk-break-sep"></div>
         <div class="sk-break-item">
-          <span class="sk-break-val">{{ fmt(store.totalEtapes || 0) }}</span>
-          <span class="sk-break-label">Étapes</span>
+          <span class="sk-break-val">{{ fmt(store.totalContents || 0) }}</span>
+          <span class="sk-break-label">Contenus</span>
         </div>
       </div>
 

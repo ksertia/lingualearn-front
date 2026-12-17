@@ -2,15 +2,10 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useApiService } from "~/services/api";
 import { useLanguageStore } from "./languageStore";
-import { useModuleStore } from "./moduleStore";
-import { useParcoursStore } from "./parcoursStore";
-import { useStepStore } from "./stepStore";
 import type {
   GestionnaireDashboardData,
-  DailyPublication,
   LanguageContent,
 } from "~/types/gestionnaire-dashboard";
-import type { StatTotalResponse } from "~/types/dashboard";
 
 // Données de démonstration (à remplacer par de vraies données API)
 const EMPTY_DATA: GestionnaireDashboardData = {
@@ -23,32 +18,70 @@ const EMPTY_DATA: GestionnaireDashboardData = {
     publicationsLast30Days: [],
     contentsByLanguage: [],
   },
+  formation: { themes: 0, subThemes: 0, contents: 0, levels: 0 },
 };
 
-// Helper pour parser la réponse API
-const toTotal = (response?: StatTotalResponse) => {
-  const data = response?.data;
-  if (typeof data === "number") {
-    return Number.isFinite(data) ? data : 0;
+const toTotal = (response?: any): number => {
+  if (typeof response === "number") return Number.isFinite(response) ? response : 0;
+  if (!response || typeof response !== "object") return 0;
+
+  const candidates = [
+    response.total,
+    response.count,
+    response.data?.total,
+    response.data?.count,
+    response.data?.data?.total,
+    response.data?.data?.count,
+  ];
+  for (const candidate of candidates) {
+    const parsed = Number(candidate);
+    if (candidate !== undefined && candidate !== null && Number.isFinite(parsed)) return parsed;
   }
-  if (
-    data &&
-    typeof data === "object" &&
-    "total" in data &&
-    typeof data.total === "number"
-  ) {
-    return Number.isFinite(data.total) ? data.total : 0;
+
+  if (typeof response.data === "number") return response.data;
+  if (typeof response.data?.data === "number") return response.data.data;
+
+  for (const value of Object.values(response.data && typeof response.data === "object" ? response.data : response)) {
+    const parsed = Number(value);
+    if (typeof value === "number" || (typeof value === "string" && value.trim() !== "" && Number.isFinite(parsed))) {
+      return parsed;
+    }
   }
   return 0;
 };
 
-const safeTotal = async (promise: Promise<StatTotalResponse>) => {
+const safeTotal = async (promise: Promise<any>) => {
   try {
-    const response = await promise;
-    return response?.success ? toTotal(response) : 0;
-  } catch {
+    return toTotal(await promise);
+  } catch (err) {
+    console.warn("Compteur dashboard indisponible:", err);
     return 0;
   }
+};
+
+const extractListTotal = (response: any, keys: string[]): number => {
+  const candidates = [
+    response?.pagination?.total,
+    response?.meta?.total,
+    response?.data?.pagination?.total,
+    response?.data?.meta?.total,
+    response?.data?.total,
+    response?.total,
+  ];
+  for (const candidate of candidates) {
+    const parsed = Number(candidate);
+    if (candidate !== undefined && candidate !== null && Number.isFinite(parsed)) return parsed;
+  }
+
+  const data = response?.data ?? response;
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) return data[key].length;
+  }
+  if (Array.isArray(data)) return data.length;
+  for (const key of keys) {
+    if (Array.isArray(response?.[key])) return response[key].length;
+  }
+  return 0;
 };
 
 export const useGestionnaireDashboardStore = defineStore(
@@ -56,9 +89,6 @@ export const useGestionnaireDashboardStore = defineStore(
   () => {
     const apiService = useApiService();
     const languageStore = useLanguageStore();
-    const moduleStore = useModuleStore();
-    const parcoursStore = useParcoursStore();
-    const stepStore = useStepStore();
 
     const stats = ref<GestionnaireDashboardData | null>(null);
     const isLoading = ref(false);
@@ -82,16 +112,14 @@ export const useGestionnaireDashboardStore = defineStore(
       () => stats.value?.charts.contentsByLanguage ?? [],
     );
 
-    const totalParcours = computed(() => stats.value?.modules.total ?? 0);
-
-    const totalEtapes = computed(() => stats.value?.contents.total ?? 0);
-
-    const totalModules = computed(() => stats.value?.modules.total ?? 0);
-
-    // 👉 total global contenus (ce que tu veux maintenant)
-    const contentsTotal = computed(
-      () => totalParcours.value + totalEtapes.value,
-    );
+    const totalThemes = computed(() => stats.value?.formation?.themes ?? 0);
+    const totalSubThemes = computed(() => stats.value?.formation?.subThemes ?? 0);
+    const totalContents = computed(() => stats.value?.formation?.contents ?? 0);
+    const totalLevels = computed(() => stats.value?.formation?.levels ?? 0);
+    const totalModules = computed(() => totalThemes.value);
+    const totalParcours = computed(() => totalSubThemes.value);
+    const totalEtapes = computed(() => totalContents.value);
+    const contentsTotal = computed(() => totalThemes.value + totalSubThemes.value + totalContents.value);
 
     const totalLanguages = computed(() => {
       if (languageStore.languages.length > 0) {
@@ -127,77 +155,90 @@ export const useGestionnaireDashboardStore = defineStore(
 
       try {
         // Récupération des données des formateurs via getFilterUsers (accessible aux gestionnaires)
-        const totalResponse = await apiService.getFilterUsers({
-          accountType: "teacher",
-          limit: 1,
-        });
-        const trainersTotal =
-          totalResponse.success && totalResponse.data
-            ? totalResponse.data.pagination.total
+        let trainersTotal = 0;
+        let trainersActive = 0;
+        try {
+          const totalResponse: any = await apiService.getFilterUsers({
+            accountType: "teacher",
+            page: 1,
+            limit: 20,
+          });
+          trainersTotal =
+            totalResponse?.data?.pagination?.total
+            ?? totalResponse?.pagination?.total
+            ?? totalResponse?.data?.users?.length
+            ?? 0;
+          const teachers =
+            totalResponse?.data?.users
+            ?? totalResponse?.users
+            ?? [];
+          trainersActive = Array.isArray(teachers)
+            ? teachers.filter((user: any) => user.isActive).length
             : 0;
+        } catch (err) {
+          console.warn("Statistiques formateurs indisponibles:", err);
+        }
 
-        // Pour les actifs, récupérer tous les formateurs et filtrer (limit élevé pour couvrir la plupart des cas)
-        const allTeachersResponse = await apiService.getFilterUsers({
-          accountType: "teacher",
-          limit: 10000,
-        });
-        const trainersActive =
-          allTeachersResponse.success && allTeachersResponse.data
-            ? allTeachersResponse.data.users.filter(
-                (user: any) => user.isActive,
-              ).length
-            : 0;
+        let levelsTotal = 0;
+        let themesTotal = 0;
+        let subThemesTotal = 0;
+        let contentsTotal = 0;
+        try {
+          const [levelsResponse, themesResponse, subThemesResponse, contentsResponse] =
+            await Promise.all([
+              apiService.getLevels(),
+              apiService.getThemes(undefined, { page: 1, limit: 20 }),
+              apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
+              apiService.getContents(undefined, { page: 1, limit: 20 }),
+            ]);
+          levelsTotal = extractListTotal(levelsResponse, ["levels", "items"]);
+          themesTotal = extractListTotal(themesResponse, ["themes", "items"]);
+          subThemesTotal = extractListTotal(subThemesResponse, ["subThemes", "sub_themes", "items"]);
+          contentsTotal = extractListTotal(contentsResponse, ["contents", "items"]);
+        } catch (err) {
+          console.warn("Compteurs formation indisponibles:", err);
+        }
 
-        // 👉 FETCH CONTENTS STATS FROM BACKEND API (async safeTotal)
-        await moduleStore.fetchModule();
-        await parcoursStore.fetchAll();
-        await stepStore.fetchSteps();
-        const realModulesTotal = moduleStore.module.length;
-        const realParcoursTotal = parcoursStore.parcours.length;
-        const realEtapesTotal = stepStore.steps.length;
-
-        // 👉 FETCH ALL LANGUAGES FROM BACKEND AND COMPUTE STATS CLIENT-SIDE
-        await languageStore.fetchLanguages();
-
-        // Charger tous les niveaux pour pouvoir mapper levelId -> languageId
-        for (const lang of languageStore.languages) {
-          if (!lang.levelsLoaded) {
-            await languageStore.loadLevelsForLanguage(lang.id);
+        try {
+          await languageStore.fetchLanguages();
+          for (const lang of languageStore.languages) {
+            if (!lang.levelsLoaded) {
+              await languageStore.loadLevelsForLanguage(lang.id);
+            }
           }
+        } catch (err) {
+          console.warn("Langues/niveaux indisponibles:", err);
         }
 
         const totalLanguagesReal = languageStore.languages.length;
         const activeLanguagesReal = languageStore.languages.filter(
           (l: any) => l.isActive,
         ).length;
-
-        // Construire map levelId -> languageId
-        const levelToLangId = new Map<string, string>();
+        const contentsByLanguage: LanguageContent[] = [];
         for (const lang of languageStore.languages) {
-          for (const level of lang.levels) {
-            levelToLangId.set(level.id, lang.id);
-          }
-        }
-
-        // Compter modules par langue
-        const langCounts = new Map<string, number>();
-        for (const mod of moduleStore.module) {
-          const langId = levelToLangId.get(mod.levelId);
-          if (langId) {
-            langCounts.set(langId, (langCounts.get(langId) || 0) + 1);
-          }
-        }
-
-        // Construire contentsByLanguage avec vraies données
-        const contentsByLanguage: LanguageContent[] =
-          languageStore.languages.map((lang) => ({
+          let themeCount = 0;
+          await Promise.all((lang.levels ?? []).map(async (level: any) => {
+            try {
+              const response: any = await apiService.getThemesByLevel(level.id);
+              const data = response?.data ?? response;
+              const themes = Array.isArray(data)
+                ? data
+                : Array.isArray(data?.themes)
+                  ? data.themes
+                  : Array.isArray(data?.items)
+                    ? data.items
+                    : [];
+              themeCount += themes.length;
+            } catch (err) {
+              console.warn(`Thèmes indisponibles pour le niveau ${level.id}:`, err);
+            }
+          }));
+          contentsByLanguage.push({
             languageId: lang.id,
             languageName: lang.name,
-            courseCount: langCounts.get(lang.id) || 0,
-          }));
-
-        // Simulation d'un appel API
-        await new Promise((resolve) => setTimeout(resolve, 800));
+            courseCount: themeCount,
+          });
+        }
 
         stats.value = {
           trainers: {
@@ -209,64 +250,34 @@ export const useGestionnaireDashboardStore = defineStore(
             active: activeLanguagesReal,
           },
           modules: {
-            published: 156,
-            disabled: 12,
-            total: realModulesTotal,
+            published: themesTotal,
+            disabled: 0,
+            total: themesTotal,
           },
           contents: {
-            createdThisMonth: 45,
-            total: realEtapesTotal,
+            createdThisMonth: contentsTotal,
+            total: contentsTotal,
           },
           reports: {
-            pending: 8,
-            resolved: 47,
+            pending: 0,
+            resolved: 0,
+          },
+          formation: {
+            themes: themesTotal,
+            subThemes: subThemesTotal,
+            contents: contentsTotal,
+            levels: levelsTotal,
           },
 
           charts: {
-            publicationsLast30Days: (() => {
-              const currentYear = new Date().getFullYear();
-              const monthCounts = new Array(12).fill(0);
-
-              const countContentMonth = (content: any) => {
-                const createdAtStr = content.createdAt || content.created_at;
-                if (!createdAtStr) return;
-
-                try {
-                  const date = new Date(createdAtStr);
-                  if (isNaN(date.getTime())) return;
-
-                  if (date.getFullYear() === currentYear) {
-                    monthCounts[date.getMonth()]++;
-                  }
-                } catch {}
-              };
-
-              // Use store instances
-              const moduleStoreInst = useModuleStore();
-              const parcoursStoreInst = useParcoursStore();
-              const stepStoreInst = useStepStore();
-
-              moduleStoreInst.module.forEach(countContentMonth);
-              parcoursStoreInst.parcours.forEach(countContentMonth);
-              stepStoreInst.steps.forEach(countContentMonth);
-
-              const data: DailyPublication[] = [];
-              for (let m = 0; m < 12; m++) {
-                data.push({
-                  date: `${currentYear}-${String(m+1).padStart(2,'0')}-01`,
-                  count: monthCounts[m]
-                });
-              }
-              return data;
-            })(),
+            publicationsLast30Days: [],
             contentsByLanguage,
           },
         };
       } catch (err: any) {
-        console.warn("Erreur lors du chargement des données:", err);
+        console.warn("Erreur lors du chargement du dashboard:", err);
         error.value = err.message || "Erreur lors du chargement des données";
-        // Fallback sur les données de démonstration
-        stats.value = EMPTY_DATA;
+        if (!stats.value) stats.value = EMPTY_DATA;
       } finally {
         isLoading.value = false;
       }
@@ -310,6 +321,10 @@ export const useGestionnaireDashboardStore = defineStore(
       totalParcours,
       totalEtapes,
       totalModules,
+      totalThemes,
+      totalSubThemes,
+      totalContents,
+      totalLevels,
       contentsTotal,
 
       totalLanguages,
