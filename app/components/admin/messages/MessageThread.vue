@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'send', content: string): void
+  (e: 'delete', id: string): void
 }>()
 
 const messageText = ref('')
@@ -150,6 +151,15 @@ onMounted(() => scrollToBottom('instant'))
                   <path v-if="item.msg.isRead" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   <path v-else stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
+                <button
+                  v-if="isMine(item.msg)"
+                  type="button"
+                  class="delete-msg"
+                  title="Supprimer le message"
+                  @click="emit('delete', item.msg.id)"
+                >
+                  ×
+                </button>
               </div>
             </div>
           </div>
@@ -348,6 +358,20 @@ onMounted(() => scrollToBottom('instant'))
 
 .msg-meta-mine { justify-content: flex-end; color: rgba(255,255,255,0.65); }
 .msg-meta-theirs { justify-content: flex-end; color: #94a3b8; }
+
+.delete-msg {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 14px;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.delete-msg:hover { opacity: 1; }
 
 /* ─── Composer ────────────────────────────────── */
 .thread-composer {

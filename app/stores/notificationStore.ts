@@ -25,7 +25,10 @@ function extractUnreadCount(res: any): number {
 }
 
 function extractPagination(res: any) {
-  return res?.pagination ?? res?.data?.pagination ?? null
+  return res?.pagination
+    ?? res?.data?.pagination
+    ?? res?.data?.data?.pagination
+    ?? null
 }
 
 export const useNotificationStore = defineStore('notification', () => {
@@ -130,6 +133,21 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
+  async function deleteAllNotifications(userId: string) {
+    try {
+      const response = await apiService.deleteUserNotifications(userId) as any
+      notifications.value = []
+      unreadCount.value = 0
+      pagination.value = { page: 1, limit: pagination.value.limit, total: 0 }
+      return {
+        success: response?.success !== false,
+        deleted: response?.deleted ?? response?.data?.deleted,
+      }
+    } catch (err: any) {
+      throw new Error(err?.data?.message || err?.message || 'Erreur de suppression')
+    }
+  }
+
   return {
     notifications,
     unreadCount,
@@ -144,5 +162,6 @@ export const useNotificationStore = defineStore('notification', () => {
     markAsRead,
     markAllAsRead,
     deleteNotification,
+    deleteAllNotifications,
   }
 })

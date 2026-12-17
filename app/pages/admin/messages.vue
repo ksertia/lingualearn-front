@@ -28,6 +28,11 @@ const handleSend = async (content: string) => {
   })
 }
 
+const handleDelete = async (id: string) => {
+  if (!window.confirm('Supprimer ce message ?')) return
+  await messageStore.deleteMessage(id)
+}
+
 watch(
   () => authStore.user?.id,
   (id) => { if (id) messageStore.fetchConversations() },
@@ -61,6 +66,7 @@ watch(
         :loading="messageStore.isLoadingMessages"
         :sending="messageStore.isSending"
         @send="handleSend"
+        @delete="handleDelete"
       />
     </div>
   </div>

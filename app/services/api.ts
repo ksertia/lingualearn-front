@@ -980,6 +980,12 @@ class ApiService {
     });
   }
 
+  async deleteUserNotifications(userId: string): Promise<{ success: boolean; deleted?: number }> {
+    return await this.api(`/v1/notifications/user/${userId}`, {
+      method: "DELETE",
+    });
+  }
+
   /* ===================== MESSAGES ===================== */
 
   async sendMessage(payload: SendMessagePayload): Promise<{ success: boolean; data?: Message }> {
@@ -1019,17 +1025,23 @@ class ApiService {
     });
   }
 
+  async deleteMessage(id: string): Promise<{ success: boolean }> {
+    return await this.api(`/v1/messages-ws/${id}`, {
+      method: "DELETE",
+    });
+  }
+
   /* ===== APP SETTINGS ===== */
 
-  async getAdminSettings(): Promise<{ data: Record<string, string> }> {
+  async getAdminSettings(): Promise<any> {
     return await this.api('/v1/admin/settings')
   }
 
-  async getAdminSetting(key: string): Promise<{ data: { key: string; value: string } }> {
+  async getAdminSetting(key: string): Promise<any> {
     return await this.api(`/v1/admin/settings/${key}`)
   }
 
-  async updateAdminSetting(key: string, value: string): Promise<{ data: { key: string; value: string } }> {
+  async updateAdminSetting(key: string, value: string): Promise<any> {
     return await this.api(`/v1/admin/settings/${key}`, {
       method: 'PATCH',
       body: { value },

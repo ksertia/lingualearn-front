@@ -51,6 +51,18 @@ const handleDelete = async (id: string) => {
   }
 }
 
+const handleDeleteAll = async () => {
+  if (!selectedUserId.value) return
+  if (!window.confirm('Supprimer toutes les notifications de cet utilisateur ?')) return
+
+  try {
+    await notifStore.deleteAllNotifications(selectedUserId.value)
+    showToast('Toutes les notifications ont été supprimées')
+  } catch (err: any) {
+    showToast(err.message || 'Erreur lors de la suppression', 'error')
+  }
+}
+
 const formatDate = (dateStr: string) => {
   return new Date(dateStr).toLocaleDateString('fr-FR', {
     day: '2-digit', month: 'short', year: 'numeric',
@@ -93,6 +105,13 @@ onMounted(() => {
         </svg>
         Tout marquer lu
         <span class="unread-badge">{{ notifStore.unreadCount }}</span>
+      </button>
+      <button
+        v-if="notifStore.notifications.length > 0"
+        @click="handleDeleteAll"
+        class="btn-delete-all"
+      >
+        Supprimer tout
       </button>
     </div>
 
@@ -295,6 +314,22 @@ onMounted(() => {
 }
 
 .btn-mark-all:hover { background: rgba(26, 122, 26, 0.12); }
+
+.btn-delete-all {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #dc2626;
+  background: #fff;
+  border: 1px solid #fecaca;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-delete-all:hover { background: #fee2e2; }
 
 .unread-badge {
   display: inline-flex;

@@ -113,14 +113,21 @@ function extractMessages(res: any): Message[] {
   if (!res) return []
   if (Array.isArray(res)) return res
   if (Array.isArray(res.messages)) return res.messages
+  if (Array.isArray(res.items)) return res.items
   if (Array.isArray(res.data)) return res.data
   if (res.data && Array.isArray(res.data.messages)) return res.data.messages
+  if (res.data && Array.isArray(res.data.items)) return res.data.items
+  if (res.data?.data && Array.isArray(res.data.data.items)) return res.data.data.items
   if (res.data && Array.isArray(res.data.data)) return res.data.data
   return []
 }
 
 function extractPagination(res: any) {
-  return res?.pagination ?? res?.data?.pagination ?? null
+  const data = res?.data ?? res
+  return data?.pagination
+    ?? (data?.total !== undefined || data?.page !== undefined || data?.limit !== undefined
+      ? { page: data.page ?? 1, limit: data.limit ?? 30, total: data.total ?? 0 }
+      : null)
 }
 
 export const useMessageStore = defineStore('message', () => {
@@ -235,6 +242,19 @@ export const useMessageStore = defineStore('message', () => {
     }
   }
 
+  async function deleteMessage(id: string) {
+    try {
+      await apiService.deleteMessage(id)
+      messages.value = messages.value.filter(message => message.id !== id)
+      return { success: true }
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.data?.message || err?.message || 'Erreur lors de la suppression',
+      }
+    }
+  }
+
   return {
     conversations,
     messages,
@@ -251,5 +271,6 @@ export const useMessageStore = defineStore('message', () => {
     fetchUnreadCount,
     openConversation,
     sendMessage,
+    deleteMessage,
   }
 })
