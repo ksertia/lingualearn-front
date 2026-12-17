@@ -378,14 +378,14 @@ class ApiService {
 
   /* ===================== THEMES ===================== */
 
-  async getThemes(moduleId?: string): Promise<ApiResponse<Theme[]>> {
+  async getThemes(levelId?: string): Promise<ApiResponse<Theme[]>> {
     return await this.api("/v1/themes", {
-      query: moduleId ? { moduleId } : {},
+      query: levelId ? { levelId } : {},
     });
   }
 
-  async getThemesByModule(moduleId: string, userId?: string): Promise<ApiResponse<Theme[]>> {
-    return await this.api(`/v1/themes/module/${moduleId}`, {
+  async getThemesByLevel(levelId: string, userId?: string): Promise<ApiResponse<Theme[]>> {
+    return await this.api(`/v1/themes/level/${levelId}`, {
       query: userId ? { userId } : {},
     });
   }

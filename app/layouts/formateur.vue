@@ -84,7 +84,7 @@ const starts = (p) => route.path.startsWith(p)
 const pageTitle = computed(() => {
   if (route.path === '/module-formateur') return 'Langues'
   if (route.path.startsWith('/module-formateur/learner')) return 'Apprenants'
-  if (route.path.startsWith('/module-formateur/moduleCrea')) return 'Modules'
+  if (route.path.startsWith('/module-formateur/niveaux')) return 'Niveaux'
   if (route.path.startsWith('/module-formateur/themes')) return 'Thèmes'
   if (route.path.startsWith('/module-formateur/sous-themes')) return 'Sous-thèmes'
   if (route.path.startsWith('/module-formateur/contents')) return 'Contenus'

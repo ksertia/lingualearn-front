@@ -9,7 +9,7 @@
         </svg>
       </button>
       <div>
-        <h1 class="page-heading">Thèmes du module</h1>
+        <h1 class="page-heading">Thèmes du niveau</h1>
         <p class="page-sub">Gérez les thèmes de ce module</p>
       </div>
     </div>
@@ -190,12 +190,12 @@ definePageMeta({
 
 const route = useRoute()
 const router = useRouter()
-const moduleId = route.params.id as string
+const levelId = route.params.id as string
 
 const themeStore = useThemeStore()
 
 onMounted(async () => {
-  await themeStore.fetchByModule(moduleId)
+  await themeStore.fetchByLevel(levelId)
 })
 
 const goBack = () => router.back()
@@ -227,7 +227,7 @@ const addTheme = async () => {
   try {
     const createdTitle = titleInput.value.trim()
     await themeStore.createTheme({
-      moduleId,
+      levelId,
       title: createdTitle,
       description: descriptionInput.value.trim() || null,
     })

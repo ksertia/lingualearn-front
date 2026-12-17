@@ -1,6 +1,6 @@
 export interface Theme {
   id: string
-  moduleId: string
+  levelId: string
   title: string
   description?: string | null
   iconUrl?: string | null
@@ -15,7 +15,7 @@ export interface ThemeResponse {
 }
 
 export interface ThemeCreateRequest {
-  moduleId: string
+  levelId: string
   title: string
   description?: string | null
   iconUrl?: string | null

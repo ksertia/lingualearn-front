@@ -35,7 +35,11 @@ export const useModuleStore = defineStore('module', () => {
         try {
             const response: any = await apiService.createModule(data);
             console.log("Response from createModule:", response);
-            const moduleData = response.data || (response.id ? response : null);
+            const responseData = response?.data ?? response
+            const moduleData = responseData?.module
+                || (Array.isArray(responseData?.modules) ? responseData.modules[0] : null)
+                || (responseData?.id ? responseData : null)
+                || (response?.id ? response : null);
             if (moduleData) {
                 module.value.push(moduleData);
                 return true;

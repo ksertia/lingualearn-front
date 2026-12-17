@@ -10,11 +10,11 @@ export const useThemeStore = defineStore('theme', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
 
-  async function fetchByModule(moduleId: string) {
+  async function fetchByLevel(levelId: string) {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.getThemesByModule(moduleId)
+      const response: any = await apiService.getThemesByLevel(levelId)
       const data = response?.data ?? (Array.isArray(response) ? response : [])
       themes.value = Array.isArray(data) ? data : []
     } catch (err: any) {
@@ -89,7 +89,7 @@ export const useThemeStore = defineStore('theme', () => {
     themes,
     isLoading,
     error,
-    fetchByModule,
+    fetchByLevel,
     createTheme,
     updateTheme,
     deleteTheme,

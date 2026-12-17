@@ -4,7 +4,7 @@
     <!-- Hero -->
     <div class="page-hero">
       <h1 class="page-heading">Choisissez une langue</h1>
-      <p class="page-sub">Sélectionnez une langue pour accéder aux modules d'apprentissage</p>
+      <p class="page-sub">Sélectionnez une langue pour accéder à ses niveaux de formation</p>
     </div>
 
     <!-- Loading -->
@@ -25,8 +25,8 @@
         </div>
         <p class="lang-desc">{{ lang.description || 'Aucune description disponible pour cette langue.' }}</p>
         <div class="lang-action">
-          <button class="btn-primary" @click="goToModules(lang.id)">
-            Voir modules
+          <button class="btn-primary" @click="goToLevels(lang.id)">
+            Voir les niveaux
             <svg class="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -68,8 +68,8 @@ const emit = defineEmits<{
   (e: 'select-language', languageId: string): void
 }>()
 
-const goToModules = (languageId: string) => {
-  navigateTo(`module-formateur/moduleCrea/${languageId}`)
+const goToLevels = (languageId: string) => {
+  navigateTo(`/module-formateur/niveaux/${languageId}`)
 }
 
 const languages = ref<Language[]>([])
@@ -100,7 +100,7 @@ const handleSelectLanguage = (languageId?: string) => {
     emit('select-language', languageId)
     return
   }
-  const url = `module-formateur/moduleCrea/${languageId}`
+  const url = `/module-formateur/niveaux/${languageId}`
   console.log('URL finale =', url)
   navigateTo(url)
 }

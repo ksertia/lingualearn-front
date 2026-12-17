@@ -25,13 +25,21 @@ export const useLevelStore = defineStore("level", () => {
 
     try {
       const res = await api.getLevels();
-      // Adaptation: l'API semble renvoyer directement le tableau parfois
-      if (Array.isArray(res)) {
-        levels.value = res;
-      } else if (res.success && res.data) {
-        levels.value = res.data;
+      const data: any = (res as any)?.data ?? res
+      const normalizedLevels = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.levels)
+          ? data.levels
+          : Array.isArray(data?.items)
+            ? data.items
+            : Array.isArray((res as any)?.levels)
+              ? (res as any).levels
+              : null
+
+      if (normalizedLevels) {
+        levels.value = normalizedLevels
       } else {
-        throw new Error(res.message || "Réponse API invalide");
+        throw new Error((res as any)?.message || "Réponse API invalide");
       }
     } catch (e) {
       error.value = e instanceof Error ? e.message : "Erreur chargement niveaux";
@@ -49,14 +57,21 @@ export const useLevelStore = defineStore("level", () => {
 
     try {
       const res = await api.getLevels(languageId);
+      const data: any = (res as any)?.data ?? res
+      const normalizedLevels = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.levels)
+          ? data.levels
+          : Array.isArray(data?.items)
+            ? data.items
+            : Array.isArray((res as any)?.levels)
+              ? (res as any).levels
+              : null
 
-      // Adaptation: l'API semble renvoyer directement le tableau parfois
-      if (Array.isArray(res)) {
-        levels.value = res;
-      } else if (res.success && res.data) {
-        levels.value = res.data;
+      if (normalizedLevels) {
+        levels.value = normalizedLevels
       } else {
-        throw new Error(res.message || "Réponse API invalide");
+        throw new Error((res as any)?.message || "Réponse API invalide");
       }
     } catch (e) {
       console.error('Store: fetchLevelsByLanguage error:', e);
