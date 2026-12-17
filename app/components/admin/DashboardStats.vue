@@ -71,6 +71,29 @@
     </button>
 
   </div>
+
+  <div class="content-grid">
+    <div class="content-stat">
+      <span class="content-stat__label">Niveaux</span>
+      <strong class="content-stat__value">{{ stats.levels }}</strong>
+    </div>
+    <div class="content-stat">
+      <span class="content-stat__label">Thèmes</span>
+      <strong class="content-stat__value">{{ stats.themes }}</strong>
+    </div>
+    <div class="content-stat">
+      <span class="content-stat__label">Sous-thèmes</span>
+      <strong class="content-stat__value">{{ stats.subThemes }}</strong>
+    </div>
+    <div class="content-stat">
+      <span class="content-stat__label">Contenus</span>
+      <strong class="content-stat__value">{{ stats.contents }}</strong>
+    </div>
+    <div class="content-stat">
+      <span class="content-stat__label">Évaluations</span>
+      <strong class="content-stat__value">{{ stats.evaluations }}</strong>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -95,8 +118,38 @@ defineEmits<{ (e: 'select', kpi: string): void }>()
   margin-bottom: 16px;
 }
 
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.content-stat {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.content-stat__label {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.content-stat__value {
+  font-size: 20px;
+  color: #111827;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .stats-grid { grid-template-columns: 1fr; }
+  .content-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ── Card base ────────────────────────────

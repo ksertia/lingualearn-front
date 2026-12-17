@@ -14,6 +14,10 @@ export interface DashboardData {
     lessons: number;
     exercises: number;
     stepQuizzes: number;
+    themes: number;
+    subThemes: number;
+    contents: number;
+    evaluations: number;
 }
 
 export interface StatTotalData {

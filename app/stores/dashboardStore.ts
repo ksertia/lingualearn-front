@@ -3,40 +3,24 @@ import { ref } from 'vue'
 import { useApiService } from '~/services/api'
 import type { DashboardData, StatTotalResponse, UsersTotalParams } from '~/types/dashboard'
 
-const DEMO_STATS: DashboardData = {
-    users: {
-        total: 1250,
-        active: 890,
-        verified: 1100,
-        admin: 5,
-        subAccounts: 45,
-        user: 16,
-        withSubscription: 156
-    },
-    learningPaths: 12,
-    levels: 6,
-    steps: 45,
-    lessons: 128,
-    exercises: 256,
-    stepQuizzes: 45
-}
-
-const toTotal = (response?: StatTotalResponse) => {
-    const data = response?.data
+const toTotal = (response?: any) => {
+    const data = response?.data ?? response
     if (typeof data === 'number') {
         return Number.isFinite(data) ? data : 0
     }
-    if (data && typeof data === 'object' && 'total' in data && typeof data.total === 'number') {
-        return Number.isFinite(data.total) ? data.total : 0
+    if (data && typeof data === 'object') {
+        const total = data.total ?? data.count ?? data.data?.total
+        const parsed = Number(total)
+        return Number.isFinite(parsed) ? parsed : 0
     }
     return 0
 }
 
-const safeTotal = async (promise: Promise<StatTotalResponse>) => {
+const safeTotal = async (promise: Promise<any>) => {
     try {
-        const response = await promise
-        return response?.success ? toTotal(response) : 0
-    } catch {
+        return toTotal(await promise)
+    } catch (err) {
+        console.warn('Impossible de charger un compteur dashboard:', err)
         return 0
     }
 }
@@ -64,11 +48,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
                 usersSubAccounts,
                 usersUser,
                 usersWithSubscription,
-                learningPaths,
-                steps,
-                lessons,
-                quizzes,
-                levels
+                levels,
+                themes,
+                subThemes,
+                contents,
+                evaluations
             ] = await Promise.all([
                 getUsersTotal(),
                 getUsersTotal({ isActive: true }),
@@ -77,11 +61,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
                 getUsersTotal({ userType: 'sub_account' }),
                 getUsersTotal({ userType: 'user' }),
                 getUsersTotal({ withSubscription: true }),
-                safeTotal(apiService.getAllLearningPathsDashboard()),
-                safeTotal(apiService.getAllStepsDashboard()),
-                safeTotal(apiService.getAllLessonDashboard()),
-                safeTotal(apiService.getAllQuizzesDashboard()),
-                safeTotal(apiService.getAllLevelsDashboard())
+                safeTotal(apiService.getAllLevelsDashboard()),
+                safeTotal(apiService.getThemesTotalDashboard()),
+                safeTotal(apiService.getSubThemesTotalDashboard()),
+                safeTotal(apiService.getContentsTotalDashboard()),
+                safeTotal(apiService.getEvaluationsTotalDashboard())
             ])
 
             stats.value = {
@@ -94,16 +78,19 @@ export const useDashboardStore = defineStore('dashboard', () => {
                     user: usersUser,
                     withSubscription: usersWithSubscription
                 },
-                learningPaths,
+                learningPaths: 0,
                 levels,
-                steps,
-                lessons,
+                steps: 0,
+                lessons: 0,
                 exercises: 0,
-                stepQuizzes: quizzes
+                stepQuizzes: 0,
+                themes,
+                subThemes,
+                contents,
+                evaluations
             }
         } catch (err: any) {
-            console.warn('Backend indisponible (500), chargement des données de démo...')
-            stats.value = DEMO_STATS
+            error.value = err?.data?.message || err?.message || 'Impossible de charger les statistiques'
         } finally {
             isLoading.value = false
         }

@@ -877,6 +877,22 @@ class ApiService {
     return await this.api("/v1/admin/stats/levels/total");
   }
 
+  async getThemesTotalDashboard(): Promise<StatTotalResponse> {
+    return await this.api("/v1/admin/stats/themes/total");
+  }
+
+  async getSubThemesTotalDashboard(): Promise<StatTotalResponse> {
+    return await this.api("/v1/admin/stats/sub-themes/total");
+  }
+
+  async getContentsTotalDashboard(): Promise<StatTotalResponse> {
+    return await this.api("/v1/admin/stats/contents/total");
+  }
+
+  async getEvaluationsTotalDashboard(): Promise<StatTotalResponse> {
+    return await this.api("/v1/admin/stats/evaluations/total");
+  }
+
   async getAllUsersDashboard(): Promise<StatTotalResponse> {
     return await this.api("/v1/admin/stats/users/total");
   }
