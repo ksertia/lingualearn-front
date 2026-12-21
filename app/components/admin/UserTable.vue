@@ -97,14 +97,14 @@
             </span>
             <span class="status-pill mt-1" :class="user.isActive ? 'status-pill--emerald' : 'status-pill--gray'">
               <span class="status-dot"></span>
-              {{ user.isActive ? 'Actif' : 'Inactif' }}
+              {{ user.isActive ? t('admin.userTable.active') : t('admin.userTable.inactive') }}
             </span>
           </div>
 
           <!-- Role cell -->
           <div class="cell-role">
             <span class="role-tag" :class="roleTagClass(user.accountType)">
-              {{ accountTypeLabel[user.accountType] || user.accountType }}
+              {{ roleLabel(user.accountType) }}
             </span>
           </div>
 
@@ -131,7 +131,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Vérifier
+                  {{ t('admin.userTable.verify') }}
                 </button>
                 <button
                   class="action-item"
@@ -140,7 +140,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
-                  Voir détails
+                  {{ t('admin.userTable.viewDetails') }}
                 </button>
                 <button
                   class="action-item action-item--blue"
@@ -149,7 +149,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
-                  Modifier
+                  {{ t('admin.userTable.edit') }}
                 </button>
                 <div class="action-sep"></div>
                 <button
@@ -173,7 +173,7 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
-                  Supprimer
+                  {{ t('admin.users.delete') }}
                 </button>
               </div>
             </Transition>
@@ -267,7 +267,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import type { User } from '~/types/auth'
-import { accountTypeLabel } from '~/utils/labels'
 const { t } = useI18n()
 
 const props = defineProps<{
@@ -308,6 +307,14 @@ const rolesMap = computed<Record<string, string>>(() => ({
   plateform_manager: t('admin.users.manager'),
   admin: t('admin.users.admin'),
 }))
+
+const roleLabel = (role: string) => ({
+  learner: t('admin.users.learner'),
+  sub_account_learner: t('admin.users.subLearner'),
+  teacher: t('admin.users.teacher'),
+  plateform_manager: t('admin.users.manager'),
+  admin: t('admin.users.admin'),
+}[role] ?? role)
 
 const filteredUsers = computed(() => {
   return props.users.filter(user => {

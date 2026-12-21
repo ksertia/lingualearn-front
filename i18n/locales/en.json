@@ -95,7 +95,10 @@
       "user": "User",
       "status": "Status",
       "role": "Role",
-      "actions": "Actions"
+      "actions": "Actions",
+      "verify": "Verify",
+      "viewDetails": "View details",
+      "edit": "Edit"
     },
     "notificationForm": {
       "title": "Send a notification",
@@ -183,7 +186,7 @@
       "numbers": "Numbers required",
       "numbersHint": "At least one number (0–9)",
       "special": "Special characters required",
-      "specialHint": "At least one symbol (!@#$…)"
+      "specialHint": "At least one symbol (!{'@'}#$…)"
     },
     "loginAttempts": {
       "title": "Login attempt limits",

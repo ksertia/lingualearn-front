@@ -95,7 +95,10 @@
       "user": "Utilisateur",
       "status": "Statut",
       "role": "Rôle",
-      "actions": "Actions"
+      "actions": "Actions",
+      "verify": "Vérifier",
+      "viewDetails": "Voir détails",
+      "edit": "Modifier"
     },
     "notificationForm": {
       "title": "Envoyer une notification",
@@ -183,7 +186,7 @@
       "numbers": "Chiffres obligatoires",
       "numbersHint": "Au moins un chiffre (0–9)",
       "special": "Caractères spéciaux obligatoires",
-      "specialHint": "Au moins un symbole (!@#$…)"
+      "specialHint": "Au moins un symbole (!{'@'}#$…)"
     },
     "loginAttempts": {
       "title": "Limitation des tentatives de connexion",
