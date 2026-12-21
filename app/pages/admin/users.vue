@@ -200,7 +200,11 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   toastTimer = setTimeout(() => { toast.value.show = false }, 3000)
 }
 
-onMounted(async () => { await userStore.fetchUsers() })
+onMounted(async () => {
+  if (!userStore.users.length) {
+    await userStore.fetchUsers()
+  }
+})
 
 const addUser = async (newUser: any) => {
   try {

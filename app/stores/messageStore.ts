@@ -138,6 +138,8 @@ export const useMessageStore = defineStore('message', () => {
   const activeUserId = ref<string | null>(null)
   const activeUser = ref<MessageUser | null>(null)
   const unreadCount = ref(0)
+  const hasLoadedUnreadCount = ref(false)
+  const hasLoadedConversations = ref(false)
   const isLoadingConversations = ref(false)
   const isLoadingMessages = ref(false)
   const isSending = ref(false)
@@ -149,6 +151,7 @@ export const useMessageStore = defineStore('message', () => {
   )
 
   async function fetchConversations() {
+    if (hasLoadedConversations.value) return
     isLoadingConversations.value = true
     error.value = null
     try {
@@ -156,6 +159,7 @@ export const useMessageStore = defineStore('message', () => {
       const currentUserId = authStore.user?.id ?? ''
       const response = await apiService.getConversations() as any
       conversations.value = extractConversations(response, currentUserId)
+      hasLoadedConversations.value = true
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Erreur de récupération'
     } finally {
@@ -164,9 +168,11 @@ export const useMessageStore = defineStore('message', () => {
   }
 
   async function fetchUnreadCount() {
+    if (hasLoadedUnreadCount.value) return
     try {
       const response = await apiService.getMessagesUnreadCount() as any
       unreadCount.value = response?.unreadCount ?? response?.data?.unreadCount ?? 0
+      hasLoadedUnreadCount.value = true
     } catch {}
   }
 
@@ -262,6 +268,8 @@ export const useMessageStore = defineStore('message', () => {
     activeUser,
     activeConversation,
     unreadCount,
+    hasLoadedUnreadCount,
+    hasLoadedConversations,
     isLoadingConversations,
     isLoadingMessages,
     isSending,

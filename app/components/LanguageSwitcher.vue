@@ -15,12 +15,11 @@
 </template>
 
 <script setup lang="ts">
-const { locale } = useI18n()
-const switchLocalePath = useSwitchLocalePath()
+const { locale, setLocale } = useI18n()
 
 const switchLanguage = () => {
   const targetLocale = locale.value === 'fr' ? 'en' : 'fr'
-  return navigateTo(switchLocalePath(targetLocale))
+  return setLocale(targetLocale)
 }
 </script>
 

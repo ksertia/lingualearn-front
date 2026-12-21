@@ -17,7 +17,9 @@ const handleKpiDetail = (kpi: string) => {
 }
 
 onMounted(() => {
-  dashboardStore.fetchDashboardData()
+  if (!dashboardStore.stats) {
+    dashboardStore.fetchDashboardData()
+  }
 })
 
 const today = new Date().toLocaleDateString(locale.value === 'fr' ? 'fr-FR' : 'en-US', {
