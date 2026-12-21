@@ -26,7 +26,7 @@ export default defineNuxtConfig({
   // Évite l'erreur "Mixed Content". Cible modifiable via API_PROXY_TARGET.
   routeRules: {
     '/api/v1/**': {
-      proxy: `${process.env.API_PROXY_TARGET || 'http://213.32.120.11:4001'}/api/v1/**`,
+      proxy: `${process.env.API_PROXY_TARGET}/api/v1/**`,
     },
   },
   runtimeConfig: {
@@ -48,14 +48,14 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'fr'
       },
-       meta: [
+      meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/icons/tibi-logo-final.png' },
       ]
+    }
   }
-  }
-  
+
 });
