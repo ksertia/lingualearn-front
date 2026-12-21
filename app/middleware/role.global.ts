@@ -17,12 +17,14 @@ export default defineNuxtRouteMiddleware(async(to) => {
         return
     }
 
+    const localizedPath = to.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
+
     for (const [pathPrefix, requiredRole] of Object.entries(protections)) {
-        if (to.path.startsWith(pathPrefix)) {
+        if (localizedPath.startsWith(pathPrefix)) {
             const userType = authStore.user?.accountType
             const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole]
             if (!allowedRoles.includes(userType as string) && userType !== 'admin') {
-                return navigateTo('/connexion')
+                return navigateTo(useLocalePath('/connexion'))
             }
         }
     }

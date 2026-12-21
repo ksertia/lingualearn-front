@@ -1,3 +1,80 @@
 {
-  "Welcome": "Bienvenue"
+  "t-login": "Se connecter",
+  "landing": {
+    "nav": {
+      "features": "Fonctionnalités",
+      "languages": "Langues",
+      "app": "Application",
+      "forWho": "Pour qui ?",
+      "demo": "Demander une démo"
+    },
+    "hero": {
+      "badge": "Application d'apprentissage des langues africaines",
+      "tagline": "Mooré · Dioula · Fulfuldé · et bien d'autres",
+      "description": "TiBi est l'application mobile qui rend l'apprentissage des langues africaines accessible, ludique et ancré dans la richesse culturelle de tout un continent.",
+      "discover": "Découvrir l'app",
+      "africaLanguages": "Langues de l'Afrique entière",
+      "price": "Dès 500 FCFA/mois",
+      "ai": "IA intégrée (ZAKI)",
+      "levelReached": "Niveau atteint !",
+      "moduleDone": "Module Mooré complété",
+      "aiReady": "IA prête à aider"
+    },
+    "trust": "Commençons avec les langues du Burkina Faso — et visons tout le continent africain",
+    "languagesSection": {
+      "label": "Langues",
+      "title": "Plusieurs langues, tout un continent",
+      "description": "TiBi commence avec les langues du Burkina Faso et a pour ambition de couvrir toutes les langues de l'Afrique — un patrimoine linguistique immense à préserver et transmettre."
+    },
+    "mobile": {
+      "label": "Application Mobile",
+      "title": "L'expérience TiBi dans votre poche",
+      "description": "Une application mobile conçue pour rendre l'apprentissage des langues africaines accessible, interactif et ancré dans la culture burkinabè.",
+      "family": "Rencontrez la famille TiBi"
+    },
+    "features": {
+      "label": "Fonctionnalités",
+      "title": "Tout ce dont vous avez besoin",
+      "description": "Une plateforme complète pour apprendre, enseigner et préserver les langues nationales du Burkina Faso."
+    },
+    "process": {
+      "label": "Processus",
+      "title": "Comment ça marche",
+      "description": "Démarrez en trois étapes simples et commencez votre voyage linguistique."
+    },
+    "forWho": {
+      "label": "Pour qui ?",
+      "title": "TiBi pour tout le monde",
+      "description": "Des parcours adaptés à chaque profil, de l'enfant à l'adulte, de l'école à la famille."
+    },
+    "roles": {
+      "label": "Rôles",
+      "title": "Un espace pour chaque acteur",
+      "description": "Chaque utilisateur dispose d'un espace personnalisé selon son rôle."
+    },
+    "testimonials": {
+      "label": "Témoignages",
+      "title": "Ce que disent nos utilisateurs"
+    },
+    "cta": {
+      "title": "Rejoignez l'aventure TiBi",
+      "description": "Apprenez les langues nationales du Burkina Faso. Dès 500 FCFA/mois, paiement via Orange Money ou Moov Money.",
+      "goal": "Objectif : 1 million d'utilisateurs d'ici 3 ans",
+      "contact": "Nous contacter",
+      "platform": "Accéder à la plateforme"
+    },
+    "footer": {
+      "description": "L'application d'apprentissage des langues africaines — du Burkina Faso à tout le continent.",
+      "application": "Application",
+      "languages": "Langues disponibles",
+      "features": "Fonctionnalités",
+      "mobile": "Application mobile",
+      "forWho": "Pour qui ?",
+      "login": "Se connecter",
+      "contact": "Contact",
+      "legal": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "copyright": "© 2026 TiBi – Équipe Projet TiBi · Burkina Faso. Tous droits réservés."
+    }
+  }
 }

@@ -6,15 +6,16 @@ export default defineNuxtRouteMiddleware(async (to) =>{
   }
 
   const publicPaths = ['/', '/connexion']
+  const localizedPath = to.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
 
-  if (!authStore.isAuthenticated && !publicPaths.includes(to.path)) {
-    return navigateTo('/connexion')
+  if (!authStore.isAuthenticated && !publicPaths.includes(localizedPath)) {
+    return navigateTo(useLocalePath('/connexion'))
   }
 
-  if (authStore.isAuthenticated && publicPaths.includes(to.path)) {
+  if (authStore.isAuthenticated && publicPaths.includes(localizedPath)) {
     const destination = authStore.dashboardRoute
     if (destination && !publicPaths.includes(destination)) {
-      return navigateTo(destination)
+      return navigateTo(useLocalePath(destination))
     }
   }
 })

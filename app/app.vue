@@ -3,10 +3,12 @@
     <NuxtPage />
   </NuxtLayout>
   <SessionExpiredModal />
+  <LanguageSwitcher />
 </template>
 
 <script setup lang="ts">
 import SessionExpiredModal from "~/components/session/SessionExpiredModal.vue";
+import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
 </script>
 
 <style>
