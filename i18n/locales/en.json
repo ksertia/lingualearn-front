@@ -15,6 +15,10 @@
     "platform": "Language learning platform"
   },
   "admin": {
+    "theme": {
+      "darkMode": "Enable dark mode",
+      "lightMode": "Enable light mode"
+    },
     "layout": {
       "dashboard": "Dashboard",
       "management": "Management",

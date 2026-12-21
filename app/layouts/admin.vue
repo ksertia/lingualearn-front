@@ -119,6 +119,20 @@
           <span class="bc-page">{{ pageTitle }}</span>
         </div>
         <div class="header-right">
+          <button
+            class="header-btn theme-toggle"
+            type="button"
+            :title="isDark ? t('admin.theme.lightMode') : t('admin.theme.darkMode')"
+            :aria-label="isDark ? t('admin.theme.lightMode') : t('admin.theme.darkMode')"
+            @click="toggleDark"
+          >
+            <svg v-if="isDark" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg v-else class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
           <button class="header-btn" :title="t('admin.layout.notifications')" @click="navigateTo(localePath('/admin/notifications'))">
             <svg class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -148,6 +162,7 @@ const route = useRoute()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const isMenuOpen = ref(false)
+const { isDark, toggleDark } = useTheme()
 
 onMounted(() => {
   if (authStore.user?.id) messageStore.fetchUnreadCount()
@@ -177,7 +192,8 @@ const pageTitle = computed(() => {
   height: 100vh;
   overflow: hidden;
   display: flex;
-  background: #F4F6F9;
+  background: var(--app-bg);
+  color: var(--app-text);
   font-family: 'Inter', -apple-system, sans-serif;
 }
 
@@ -187,10 +203,10 @@ const pageTitle = computed(() => {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: #EDEEF3;
+  background: var(--app-sidebar);
   height: 100vh;
   overflow: hidden;
-  border-right: 1px solid #DFE0E6;
+  border-right: 1px solid var(--app-border);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -201,7 +217,7 @@ const pageTitle = computed(() => {
   align-items: center;
   padding: 0 20px;
   height: 52px;
-  border-bottom: 1px solid #DFE0E6;
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
 }
 
@@ -231,7 +247,7 @@ const pageTitle = computed(() => {
   gap: 2px;
   padding-top: 10px;
   margin-top: 4px;
-  border-top: 1px solid #DFE0E6;
+  border-top: 1px solid var(--app-border);
 }
 
 .nav-group-label {
@@ -252,7 +268,7 @@ const pageTitle = computed(() => {
   padding: 9px 12px;
   border-radius: 8px;
   text-decoration: none;
-  color: #6B7280;
+  color: var(--app-muted);
   font-size: 13px;
   font-weight: 500;
   transition: background 0.12s ease, color 0.12s ease;
@@ -289,7 +305,7 @@ const pageTitle = computed(() => {
 /* User footer */
 .sidebar-foot {
   padding: 10px;
-  border-top: 1px solid #DFE0E6;
+  border-top: 1px solid var(--app-border);
   flex-shrink: 0;
 }
 
@@ -317,7 +333,7 @@ const pageTitle = computed(() => {
 .sidebar-user-meta { flex: 1; min-width: 0; }
 
 .sidebar-user-name {
-  font-size: 12px; font-weight: 600; color: #374151;
+  font-size: 12px; font-weight: 600; color: var(--app-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;
 }
 
@@ -330,7 +346,7 @@ const pageTitle = computed(() => {
   display: flex; align-items: center; justify-content: center;
   transition: all 0.15s; flex-shrink: 0;
 }
-.sidebar-more:hover { background: #DFE0E6; color: #374151; }
+.sidebar-more:hover { background: var(--app-border); color: var(--app-text); }
 
 /* Popup menu */
 .sidebar-menu {
@@ -349,7 +365,7 @@ const pageTitle = computed(() => {
 .sidebar-menu-item {
   display: flex; align-items: center; gap: 8px;
   padding: 7px 10px; border-radius: 7px;
-  font-size: 12.5px; font-weight: 450; color: #374151;
+  font-size: 12.5px; font-weight: 450; color: var(--app-text);
   cursor: pointer; transition: background 0.1s;
   width: 100%; border: none; background: none; text-align: left;
   text-decoration: none;
@@ -371,8 +387,8 @@ const pageTitle = computed(() => {
 
 .admin-header {
   height: 52px;
-  background: #F4F5F8;
-  border-bottom: 1px solid #DFE0E6;
+  background: var(--app-header);
+  border-bottom: 1px solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -384,7 +400,7 @@ const pageTitle = computed(() => {
 
 .bc-root { font-size: 13px; font-weight: 400; color: #9CA3AF; }
 .bc-sep  { width: 11px; height: 11px; color: #D1D5DB; flex-shrink: 0; }
-.bc-page { font-size: 13px; font-weight: 600; color: #374151; }
+.bc-page { font-size: 13px; font-weight: 600; color: var(--app-text); }
 
 .header-right { display: flex; align-items: center; gap: 4px; }
 
@@ -397,7 +413,7 @@ const pageTitle = computed(() => {
 }
 .header-btn:hover { background: #EAECF0; color: #6B7280; }
 
-.admin-page { flex: 1; overflow-y: auto; background: #F4F6F9; }
+.admin-page { flex: 1; overflow-y: auto; background: var(--app-bg); }
 
 /* Menu transition */
 .pop-enter-active, .pop-leave-active {

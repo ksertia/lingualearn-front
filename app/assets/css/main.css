@@ -2,6 +2,445 @@
 
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --app-bg: #f4f6f9;
+    --app-surface: #ffffff;
+    --app-sidebar: #edeef3;
+    --app-header: #f4f5f8;
+    --app-text: #111827;
+    --app-muted: #6b7280;
+    --app-border: #dfe0e6;
+    --app-elevated: #ffffff;
+    --app-hover: #f3f4f6;
+}
+
+.dark {
+    --app-bg: #0f172a;
+    --app-surface: #1e293b;
+    --app-sidebar: #172033;
+    --app-header: #172033;
+    --app-text: #e5e7eb;
+    --app-muted: #94a3b8;
+    --app-border: #334155;
+    --app-elevated: #263449;
+    --app-hover: #334155;
+    color-scheme: dark;
+}
+
+html,
+body {
+    background: var(--app-bg);
+    color: var(--app-text);
+}
+
+.dark .admin-page .bg-white {
+    background-color: var(--app-surface) !important;
+}
+
+.dark .admin-page .bg-gray-50,
+.dark .admin-page .bg-gray-100,
+.dark .admin-page .bg-slate-50,
+.dark .admin-page .bg-slate-100 {
+    background-color: #172033 !important;
+}
+
+.dark .admin-page .text-gray-900,
+.dark .admin-page .text-slate-900,
+.dark .admin-page .text-gray-800,
+.dark .admin-page .text-slate-800 {
+    color: #f1f5f9 !important;
+}
+
+.dark .admin-page .text-gray-500,
+.dark .admin-page .text-gray-600,
+.dark .admin-page .text-slate-500,
+.dark .admin-page .text-slate-600 {
+    color: #94a3b8 !important;
+}
+
+.dark .admin-page .border-gray-100,
+.dark .admin-page .border-gray-200,
+.dark .admin-page .border-slate-100,
+.dark .admin-page .border-slate-200 {
+    border-color: #334155 !important;
+}
+
+/* Dark theme for admin surfaces */
+.dark .admin-page {
+    background: var(--app-bg) !important;
+}
+
+.dark .admin-layout .admin-sidebar,
+.dark .admin-layout .admin-header,
+.dark .admin-layout .sidebar-brand,
+.dark .admin-layout .sidebar-foot,
+.dark .admin-layout .nav-group {
+    background: var(--app-sidebar) !important;
+    border-color: var(--app-border) !important;
+}
+
+.dark .admin-layout .nav-item,
+.dark .admin-layout .nav-group-label,
+.dark .admin-layout .sidebar-user-name,
+.dark .admin-layout .sidebar-user-role,
+.dark .admin-layout .bc-root,
+.dark .admin-layout .bc-page,
+.dark .admin-layout .header-btn {
+    color: var(--app-muted) !important;
+}
+
+.dark .admin-layout .nav-item:hover,
+.dark .admin-layout .sidebar-user:hover,
+.dark .admin-layout .sidebar-more:hover,
+.dark .admin-layout .header-btn:hover {
+    background: var(--app-hover) !important;
+    color: var(--app-text) !important;
+}
+
+.dark .admin-layout .nav-item--active {
+    background: #166534 !important;
+    color: #ffffff !important;
+}
+
+.dark .admin-layout .sidebar-menu,
+.dark .admin-layout .sidebar-menu-item {
+    background: var(--app-elevated) !important;
+    color: var(--app-text) !important;
+}
+
+.dark .admin-layout .sidebar-menu-item:hover {
+    background: var(--app-hover) !important;
+}
+
+.dark .admin-layout .sidebar-menu,
+.dark .admin-layout .sidebar-menu-item {
+    background: var(--app-surface);
+    color: var(--app-text);
+}
+
+.dark .admin-layout .sidebar-menu {
+    border-color: var(--app-border);
+}
+
+.dark .admin-layout .sidebar-user:hover,
+.dark .admin-layout .nav-item:hover,
+.dark .admin-layout .sidebar-more:hover {
+    background: #263449 !important;
+}
+
+.dark .admin-page .kpi-card,
+.dark .admin-page .chart-card,
+.dark .admin-page .activity-card,
+.dark .admin-page .user-table-card,
+.dark .admin-page .table-wrap,
+.dark .admin-page .modal-box,
+.dark .admin-page .modal-panel,
+.dark .admin-page .nf-card,
+.dark .admin-page .nt-card,
+.dark .admin-page .conv-panel,
+.dark .admin-page .thread-panel,
+.dark .admin-page .s-card,
+.dark .admin-page .plan-card,
+.dark .admin-page .settings-card,
+.dark .admin-page .picker-panel,
+.dark .admin-page .sidebar-menu {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+    color: var(--app-text) !important;
+}
+
+.dark .admin-page .chart-header,
+.dark .admin-page .table-header,
+.dark .admin-page .table-head,
+.dark .admin-page .modal-header,
+.dark .admin-page .nf-header,
+.dark .admin-page .nt-header,
+.dark .admin-page .conv-header,
+.dark .admin-page .thread-header,
+.dark .admin-page .s-card-header,
+.dark .admin-page .activity-header,
+.dark .admin-page .table-toolbar,
+.dark .admin-page .user-bar,
+.dark .admin-page .nf-footer,
+.dark .admin-page .modal-footer {
+    background: #172033 !important;
+    border-color: var(--app-border) !important;
+}
+
+.dark .admin-page .table-row,
+.dark .admin-page .conv-item,
+.dark .admin-page .plan-card,
+.dark .admin-page .legend-row,
+.dark .admin-page .s-row,
+.dark .admin-page .s-setting-row {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+}
+
+.dark .admin-page .table-row:hover,
+.dark .admin-page .conv-item:hover,
+.dark .admin-page .conv-item-active {
+    background: #263449 !important;
+}
+
+.dark .admin-page .page-heading,
+.dark .admin-page .modal-title,
+.dark .admin-page .chart-title,
+.dark .admin-page .activity-title,
+.dark .admin-page .nf-title,
+.dark .admin-page .nt-title,
+.dark .admin-page .conv-title,
+.dark .admin-page .thread-title,
+.dark .admin-page .s-card-title,
+.dark .admin-page .plan-name,
+.dark .admin-page .field-label,
+.dark .admin-page .m-label,
+.dark .admin-page .s-label,
+.dark .admin-page .nf-label,
+.dark .admin-page .th,
+.dark .admin-page .legend-name,
+.dark .admin-page .conv-item-name,
+.dark .admin-page .s-cell-name,
+.dark .admin-page th {
+    color: #f1f5f9 !important;
+}
+
+.dark .admin-page .page-sub,
+.dark .admin-page .page-subheading,
+.dark .admin-page .modal-sub,
+.dark .admin-page .chart-total,
+.dark .admin-page .activity-empty-sub,
+.dark .admin-page .nf-subtitle,
+.dark .admin-page .nt-subtitle,
+.dark .admin-page .conv-item-preview,
+.dark .admin-page .conv-item-time,
+.dark .admin-page .s-card-desc,
+.dark .admin-page .plan-description,
+.dark .admin-page .s-field-hint,
+.dark .admin-page .s-cell-sub,
+.dark .admin-page .legend-pct,
+.dark .admin-page td {
+    color: #94a3b8 !important;
+}
+
+.dark .admin-page input,
+.dark .admin-page textarea,
+.dark .admin-page select {
+    background-color: #172033 !important;
+    color: #e5e7eb !important;
+    border-color: #334155 !important;
+}
+
+.dark .admin-page input::placeholder,
+.dark .admin-page textarea::placeholder {
+    color: #64748b !important;
+}
+
+.dark .admin-page .action-menu,
+.dark .admin-page .dropdown,
+.dark .admin-page .s-dropdown,
+.dark .admin-page .picker-list,
+.dark .admin-page .modal-overlay {
+    background: #172033 !important;
+    border-color: var(--app-border) !important;
+}
+
+.dark .admin-page .action-item,
+.dark .admin-page .picker-item,
+.dark .admin-page .s-dropdown-item {
+    color: #e5e7eb !important;
+}
+
+.dark .admin-page .action-item:hover,
+.dark .admin-page .picker-item:hover,
+.dark .admin-page .s-dropdown-item:hover {
+    background: #263449 !important;
+}
+
+.dark .admin-page .thread-messages,
+.dark .admin-page .conv-list,
+.dark .admin-page .thread-composer,
+.dark .admin-page .nf-body,
+.dark .admin-page .s-card-body,
+.dark .admin-page .modal-body {
+    background: var(--app-surface) !important;
+}
+
+.dark .admin-page .thread-state,
+.dark .admin-page .conv-state,
+.dark .admin-page .state-loading,
+.dark .admin-page .empty-state,
+.dark .admin-page .state-box {
+    color: #94a3b8 !important;
+}
+
+.dark .admin-page .page-toast,
+.dark .admin-page .nf-toast,
+.dark .admin-page .nt-toast {
+    color: #f8fafc !important;
+}
+
+/* Fine-grained dark palette for scoped admin component styles */
+.dark .admin-page .conv-title,
+.dark .admin-page .t-name,
+.dark .admin-page .t-email,
+.dark .admin-page .conv-item-name,
+.dark .admin-page .picker-item-name,
+.dark .admin-page .col-title,
+.dark .admin-page .nf-title,
+.dark .admin-page .nt-title,
+.dark .admin-page .del-title,
+.dark .admin-page .modal-title,
+.dark .admin-page .plan-name,
+.dark .admin-page .plan-price-val,
+.dark .admin-page .user-fullname,
+.dark .admin-page .search-input,
+.dark .admin-page .filter-select,
+.dark .admin-page .composer-input,
+.dark .admin-page .conv-search-input,
+.dark .admin-page .nf-input,
+.dark .admin-page .nf-select,
+.dark .admin-page .m-input,
+.dark .admin-page .s-input,
+.dark .admin-page .bubble-theirs {
+    color: #e2e8f0 !important;
+}
+
+.dark .admin-page .conv-item-preview,
+.dark .admin-page .conv-item-time,
+.dark .admin-page .picker-item-email,
+.dark .admin-page .picker-label,
+.dark .admin-page .col-msg,
+.dark .admin-page .col-date,
+.dark .admin-page .nf-subtitle,
+.dark .admin-page .nt-subtitle,
+.dark .admin-page .del-sub,
+.dark .admin-page .del-msg,
+.dark .admin-page .plan-price-yearly,
+.dark .admin-page .plan-subs,
+.dark .admin-page .state-text,
+.dark .admin-page .empty-sub,
+.dark .admin-page .thread-state-text,
+.dark .admin-page .conv-empty-text,
+.dark .admin-page .msg-meta-theirs {
+    color: #94a3b8 !important;
+}
+
+.dark .admin-page .thread-panel,
+.dark .admin-page .thread-header,
+.dark .admin-page .thread-messages,
+.dark .admin-page .thread-composer,
+.dark .admin-page .conv-panel,
+.dark .admin-page .conv-header,
+.dark .admin-page .conv-search,
+.dark .admin-page .picker-panel,
+.dark .admin-page .bubble-theirs,
+.dark .admin-page .composer-input,
+.dark .admin-page .conv-search-input,
+.dark .admin-page .nf-input,
+.dark .admin-page .nf-select,
+.dark .admin-page .m-input,
+.dark .admin-page .s-input,
+.dark .admin-page .search-input,
+.dark .admin-page .filter-select,
+.dark .admin-page .user-select,
+.dark .admin-page .nt-card,
+.dark .admin-page .nf-card,
+.dark .admin-page .table-wrap,
+.dark .admin-page .table-head,
+.dark .admin-page .table-toolbar,
+.dark .admin-page .action-menu,
+.dark .admin-page .modal-box,
+.dark .admin-page .modal-box--sm,
+.dark .admin-page .modal-panel,
+.dark .admin-page .del-modal {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+.dark .admin-page .conv-item,
+.dark .admin-page .picker-item,
+.dark .admin-page .table-row,
+.dark .admin-page .plan-card--active,
+.dark .admin-page .plan-card--inactive,
+.dark .admin-page .nf-grid,
+.dark .admin-page .nt-card,
+.dark .admin-page .state-box,
+.dark .admin-page .stats-bar,
+.dark .admin-page .table-header,
+.dark .admin-page .table-footer {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+.dark .admin-page .conv-item:hover,
+.dark .admin-page .picker-item:hover,
+.dark .admin-page .table-row:hover,
+.dark .admin-page .action-item:hover,
+.dark .admin-page .plan-btn:hover,
+.dark .admin-page .m-btn-cancel:hover,
+.dark .admin-page .btn-cancel:hover {
+    background: #263449 !important;
+}
+
+.dark .admin-page .conv-item-active,
+.dark .admin-page .table-row-unread {
+    background: rgba(52, 211, 153, 0.08) !important;
+}
+
+.dark .admin-page .composer-input,
+.dark .admin-page .conv-search-input,
+.dark .admin-page .nf-input,
+.dark .admin-page .nf-select,
+.dark .admin-page .m-input,
+.dark .admin-page .s-input,
+.dark .admin-page .search-input,
+.dark .admin-page .filter-select,
+.dark .admin-page .user-select {
+    background: #172033 !important;
+}
+
+.dark .admin-page .composer-input::placeholder,
+.dark .admin-page .conv-search-input::placeholder,
+.dark .admin-page .nf-input::placeholder,
+.dark .admin-page .nf-textarea::placeholder,
+.dark .admin-page .m-input::placeholder,
+.dark .admin-page .s-input::placeholder,
+.dark .admin-page .search-input::placeholder {
+    color: #64748b !important;
+}
+
+.dark .admin-page .bubble-theirs {
+    background: #334155 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.dark .admin-page .bubble-mine {
+    background: #166534 !important;
+}
+
+.dark .admin-page .status-pill--gray,
+.dark .admin-page .role-learner,
+.dark .admin-page .action-trigger,
+.dark .admin-page .plan-status--off,
+.dark .admin-page .plan-btn--edit,
+.dark .admin-page .plan-btn--deact {
+    background: #263449 !important;
+    color: #cbd5e1 !important;
+}
+
+.dark .admin-page .role-admin,
+.dark .admin-page .role-manager,
+.dark .admin-page .role-teacher,
+.dark .admin-page .role-sub,
+.dark .admin-page .status-pill--green,
+.dark .admin-page .status-pill--amber,
+.dark .admin-page .status-pill--emerald {
+    filter: brightness(0.78) saturate(0.9);
+}
+
 @theme {
     --color-brand-blue: rgb(0, 0, 153);
     --color-brand-cyan: rgb(0, 206, 209);

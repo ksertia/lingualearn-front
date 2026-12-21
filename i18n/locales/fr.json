@@ -15,6 +15,10 @@
     "platform": "Plateforme d'apprentissage des langues"
   },
   "admin": {
+    "theme": {
+      "darkMode": "Activer le mode sombre",
+      "lightMode": "Activer le mode clair"
+    },
     "layout": {
       "dashboard": "Tableau de bord",
       "management": "Gestion",
