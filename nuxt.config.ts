@@ -44,7 +44,7 @@ export default defineNuxtConfig({
     //   name: 'page', mode: 'out-in'
     // },
     head: {
-      title: 'TiBi - Plateforme de gestion de contenu de langues',
+      title: 'TiBi - Plateforme de gestion de contenu de langues tranditionnelles africaines',
       htmlAttrs: {
         lang: 'fr'
       },
