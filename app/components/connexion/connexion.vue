@@ -6,9 +6,9 @@
       <div class="absolute inset-0 tribal-pattern-left pointer-events-none"></div>
 
       <div class="z-10 w-full max-w-sm">
-        <h1 class="text-white text-4xl font-extrabold mb-3 tracking-tight">Connectez-vous</h1>
+        <h1 class="text-white text-4xl font-extrabold mb-3 tracking-tight">{{ t('login.title') }}</h1>
         <p class="text-white/90 text-base mb-7 leading-snug">
-          Entrez votre email et mot de passe pour vous connecter!
+          {{ t('login.description') }}
         </p>
 
         <form class="space-y-4" @submit.prevent="onSubmit">
@@ -16,7 +16,7 @@
           <!-- Email -->
           <div class="space-y-2">
             <label class="text-white text-sm font-medium block" for="email">
-              Email<span class="text-red-400">*</span>
+              {{ t('login.email') }}<span class="text-red-400">*</span>
             </label>
             <input
               id="email"
@@ -32,7 +32,7 @@
           <!-- Mot de passe -->
           <div class="space-y-2">
             <label class="text-white text-sm font-medium block" for="password">
-              Mot de passe<span class="text-red-400">*</span>
+              {{ t('login.password') }}<span class="text-red-400">*</span>
             </label>
             <div class="relative">
               <input
@@ -47,7 +47,7 @@
               <button
                 type="button"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                aria-label="Afficher/masquer le mot de passe"
+                :aria-label="t('login.passwordVisibility')"
                 @click="showPassword = !showPassword"
               >
                 <svg v-if="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -69,7 +69,7 @@
               type="checkbox"
               class="w-5 h-5 rounded border-white bg-transparent text-green-600 focus:ring-green-500"
             />
-            <label class="text-white text-sm" for="remember">se souvenir de moi</label>
+            <label class="text-white text-sm" for="remember">{{ t('login.remember') }}</label>
           </div>
 
           <!-- Messages -->
@@ -87,7 +87,7 @@
               :disabled="isLoading"
               class="w-full py-4 bg-[#1A8E35] hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-lg rounded-full transition-colors duration-200"
             >
-              {{ isLoading ? 'Connexion…' : 'Se connecter' }}
+              {{ isLoading ? t('login.loading') : t('login.submit') }}
             </button>
           </div>
 
@@ -108,7 +108,7 @@
 
         <!-- Slogan -->
         <h2 class="text-[#10421A] text-xl font-extrabold max-w-xs mb-4 leading-snug">
-          Vos racines ont une langue.<br/>Faites-la revivre.
+          {{ t('login.slogan') }}<br/>{{ t('login.sloganAction') }}
         </h2>
 
         <!-- Cartes langues -->
@@ -144,7 +144,7 @@
       <!-- Badge bas -->
       <div class="z-10 mt-8">
         <div class="bg-[#10421A] text-white text-xs px-6 py-2 rounded-full font-medium tracking-wide">
-          Plateforme d'apprentissage des langues
+          {{ t('login.platform') }}
         </div>
       </div>
     </section>
@@ -159,6 +159,8 @@ import { storeToRefs } from 'pinia'
 
 const authStore = useAuthStore()
 const { isLoading, error } = storeToRefs(authStore)
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 const email        = ref('')
 const password     = ref('')
@@ -178,10 +180,10 @@ const onSubmit = async () => {
     remember.value
   )
   if (ok) {
-    loginSuccess.value = 'Connexion reussie'
+    loginSuccess.value = t('login.success')
     setTimeout(() => {
       loginSuccess.value = ''
-      navigateTo(authStore.dashboardRoute)
+      navigateTo(localePath(authStore.dashboardRoute))
     }, 2000)
   }
 }

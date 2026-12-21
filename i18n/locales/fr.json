@@ -1,5 +1,19 @@
 {
   "t-login": "Se connecter",
+  "login": {
+    "title": "Connectez-vous",
+    "description": "Entrez votre email et mot de passe pour vous connecter!",
+    "email": "Email",
+    "password": "Mot de passe",
+    "remember": "se souvenir de moi",
+    "submit": "Se connecter",
+    "loading": "Connexion…",
+    "success": "Connexion réussie",
+    "passwordVisibility": "Afficher/masquer le mot de passe",
+    "slogan": "Vos racines ont une langue.",
+    "sloganAction": "Faites-la revivre.",
+    "platform": "Plateforme d'apprentissage des langues"
+  },
   "landing": {
     "nav": {
       "features": "Fonctionnalités",

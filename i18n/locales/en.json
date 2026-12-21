@@ -1,5 +1,19 @@
 {
   "t-login": "Sign in",
+  "login": {
+    "title": "Sign in",
+    "description": "Enter your email and password to sign in!",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Remember me",
+    "submit": "Sign in",
+    "loading": "Signing in…",
+    "success": "Sign-in successful",
+    "passwordVisibility": "Show/hide password",
+    "slogan": "Your roots have a language.",
+    "sloganAction": "Bring it back to life.",
+    "platform": "Language learning platform"
+  },
   "landing": {
     "nav": {
       "features": "Features",

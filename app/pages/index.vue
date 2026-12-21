@@ -549,8 +549,7 @@
           <div class="flex items-center gap-2 mb-3">
             <img src="/icons/tibi-logo-final.png" alt="TiBi" class="h-9 w-auto object-contain" />
           </div>
-          <p class="text-sm leading-relaxed text-gray-500 mb-1">{{ tr('Apprendre. Préserver. Innover.', 'Learn.
-            Preserve. Innovate.') }}</p>
+          <p class="text-sm leading-relaxed text-gray-500 mb-1">{{ tr('Apprendre. Préserver. Innover.', 'Learn. Preserve. Innovate.') }}</p>
           <p class="text-sm leading-relaxed text-gray-500 mb-4">{{ t('landing.footer.description') }}</p>
           <div class="flex gap-2">
             <a href="#" aria-label="App Store"
