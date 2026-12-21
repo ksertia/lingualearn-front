@@ -158,14 +158,51 @@ import { useMessageStore } from '~/stores/messageStore'
 
 const authStore = useAuthStore()
 const messageStore = useMessageStore()
+const notifStore = useNotificationStore()
 const route = useRoute()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const isMenuOpen = ref(false)
 const { isDark, toggleDark } = useTheme()
+const runtimeConfig = useRuntimeConfig()
+let pollingTimer = null
+let realtimeSource = null
+let realtimeConnected = false
 
 onMounted(() => {
-  if (authStore.user?.id) messageStore.fetchUnreadCount()
+  if (authStore.user?.id && !messageStore.hasLoadedUnreadCount) messageStore.fetchUnreadCount()
+
+  if (runtimeConfig.public.realtimeUrl) {
+    realtimeSource = new EventSource(runtimeConfig.public.realtimeUrl, { withCredentials: true })
+    realtimeSource.onopen = () => { realtimeConnected = true }
+    realtimeSource.onmessage = () => {
+      const userId = authStore.user?.id
+      if (!userId) return
+      messageStore.fetchUnreadCount()
+      notifStore.pollForNew(userId)
+    }
+    realtimeSource.onerror = () => {
+      realtimeConnected = false
+      realtimeSource?.close()
+      realtimeSource = null
+    }
+  }
+
+  pollingTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return
+    if (realtimeConnected) return
+    const path = route.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
+    if (!path.startsWith('/admin')) return
+    const userId = authStore.user?.id
+    if (!userId) return
+    messageStore.fetchUnreadCount()
+    notifStore.pollForNew(userId)
+  }, 60_000)
+})
+
+onUnmounted(() => {
+  if (pollingTimer) clearInterval(pollingTimer)
+  realtimeSource?.close()
 })
 
 const starts = (p) => (route.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/').startsWith(p)

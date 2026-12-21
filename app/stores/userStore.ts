@@ -4,6 +4,7 @@ import { useApiService } from '~/services/api'
 import type { User } from '~/types/auth'
 import type { CreateUserPayload, UpdateUserPayload, UserFilter } from '~/types/user'
 import type { ApiResponse } from '~/types/learning'
+import { useDashboardStore } from '~/stores/dashboardStore'
 
 interface UsersListResponse {
   users: User[]
@@ -33,6 +34,7 @@ export const useUserStore = defineStore('user', () => {
   // FETCH USERS
   // -----------------------
   async function fetchUsers() {
+    if (isLoading.value) return
     isLoading.value = true
     error.value = null
 
@@ -60,6 +62,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   async function fetchFilterUsers(filters?: UserFilter) {
+    if (isLoading.value) return
     isLoading.value = true
     error.value = null
 
@@ -85,7 +88,6 @@ export const useUserStore = defineStore('user', () => {
   // CREATE USER
   // -----------------------
   async function createUser(userData: CreateUserPayload) {
-    console.log('🔑 Password reçu par le store:', userData.password) // ← ajoute ça
     isLoading.value = true
     error.value = null
 
@@ -104,7 +106,10 @@ export const useUserStore = defineStore('user', () => {
         await apiService.createUser(payload)
 
       if (response.success) {
-        await fetchUsers()
+        const created = response.data
+        if (created) users.value = [created, ...users.value]
+        pagination.value.total += created ? 1 : 0
+        invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la création'
       }
@@ -134,7 +139,14 @@ export const useUserStore = defineStore('user', () => {
         await apiService.updateUser(id, userData)
 
       if (response.success) {
-        await fetchUsers()
+        const updated = response.data
+        if (updated) {
+          users.value = users.value.map(user => user.id === id ? { ...user, ...updated } : user)
+        } else {
+          const index = users.value.findIndex(user => user.id === id)
+          if (index !== -1) users.value[index] = { ...users.value[index], ...userData } as User
+        }
+        invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la mise à jour'
       }
@@ -163,7 +175,9 @@ export const useUserStore = defineStore('user', () => {
         await (apiService as any).deleteUser(id)
 
       if (response.success) {
-        await fetchUsers()
+        users.value = users.value.filter(user => user.id !== id)
+        pagination.value.total = Math.max(0, pagination.value.total - 1)
+        invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la suppression'
       }
@@ -176,6 +190,11 @@ export const useUserStore = defineStore('user', () => {
     } finally {
       isLoading.value = false
     }
+  }
+
+  function invalidateDashboardCache() {
+    const dashboardStore = useDashboardStore()
+    dashboardStore.invalidate()
   }
 
   return {

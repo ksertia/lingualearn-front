@@ -249,11 +249,14 @@ let _pollTimer: ReturnType<typeof setInterval> | null = null;
 
 onMounted(() => {
   _pollTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return
+    const path = router.currentRoute.value.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
+    if (!path.startsWith('/admin')) return
     const userId = authStore.user?.id;
     if (!userId) return;
     messageStore.fetchUnreadCount();
     notifStore.pollForNew(userId);
-  }, 30_000);
+  }, 60_000);
 });
 
 onUnmounted(() => {

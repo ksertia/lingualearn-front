@@ -31,11 +31,18 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const stats = ref<DashboardData | null>(null)
     const isLoading = ref(false)
     const error = ref<string | null>(null)
+    let loadedAt = 0
+    let inFlight: Promise<void> | null = null
+    const CACHE_TTL_MS = 5 * 60 * 1000
 
-    async function fetchDashboardData() {
+    async function fetchDashboardData(options?: { force?: boolean }) {
+        if (inFlight) return inFlight
+        if (!options?.force && stats.value && Date.now() - loadedAt < CACHE_TTL_MS) return
+
         isLoading.value = true
         error.value = null
-        try {
+        inFlight = (async () => {
+          try {
             const getUsersTotal = (params?: UsersTotalParams) => {
                 return safeTotal(apiService.getDashboardData(params))
             }
@@ -89,11 +96,15 @@ export const useDashboardStore = defineStore('dashboard', () => {
                 contents,
                 evaluations
             }
-        } catch (err: any) {
+            loadedAt = Date.now()
+          } catch (err: any) {
             error.value = err?.data?.message || err?.message || 'Impossible de charger les statistiques'
-        } finally {
+          } finally {
             isLoading.value = false
-        }
+            inFlight = null
+          }
+        })()
+        return inFlight
     }
 
     const engagementRate = computed(() => {
@@ -116,11 +127,17 @@ export const useDashboardStore = defineStore('dashboard', () => {
         return (stats.value.lessons / stats.value.learningPaths).toFixed(1)
     })
 
+    function invalidate() {
+        stats.value = null
+        loadedAt = 0
+    }
+
     return {
         stats,
         isLoading,
         error,
         fetchDashboardData,
+        invalidate,
         engagementRate,
         conversionRate,
         verificationRate,

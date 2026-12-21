@@ -140,6 +140,11 @@ export const useMessageStore = defineStore('message', () => {
   const unreadCount = ref(0)
   const hasLoadedUnreadCount = ref(false)
   const hasLoadedConversations = ref(false)
+  let conversationsLoadedAt = 0
+  let unreadLoadedAt = 0
+  const MESSAGE_CACHE_TTL_MS = 60 * 1000
+  let conversationsInFlight: Promise<void> | null = null
+  let unreadInFlight: Promise<void> | null = null
   const isLoadingConversations = ref(false)
   const isLoadingMessages = ref(false)
   const isSending = ref(false)
@@ -151,29 +156,49 @@ export const useMessageStore = defineStore('message', () => {
   )
 
   async function fetchConversations() {
-    if (hasLoadedConversations.value) return
+    if (
+      hasLoadedConversations.value
+      && Date.now() - conversationsLoadedAt < MESSAGE_CACHE_TTL_MS
+    ) return
+    if (conversationsInFlight) return conversationsInFlight
     isLoadingConversations.value = true
     error.value = null
-    try {
+    conversationsInFlight = (async () => {
+      try {
       const authStore = useAuthStore()
       const currentUserId = authStore.user?.id ?? ''
       const response = await apiService.getConversations() as any
       conversations.value = extractConversations(response, currentUserId)
       hasLoadedConversations.value = true
-    } catch (err: any) {
+      conversationsLoadedAt = Date.now()
+      } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Erreur de récupération'
-    } finally {
+      } finally {
       isLoadingConversations.value = false
-    }
+      conversationsInFlight = null
+      }
+    })()
+    return conversationsInFlight
   }
 
   async function fetchUnreadCount() {
-    if (hasLoadedUnreadCount.value) return
-    try {
+    if (
+      hasLoadedUnreadCount.value
+      && Date.now() - unreadLoadedAt < MESSAGE_CACHE_TTL_MS
+    ) return
+    if (unreadInFlight) return unreadInFlight
+    unreadInFlight = (async () => {
+      try {
       const response = await apiService.getMessagesUnreadCount() as any
       unreadCount.value = response?.unreadCount ?? response?.data?.unreadCount ?? 0
       hasLoadedUnreadCount.value = true
-    } catch {}
+      unreadLoadedAt = Date.now()
+      } catch {}
+      finally {
+        unreadInFlight = null
+      }
+    })()
+    return unreadInFlight
   }
 
   async function openConversation(user: MessageUser, currentUserId: string) {

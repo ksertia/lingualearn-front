@@ -41,13 +41,25 @@ export const useNotificationStore = defineStore('notification', () => {
   const error = ref<string | null>(null)
   const pagination = ref({ page: 1, limit: 20, total: 0 })
   const selectedUserId = ref<string | null>(null)
+  let notificationsLoadedAt = 0
+  let notificationsCacheUserId: string | null = null
+  const NOTIFICATIONS_TTL_MS = 60 * 1000
+  let notificationsInFlight: Promise<void> | null = null
 
   // Full fetch — called when opening the panel or after sending a notification
-  async function fetchUserNotifications(userId: string, page = 1, limit = 20) {
+  async function fetchUserNotifications(userId: string, page = 1, limit = 20, options?: { force?: boolean }) {
+    if (
+      !options?.force
+      && notificationsCacheUserId === userId
+      && Date.now() - notificationsLoadedAt < NOTIFICATIONS_TTL_MS
+    ) return
+    if (notificationsInFlight) return notificationsInFlight
+
     isLoading.value = true
     error.value = null
     selectedUserId.value = userId
-    try {
+    notificationsInFlight = (async () => {
+      try {
       const response = await apiService.getUserNotifications(userId, { page, limit }) as any
       const notifs = extractNotifications(response)
       const count  = extractUnreadCount(response)
@@ -55,10 +67,22 @@ export const useNotificationStore = defineStore('notification', () => {
       notifications.value = notifs
       unreadCount.value   = count
       if (pag) pagination.value = pag
-    } catch (err: any) {
+      notificationsCacheUserId = userId
+      notificationsLoadedAt = Date.now()
+      } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Erreur de récupération'
-    } finally {
+      } finally {
       isLoading.value = false
+      notificationsInFlight = null
+      }
+    })()
+    return notificationsInFlight
+  }
+
+  function invalidateNotifications(userId?: string) {
+    if (!userId || notificationsCacheUserId === userId) {
+      notificationsLoadedAt = 0
+      notificationsCacheUserId = null
     }
   }
 
@@ -84,7 +108,8 @@ export const useNotificationStore = defineStore('notification', () => {
       const ok = response?.success === true || response?.id || response?.data?.id
       if (ok) {
         if (selectedUserId.value === payload.userId) {
-          await fetchUserNotifications(payload.userId, pagination.value.page)
+          invalidateNotifications(payload.userId)
+          await fetchUserNotifications(payload.userId, pagination.value.page, 20, { force: true })
         }
         return { success: true }
       }
@@ -156,6 +181,7 @@ export const useNotificationStore = defineStore('notification', () => {
     error,
     pagination,
     selectedUserId,
+    invalidateNotifications,
     fetchUserNotifications,
     pollForNew,
     createNotification,

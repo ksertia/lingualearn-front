@@ -43,6 +43,7 @@ export default defineNuxtConfig({
       // Relatif par défaut. Ne pas définir NUXT_PUBLIC_API_BASE avec une URL http:// en prod.
       apiBase: '/api/v1',
       discoverApiBase: '',
+      realtimeUrl: process.env.NUXT_PUBLIC_REALTIME_URL || '',
     },
     apiSecret: '',
   },

@@ -36,7 +36,9 @@ const handleDelete = async (id: string) => {
 
 watch(
   () => authStore.user?.id,
-  (id) => { if (id) messageStore.fetchConversations() },
+  (id) => {
+    if (id && !messageStore.hasLoadedConversations) messageStore.fetchConversations()
+  },
   { immediate: true },
 )
 </script>
