@@ -20,7 +20,7 @@ export default defineNuxtConfig({
     defaultLocale: 'fr',
     strategy: 'prefix_except_default',
     locales: [
-      { code: 'fr', name: 'Franccais', file: 'fr.json' },
+      { code: 'fr', name: 'Francais', file: 'fr.json' },
       { code: 'en', name: 'English', file: 'en.json' }
     ]
   },
