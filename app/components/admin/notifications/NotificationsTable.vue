@@ -4,6 +4,7 @@ import { useUserStore } from '~/stores/userStore'
 
 const notifStore = useNotificationStore()
 const userStore = useUserStore()
+const { t } = useI18n()
 
 const selectedUserId = ref('')
 const userSearch = ref('')
@@ -45,9 +46,9 @@ const handleMarkAllRead = async () => {
 const handleDelete = async (id: string) => {
   try {
     await notifStore.deleteNotification(id)
-    showToast('Notification supprimée')
+    showToast(t('admin.toasts.notificationDeleted'))
   } catch (err: any) {
-    showToast(err.message || 'Erreur lors de la suppression', 'error')
+    showToast(err.message || t('admin.toasts.deleteError'), 'error')
   }
 }
 
@@ -57,9 +58,9 @@ const handleDeleteAll = async () => {
 
   try {
     await notifStore.deleteAllNotifications(selectedUserId.value)
-    showToast('Toutes les notifications ont été supprimées')
+    showToast(t('admin.toasts.notificationsDeleted'))
   } catch (err: any) {
-    showToast(err.message || 'Erreur lors de la suppression', 'error')
+    showToast(err.message || t('admin.toasts.deleteError'), 'error')
   }
 }
 
@@ -92,8 +93,8 @@ onMounted(() => {
         </svg>
       </div>
       <div>
-        <h2 class="nt-title">Historique des notifications</h2>
-        <p class="nt-subtitle">Consultez et gérez les notifications par utilisateur</p>
+        <h2 class="nt-title">{{ t('admin.notificationTable.history') }}</h2>
+        <p class="nt-subtitle">{{ t('admin.notificationTable.subtitle') }}</p>
       </div>
       <button
         v-if="notifStore.notifications.length > 0 && notifStore.unreadCount > 0"
@@ -103,7 +104,7 @@ onMounted(() => {
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        Tout marquer lu
+        {{ t('admin.notificationTable.markAllRead') }}
         <span class="unread-badge">{{ notifStore.unreadCount }}</span>
       </button>
       <button
@@ -111,7 +112,7 @@ onMounted(() => {
         @click="handleDeleteAll"
         class="btn-delete-all"
       >
-        Supprimer tout
+        {{ t('admin.notificationTable.deleteAll') }}
       </button>
     </div>
 
@@ -121,10 +122,10 @@ onMounted(() => {
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        <input v-model="userSearch" type="text" placeholder="Filtrer les utilisateurs..." class="user-search-input"/>
+        <input v-model="userSearch" type="text" :placeholder="t('admin.notificationTable.filterUsers')" class="user-search-input"/>
       </div>
       <select v-model="selectedUserId" @change="loadNotifications" class="user-select">
-        <option value="">— Sélectionner un utilisateur —</option>
+        <option value="">{{ t('admin.notificationTable.selectUser') }}</option>
         <option v-for="u in filteredUsers" :key="u.id" :value="u.id">
           {{ u.profile.firstName }} {{ u.profile.lastName }} · {{ u.email }}
         </option>
@@ -137,7 +138,7 @@ onMounted(() => {
         <svg :class="['w-4 h-4', notifStore.isLoading ? 'animate-spin' : '']" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
         </svg>
-        Actualiser
+        {{ t('admin.notificationTable.refresh') }}
       </button>
     </div>
 
@@ -148,7 +149,7 @@ onMounted(() => {
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
         </svg>
       </div>
-      <p class="state-text">Sélectionnez un utilisateur pour voir ses notifications</p>
+      <p class="state-text">{{ t('admin.notificationTable.selectPrompt') }}</p>
     </div>
 
     <!-- Loading -->
@@ -157,7 +158,7 @@ onMounted(() => {
         <div class="spinner-track"></div>
         <div class="spinner-ring"></div>
       </div>
-      <p class="state-text" style="margin-top:1rem">Chargement des notifications...</p>
+      <p class="state-text" style="margin-top:1rem">{{ t('admin.notificationTable.loading') }}</p>
     </div>
 
     <!-- Empty: no notifications -->
@@ -167,7 +168,7 @@ onMounted(() => {
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
         </svg>
       </div>
-      <p class="state-text">Aucune notification pour cet utilisateur</p>
+      <p class="state-text">{{ t('admin.notificationTable.none') }}</p>
     </div>
 
     <!-- Table -->
@@ -182,11 +183,11 @@ onMounted(() => {
 
       <!-- Table header -->
       <div class="table-header">
-        <div>Type</div>
-        <div>Titre</div>
-        <div>Message</div>
-        <div>Date</div>
-        <div>Statut</div>
+        <div>{{ t('admin.notificationTable.type') }}</div>
+        <div>{{ t('admin.notificationTable.fieldTitle') }}</div>
+        <div>{{ t('admin.notificationTable.message') }}</div>
+        <div>{{ t('admin.notificationTable.date') }}</div>
+        <div>{{ t('admin.notificationTable.status') }}</div>
         <div></div>
       </div>
 
@@ -219,7 +220,7 @@ onMounted(() => {
           <!-- Statut -->
           <div>
             <span :class="['read-badge', notif.isRead ? 'read-badge-yes' : 'read-badge-no']">
-              {{ notif.isRead ? 'Lu' : 'Non lu' }}
+              {{ notif.isRead ? t('admin.notificationTable.read') : t('admin.notificationTable.unread') }}
             </span>
           </div>
 

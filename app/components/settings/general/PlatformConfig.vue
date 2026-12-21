@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
+const { t } = useI18n()
 
 // Configuration de la plateforme
 const config = ref({
@@ -46,8 +47,8 @@ loadConfig()
         </svg>
       </div>
       <div>
-        <h2 class="text-lg font-semibold text-slate-900">Configuration de la plateforme</h2>
-        <p class="text-sm text-slate-500">Paramètres généraux de la plateforme</p>
+        <h2 class="text-lg font-semibold text-slate-900">{{ t('admin.platformConfig.title') }}</h2>
+        <p class="text-sm text-slate-500">{{ t('admin.platformConfig.description') }}</p>
       </div>
     </div>
 
@@ -58,7 +59,7 @@ loadConfig()
     <form v-else @submit.prevent="saveConfig" class="space-y-6">
       <!-- Nom de la plateforme -->
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-2">Nom de la plateforme</label>
+        <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.name') }}</label>
         <input
           v-model="config.platformName"
           type="text"
@@ -68,7 +69,7 @@ loadConfig()
 
       <!-- Description -->
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-2">Description</label>
+        <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.platformDescription') }}</label>
         <textarea
           v-model="config.platformDescription"
           rows="3"
@@ -79,7 +80,7 @@ loadConfig()
       <!-- Email et téléphone -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Email de contact</label>
+          <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.contactEmail') }}</label>
           <input
             v-model="config.contactEmail"
             type="email"
@@ -88,7 +89,7 @@ loadConfig()
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Téléphone de contact</label>
+          <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.contactPhone') }}</label>
           <input
             v-model="config.contactPhone"
             type="tel"
@@ -100,7 +101,7 @@ loadConfig()
       <!-- Devise et taxe -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Devise par défaut</label>
+          <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.currency') }}</label>
           <select
             v-model="config.defaultCurrency"
             class="w-full px-4 py-2.5 bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-[#F0B429] focus:ring-2 focus:ring-[#F0B429]/20 outline-none transition"
@@ -113,7 +114,7 @@ loadConfig()
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Taux de taxe (%)</label>
+          <label class="block text-sm font-medium text-slate-700 mb-2">{{ t('admin.platformConfig.tax') }}</label>
           <input
             v-model.number="config.taxRate"
             type="number"
@@ -129,7 +130,7 @@ loadConfig()
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 256 256">
           <path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm45.66 85.66l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32Z"/>
         </svg>
-        Configuration enregistrée avec succès
+        {{ t('admin.platformConfig.saved') }}
       </div>
 
       <!-- Bouton de sauvegarde -->
@@ -143,7 +144,7 @@ loadConfig()
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+          {{ isSaving ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
         </button>
       </div>
     </form>

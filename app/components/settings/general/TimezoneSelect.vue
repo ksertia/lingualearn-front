@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
+const { t } = useI18n()
 
 // Fuseau horaire sélectionné
 const selectedTimezone = ref('Europe/Paris')
@@ -77,8 +78,8 @@ const getFullLabel = (zone: { label: string; offset: string }) => {
         </svg>
       </div>
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Fuseau horaire</h2>
-        <p class="text-sm text-slate-500 mt-1">Sélectionnez le fuseau horaire de la plateforme</p>
+        <h2 class="text-xl font-bold text-slate-900">{{ t('admin.generalSettings.timezone') }}</h2>
+        <p class="text-sm text-slate-500 mt-1">{{ t('admin.generalSettings.timezoneDesc') }}</p>
       </div>
     </div>
 
@@ -160,7 +161,7 @@ const getFullLabel = (zone: { label: string; offset: string }) => {
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+          {{ isSaving ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
         </button>
       </div>
     </form>

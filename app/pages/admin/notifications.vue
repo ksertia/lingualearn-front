@@ -3,13 +3,14 @@ import NotificationForm from '~/components/admin/notifications/NotificationForm.
 import NotificationsTable from '~/components/admin/notifications/NotificationsTable.vue'
 
 definePageMeta({ layout: 'admin' })
+const { t } = useI18n()
 
 const toast = ref({ show: false, message: '' })
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
 const onNotificationSent = (title: string) => {
   if (toastTimer) clearTimeout(toastTimer)
-  toast.value = { show: true, message: `Notification « ${title} » envoyée avec succès` }
+  toast.value = { show: true, message: t('admin.toasts.notificationSent', { title }) }
   toastTimer = setTimeout(() => { toast.value.show = false }, 3500)
 }
 </script>
@@ -20,8 +21,8 @@ const onNotificationSent = (title: string) => {
     <!-- Page header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Notifications</h1>
-        <p class="page-sub">Envoyez et gérez les notifications de la plateforme</p>
+        <h1 class="page-heading">{{ t('admin.notifications.title') }}</h1>
+        <p class="page-sub">{{ t('admin.notifications.description') }}</p>
       </div>
     </div>
 

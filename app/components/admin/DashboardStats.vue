@@ -5,11 +5,11 @@
     <button class="kpi-card" @click="$emit('select', 'users')">
       <div class="kpi-card__body">
         <div class="kpi-card__text">
-          <p class="kpi-card__label">Utilisateurs</p>
+          <p class="kpi-card__label">{{ t('admin.stats.users') }}</p>
           <p class="kpi-card__value">{{ stats.users.total }}</p>
           <div class="kpi-card__meta">
             <span class="kpi-dot" style="background:#16A34A;"></span>
-            <span>{{ stats.users.active }} actifs &middot; {{ engagementRate }}%</span>
+            <span>{{ stats.users.active }} {{ t('admin.stats.active') }} &middot; {{ engagementRate }}%</span>
           </div>
         </div>
         <div class="kpi-card__icon kpi-card__icon--green">
@@ -28,11 +28,11 @@
     <button class="kpi-card" @click="$emit('select', 'subscriptions')">
       <div class="kpi-card__body">
         <div class="kpi-card__text">
-          <p class="kpi-card__label">Abonnements</p>
+          <p class="kpi-card__label">{{ t('admin.stats.subscriptions') }}</p>
           <p class="kpi-card__value">{{ stats.users.withSubscription }}</p>
           <div class="kpi-card__meta">
             <span class="kpi-dot" style="background:#F59E0B;"></span>
-            <span>{{ conversionRate }}% de conversion</span>
+            <span>{{ conversionRate }}% {{ t('admin.stats.conversion') }}</span>
           </div>
         </div>
         <div class="kpi-card__icon kpi-card__icon--amber">
@@ -51,11 +51,11 @@
     <button class="kpi-card" @click="$emit('select', 'verification')">
       <div class="kpi-card__body">
         <div class="kpi-card__text">
-          <p class="kpi-card__label">Vérification</p>
+          <p class="kpi-card__label">{{ t('admin.stats.verification') }}</p>
           <p class="kpi-card__value">{{ stats.users.verified }}</p>
           <div class="kpi-card__meta">
             <span class="kpi-dot" style="background:#3B82F6;"></span>
-            <span>{{ stats.users.total - stats.users.verified }} en attente</span>
+            <span>{{ stats.users.total - stats.users.verified }} {{ t('admin.stats.pending') }}</span>
           </div>
         </div>
         <div class="kpi-card__icon kpi-card__icon--blue">
@@ -74,23 +74,23 @@
 
   <div class="content-grid">
     <div class="content-stat">
-      <span class="content-stat__label">Niveaux</span>
+      <span class="content-stat__label">{{ t('admin.stats.levels') }}</span>
       <strong class="content-stat__value">{{ stats.levels }}</strong>
     </div>
     <div class="content-stat">
-      <span class="content-stat__label">Thèmes</span>
+      <span class="content-stat__label">{{ t('admin.stats.themes') }}</span>
       <strong class="content-stat__value">{{ stats.themes }}</strong>
     </div>
     <div class="content-stat">
-      <span class="content-stat__label">Sous-thèmes</span>
+      <span class="content-stat__label">{{ t('admin.stats.subThemes') }}</span>
       <strong class="content-stat__value">{{ stats.subThemes }}</strong>
     </div>
     <div class="content-stat">
-      <span class="content-stat__label">Contenus</span>
+      <span class="content-stat__label">{{ t('admin.stats.contents') }}</span>
       <strong class="content-stat__value">{{ stats.contents }}</strong>
     </div>
     <div class="content-stat">
-      <span class="content-stat__label">Évaluations</span>
+      <span class="content-stat__label">{{ t('admin.stats.assessments') }}</span>
       <strong class="content-stat__value">{{ stats.evaluations }}</strong>
     </div>
   </div>
@@ -98,6 +98,7 @@
 
 <script setup lang="ts">
 import type { DashboardData } from '~/types/dashboard'
+const { t } = useI18n()
 
 defineProps<{
   stats: DashboardData

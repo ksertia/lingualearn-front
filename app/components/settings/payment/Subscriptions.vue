@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useSubscriptionStore } from '~/stores/subscriptionStore'
 import type { SubscriptionPlan, CreatePlanPayload } from '~/types/settings'
+const { t } = useI18n()
 
 const subscriptionStore = useSubscriptionStore()
 
@@ -90,14 +91,14 @@ const formatFeatures = (features: any): string[] => {
         </svg>
       </div>
       <div class="flex-1">
-        <h2 class="s-card-title">Abonnements</h2>
-        <p class="s-card-desc">Gérez les plans d'abonnement de la plateforme</p>
+        <h2 class="s-card-title">{{ t('admin.subscriptions.title') }}</h2>
+        <p class="s-card-desc">{{ t('admin.subscriptions.description') }}</p>
       </div>
       <button class="s-btn-add" @click="openCreateModal">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        Nouveau plan
+        {{ t('admin.subscriptions.newPlan') }}
       </button>
     </div>
 
@@ -118,18 +119,18 @@ const formatFeatures = (features: any): string[] => {
             <span class="plan-name">{{ plan.planName }}</span>
             <span class="plan-status" :class="plan.isActive ? 'plan-status--on' : 'plan-status--off'">
               <span class="plan-status-dot"></span>
-              {{ plan.isActive ? 'Actif' : 'Inactif' }}
+              {{ plan.isActive ? t('admin.userTable.active') : t('admin.userTable.inactive') }}
             </span>
           </div>
 
           <!-- Price -->
           <div class="plan-price">
             <span class="plan-price-val" :class="plan.planName === 'Premium' ? 'plan-price-val--purple' : ''">
-              {{ plan.priceMonthly === 0 ? 'Gratuit' : `${plan.priceMonthly.toLocaleString()} FCFA` }}
+              {{ plan.priceMonthly === 0 ? t('admin.subscriptions.free') : `${plan.priceMonthly.toLocaleString()} FCFA` }}
             </span>
-            <span v-if="plan.priceMonthly > 0" class="plan-price-unit">/mois</span>
+            <span v-if="plan.priceMonthly > 0" class="plan-price-unit">{{ t('admin.subscriptions.perMonth') }}</span>
           </div>
-          <p v-if="plan.priceYearly > 0" class="plan-price-yearly">{{ plan.priceYearly.toLocaleString() }} FCFA / an</p>
+          <p v-if="plan.priceYearly > 0" class="plan-price-yearly">{{ plan.priceYearly.toLocaleString() }} FCFA {{ t('admin.subscriptions.perYear') }}</p>
 
           <!-- Features -->
           <ul class="plan-features">
@@ -143,11 +144,11 @@ const formatFeatures = (features: any): string[] => {
 
           <!-- Footer: subscribers + actions -->
           <div class="plan-footer">
-            <span class="plan-subs">{{ plan._count?.subscriptions ?? plan.subscribers ?? 0 }} abonné(s)</span>
+            <span class="plan-subs">{{ plan._count?.subscriptions ?? plan.subscribers ?? 0 }} {{ t('admin.subscriptions.subscribers') }}</span>
             <div class="plan-actions">
-              <button class="plan-btn plan-btn--edit" @click="openEditModal(plan)">Modifier</button>
+              <button class="plan-btn plan-btn--edit" @click="openEditModal(plan)">{{ t('admin.subscriptions.edit') }}</button>
               <button class="plan-btn" :class="plan.isActive ? 'plan-btn--deact' : 'plan-btn--act'" @click="togglePlan(plan)" :disabled="isLoading">
-                {{ plan.isActive ? 'Désactiver' : 'Activer' }}
+                {{ plan.isActive ? t('admin.subscriptions.deactivate') : t('admin.subscriptions.activate') }}
               </button>
               <button class="plan-btn plan-btn--del" @click="openDeleteModal(plan)" :disabled="isLoading">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -176,49 +177,49 @@ const formatFeatures = (features: any): string[] => {
         <div v-if="editingPlan" class="modal-body">
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Code du plan</label>
+              <label class="m-label">{{ t('admin.subscriptions.planCode') }}</label>
               <input v-model="editingPlan.planCode" type="text" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Nom du plan</label>
+              <label class="m-label">{{ t('admin.subscriptions.planName') }}</label>
               <input v-model="editingPlan.planName" type="text" class="m-input" />
             </div>
           </div>
           <div class="m-field">
-            <label class="m-label">Description</label>
+            <label class="m-label">{{ t('admin.subscriptions.descriptionLabel') }}</label>
             <textarea v-model="editingPlan.description" rows="2" class="m-input m-textarea" />
           </div>
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Prix mensuel (FCFA)</label>
+              <label class="m-label">{{ t('admin.subscriptions.monthlyPrice') }}</label>
               <input v-model.number="editingPlan.priceMonthly" type="number" min="0" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Prix annuel (FCFA)</label>
+              <label class="m-label">{{ t('admin.subscriptions.yearlyPrice') }}</label>
               <input v-model.number="editingPlan.priceYearly" type="number" min="0" class="m-input" />
             </div>
           </div>
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Devise</label>
+              <label class="m-label">{{ t('admin.subscriptions.currency') }}</label>
               <input v-model="editingPlan.currency" type="text" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Max sous-comptes</label>
+              <label class="m-label">{{ t('admin.subscriptions.maxSubaccounts') }}</label>
               <input v-model.number="editingPlan.maxSubAccounts" type="number" min="0" class="m-input" />
             </div>
           </div>
           <div class="m-toggle-row" :class="{ 'm-toggle-row--on': editingPlan.isActive }">
-            <span class="m-toggle-label">Plan actif</span>
+            <span class="m-toggle-label">{{ t('admin.subscriptions.activePlan') }}</span>
             <div class="s-toggle" :class="{ 's-toggle--on': editingPlan.isActive }" @click="editingPlan.isActive = !editingPlan.isActive">
               <div class="s-toggle-thumb"></div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="m-btn-cancel" @click="showEditModal = false">Annuler</button>
+          <button class="m-btn-cancel" @click="showEditModal = false">{{ t('admin.users.cancel') }}</button>
           <button class="m-btn-save" :disabled="isLoading" @click="savePlan">
-            {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+            {{ isLoading ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
           </button>
         </div>
       </div>
@@ -228,7 +229,7 @@ const formatFeatures = (features: any): string[] => {
     <div v-if="showCreateModal" class="modal-overlay" @click.self="showCreateModal = false">
       <div class="modal-panel">
         <div class="modal-header">
-          <h3 class="modal-title">Nouveau plan</h3>
+          <h3 class="modal-title">{{ t('admin.subscriptions.newPlan') }}</h3>
           <button class="modal-close" @click="showCreateModal = false">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -238,49 +239,49 @@ const formatFeatures = (features: any): string[] => {
         <div class="modal-body">
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Code <span class="m-required">*</span></label>
+              <label class="m-label">{{ t('admin.subscriptions.code') }} <span class="m-required">*</span></label>
               <input v-model="newPlan.planCode" type="text" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Nom <span class="m-required">*</span></label>
+              <label class="m-label">{{ t('admin.subscriptions.name') }} <span class="m-required">*</span></label>
               <input v-model="newPlan.planName" type="text" class="m-input" />
             </div>
           </div>
           <div class="m-field">
-            <label class="m-label">Description</label>
+            <label class="m-label">{{ t('admin.subscriptions.descriptionLabel') }}</label>
             <textarea v-model="newPlan.description" rows="2" class="m-input m-textarea" />
           </div>
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Prix mensuel (FCFA)</label>
+              <label class="m-label">{{ t('admin.subscriptions.monthlyPrice') }}</label>
               <input v-model.number="newPlan.priceMonthly" type="number" min="0" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Prix annuel (FCFA)</label>
+              <label class="m-label">{{ t('admin.subscriptions.yearlyPrice') }}</label>
               <input v-model.number="newPlan.priceYearly" type="number" min="0" class="m-input" />
             </div>
           </div>
           <div class="m-grid-2">
             <div class="m-field">
-              <label class="m-label">Devise</label>
+              <label class="m-label">{{ t('admin.subscriptions.currency') }}</label>
               <input v-model="newPlan.currency" type="text" class="m-input" />
             </div>
             <div class="m-field">
-              <label class="m-label">Max sous-comptes</label>
+              <label class="m-label">{{ t('admin.subscriptions.maxSubaccounts') }}</label>
               <input v-model.number="newPlan.maxSubAccounts" type="number" min="0" class="m-input" />
             </div>
           </div>
           <div class="m-toggle-row" :class="{ 'm-toggle-row--on': newPlan.isActive }">
-            <span class="m-toggle-label">Plan actif</span>
+            <span class="m-toggle-label">{{ t('admin.subscriptions.activePlan') }}</span>
             <div class="s-toggle" :class="{ 's-toggle--on': newPlan.isActive }" @click="newPlan.isActive = !newPlan.isActive">
               <div class="s-toggle-thumb"></div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="m-btn-cancel" @click="showCreateModal = false">Annuler</button>
+          <button class="m-btn-cancel" @click="showCreateModal = false">{{ t('admin.users.cancel') }}</button>
           <button class="m-btn-save" :disabled="isLoading" @click="createPlan">
-            {{ isLoading ? 'Création…' : 'Créer le plan' }}
+            {{ isLoading ? t('admin.subscriptions.creating') : t('admin.subscriptions.createPlan') }}
           </button>
         </div>
       </div>
@@ -290,7 +291,7 @@ const formatFeatures = (features: any): string[] => {
     <div v-if="showDeleteModal" class="modal-overlay" @click.self="showDeleteModal = false">
       <div class="modal-panel modal-panel--sm">
         <div class="modal-header">
-          <h3 class="modal-title">Supprimer le plan</h3>
+          <h3 class="modal-title">{{ t('admin.subscriptions.deletePlan') }}</h3>
         </div>
         <div class="modal-body">
           <p class="m-delete-msg">
@@ -299,9 +300,9 @@ const formatFeatures = (features: any): string[] => {
           </p>
         </div>
         <div class="modal-footer">
-          <button class="m-btn-cancel" @click="showDeleteModal = false">Annuler</button>
+          <button class="m-btn-cancel" @click="showDeleteModal = false">{{ t('admin.users.cancel') }}</button>
           <button class="m-btn-danger" :disabled="isLoading" @click="deletePlan">
-            {{ isLoading ? 'Suppression…' : 'Supprimer' }}
+            {{ isLoading ? t('admin.subscriptions.deleting') : t('admin.users.delete') }}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
+const { t } = useI18n()
 
 interface LoginLog {
   id: number
@@ -62,13 +63,13 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
         </svg>
       </div>
       <div class="flex-1">
-        <h2 class="s-card-title">Journal des connexions</h2>
-        <p class="s-card-desc">Historique des tentatives de connexion des utilisateurs</p>
+        <h2 class="s-card-title">{{ t('admin.loginLogs.title') }}</h2>
+        <p class="s-card-desc">{{ t('admin.loginLogs.description') }}</p>
       </div>
       <!-- Stats pills -->
       <div class="s-header-pills">
-        <span class="s-pill s-pill--green">{{ successCount }} succès</span>
-        <span class="s-pill s-pill--red">{{ failedCount }} échoués</span>
+        <span class="s-pill s-pill--green">{{ successCount }} {{ t('admin.loginLogs.success') }}</span>
+        <span class="s-pill s-pill--red">{{ failedCount }} {{ t('admin.loginLogs.failed') }}</span>
       </div>
     </div>
 
@@ -85,14 +86,14 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
             v-model="search"
             @input="resetPagination"
             type="text"
-            placeholder="Utilisateur, email ou IP…"
+            :placeholder="t('admin.loginLogs.search')"
             class="s-search"
           />
         </div>
         <select v-model="statusFilter" @change="resetPagination" class="s-select">
-          <option value="">Tous les statuts</option>
-          <option value="success">Succès</option>
-          <option value="failed">Échoué</option>
+          <option value="">{{ t('admin.loginLogs.allStatuses') }}</option>
+          <option value="success">{{ t('admin.loginLogs.successStatus') }}</option>
+          <option value="failed">{{ t('admin.loginLogs.failedStatus') }}</option>
         </select>
       </div>
 
@@ -101,11 +102,11 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
         <table class="s-table">
           <thead>
             <tr>
-              <th>Utilisateur</th>
-              <th>Adresse IP</th>
-              <th>Appareil</th>
-              <th>Statut</th>
-              <th>Date</th>
+              <th>{{ t('admin.loginLogs.user') }}</th>
+              <th>{{ t('admin.loginLogs.ip') }}</th>
+              <th>{{ t('admin.loginLogs.device') }}</th>
+              <th>{{ t('admin.loginLogs.status') }}</th>
+              <th>{{ t('admin.loginLogs.date') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -122,7 +123,7 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
               <td>
                 <span class="s-status" :class="log.status === 'success' ? 's-status--ok' : 's-status--fail'">
                   <span class="s-status-dot"></span>
-                  {{ log.status === 'success' ? 'Succès' : 'Échoué' }}
+                  {{ log.status === 'success' ? t('admin.loginLogs.successStatus') : t('admin.loginLogs.failedStatus') }}
                 </span>
               </td>
               <td class="s-cell-date">{{ formatDate(log.date) }}</td>
@@ -134,16 +135,16 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
           <svg class="w-8 h-8" style="color:#D1D5DB" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
           </svg>
-          <p>Aucune entrée trouvée</p>
+          <p>{{ t('admin.loginLogs.none') }}</p>
         </div>
       </div>
 
       <!-- Pagination -->
       <div v-if="totalPages > 1" class="s-pagination">
-        <span class="s-page-info">Page {{ currentPage }} / {{ totalPages }}</span>
+        <span class="s-page-info">{{ t('admin.loginLogs.page') }} {{ currentPage }} / {{ totalPages }}</span>
         <div class="s-page-btns">
-          <button class="s-page-btn" :disabled="currentPage === 1" @click="currentPage--">Précédent</button>
-          <button class="s-page-btn" :disabled="currentPage === totalPages" @click="currentPage++">Suivant</button>
+          <button class="s-page-btn" :disabled="currentPage === 1" @click="currentPage--">{{ t('admin.loginLogs.previous') }}</button>
+          <button class="s-page-btn" :disabled="currentPage === totalPages" @click="currentPage++">{{ t('admin.loginLogs.next') }}</button>
         </div>
       </div>
 

@@ -2,13 +2,13 @@
   <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
     <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6">
       <h2 class="text-xl font-bold mb-4 text-[#1A7A1A]">
-        Créer un utilisateur
+        {{ t('admin.createUser.title') }}
       </h2>
 
       <div class="space-y-3">
         <!-- Prénom -->
         <div>
-          <label class="block text-sm font-medium mb-1">Prénom</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.users.firstName') }}</label>
           <input
             v-model="form.prenom"
             placeholder="Ex: Jean"
@@ -22,7 +22,7 @@
 
         <!-- Nom -->
         <div>
-          <label class="block text-sm font-medium mb-1">Nom</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.users.lastName') }}</label>
           <input
             v-model="form.nom"
             placeholder="Ex: Dupont"
@@ -36,7 +36,7 @@
 
         <!-- Email -->
         <div>
-          <label class="block text-sm font-medium mb-1">Email</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.users.email') }}</label>
           <input
             v-model="form.email"
             placeholder="exemple@mail.com"
@@ -50,7 +50,7 @@
 
         <!-- Téléphone -->
         <div>
-          <label class="block text-sm font-medium mb-1">Téléphone</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.createUser.phone') }}</label>
           <input
             v-model="form.phone"
             placeholder="Ex: +226 00000000 "
@@ -64,7 +64,7 @@
 
         <!-- Mot de passe -->
         <div>
-          <label class="block text-sm font-medium mb-1">Mot de passe</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.createUser.password') }}</label>
           <input
             v-model="form.password"
             type="password"
@@ -79,14 +79,14 @@
 
         <!-- Rôle -->
         <div>
-          <label class="block text-sm font-medium mb-1">Rôle</label>
+          <label class="block text-sm font-medium mb-1">{{ t('admin.users.role') }}</label>
           <select
             v-model="form.accountType"
             class="w-full border px-3 py-2 rounded"
           >
-            <option value="admin">Administrateur</option>
-            <option value="plateform_manager">Gestionnaire de plateforme</option>
-            <option value="teacher">Formateur</option>
+            <option value="admin">{{ t('admin.users.admin') }}</option>
+            <option value="plateform_manager">{{ t('admin.createUser.platformManager') }}</option>
+            <option value="teacher">{{ t('admin.users.teacher') }}</option>
           </select>
         </div>
       </div>
@@ -97,14 +97,14 @@
           @click="$emit('close')"
           class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
         >
-          Annuler
+          {{ t('admin.users.cancel') }}
         </button>
 
         <button
           @click="submit"
           class="px-4 py-2 bg-[#1A7A1A] text-white rounded hover:brightness-90"
         >
-          Créer
+          {{ t('admin.createUser.create') }}
         </button>
       </div>
     </div>
@@ -119,6 +119,7 @@ import type { AccountType } from '~/types/user'
 const emit = defineEmits<{
   (e: 'close'): void
 }>()
+const { t } = useI18n()
 
 const userStore = useUserStore()
 
@@ -144,7 +145,7 @@ const validateForm = () => {
   let isValid = true
 
   if (!form.value.prenom.trim()) {
-    errors.value.prenom = 'Le prénom est requis'
+    errors.value.prenom = t('admin.createUser.firstNameRequired')
     isValid = false
   }
 
@@ -166,14 +167,14 @@ const validateForm = () => {
     errors.value.password = 'Le mot de passe est requis'
     isValid = false
   } else if (form.value.password.length < 6) {
-    errors.value.password = 'Le mot de passe doit contenir au moins 6 caractères'
+    errors.value.password = t('admin.createUser.passwordMin')
     isValid = false
   }
   if (!form.value.password) {
     errors.value.password = 'Le mot de passe est requis'
     isValid = false
   } else if (form.value.password.length < 6) {
-    errors.value.password = 'Le mot de passe doit contenir au moins 6 caractères'
+    errors.value.password = t('admin.createUser.passwordMin')
     isValid = false
   } else if (!/[a-zA-Z]/.test(form.value.password)) {
     errors.value.password = 'Le mot de passe doit contenir au moins une lettre'

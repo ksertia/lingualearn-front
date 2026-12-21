@@ -6,6 +6,7 @@ import ConversationList from '~/components/admin/messages/ConversationList.vue'
 import MessageThread from '~/components/admin/messages/MessageThread.vue'
 
 definePageMeta({ layout: 'admin' })
+const { t } = useI18n()
 
 const messageStore = useMessageStore()
 const authStore = useAuthStore()
@@ -46,8 +47,8 @@ watch(
     <!-- Page header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Messages</h1>
-        <p class="page-sub">Conversations avec les utilisateurs de la plateforme</p>
+        <h1 class="page-heading">{{ t('admin.messages.title') }}</h1>
+        <p class="page-sub">{{ t('admin.messages.description') }}</p>
       </div>
     </div>
 

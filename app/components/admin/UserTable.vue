@@ -12,7 +12,7 @@
           <input
             v-model="search"
             type="text"
-            placeholder="Rechercher un utilisateur…"
+            :placeholder="t('admin.userTable.search')"
             class="search-input"
           />
         </div>
@@ -20,7 +20,7 @@
         <!-- Role filter -->
         <div class="select-wrap">
           <select v-model="selectedRole" class="filter-select">
-            <option value="">Tous les rôles</option>
+            <option value="">{{ t('admin.userTable.allRoles') }}</option>
             <option v-for="(label, key) in rolesMap" :key="key" :value="key">{{ label }}</option>
           </select>
           <svg class="select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -31,11 +31,11 @@
         <!-- Status filter -->
         <div class="select-wrap">
           <select v-model="selectedStatus" class="filter-select">
-            <option value="">Tous les statuts</option>
-            <option value="active">Actif</option>
-            <option value="inactive">Inactif</option>
-            <option value="verified">Vérifié</option>
-            <option value="unverified">Non vérifié</option>
+            <option value="">{{ t('admin.userTable.allStatuses') }}</option>
+            <option value="active">{{ t('admin.userTable.active') }}</option>
+            <option value="inactive">{{ t('admin.userTable.inactive') }}</option>
+            <option value="verified">{{ t('admin.userTable.verified') }}</option>
+            <option value="unverified">{{ t('admin.userTable.unverified') }}</option>
             <option value="premium">Premium</option>
           </select>
           <svg class="select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,7 +49,7 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
         </svg>
-        Nouvel utilisateur
+        {{ t('admin.userTable.newUser') }}
       </button>
     </div>
 
@@ -58,11 +58,11 @@
 
       <!-- Header row -->
       <div class="table-head">
-        <span class="th">Utilisateur</span>
+        <span class="th">{{ t('admin.userTable.user') }}</span>
         <span class="th">Email</span>
-        <span class="th">Statut</span>
-        <span class="th">Rôle</span>
-        <span class="th th--right">Actions</span>
+        <span class="th">{{ t('admin.userTable.status') }}</span>
+        <span class="th">{{ t('admin.userTable.role') }}</span>
+        <span class="th th--right">{{ t('admin.userTable.actions') }}</span>
       </div>
 
       <!-- Data rows -->
@@ -93,7 +93,7 @@
           <div class="cell-status">
             <span class="status-pill" :class="user.isVerified ? 'status-pill--green' : 'status-pill--amber'">
               <span class="status-dot"></span>
-              {{ user.isVerified ? 'Vérifié' : 'En attente' }}
+              {{ user.isVerified ? t('admin.userTable.verified') : t('admin.stats.pending') }}
             </span>
             <span class="status-pill mt-1" :class="user.isActive ? 'status-pill--emerald' : 'status-pill--gray'">
               <span class="status-dot"></span>
@@ -163,7 +163,7 @@
                   <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  {{ user.isActive ? 'Désactiver' : 'Activer' }}
+                  {{ user.isActive ? t('admin.subscriptions.deactivate') : t('admin.subscriptions.activate') }}
                 </button>
                 <div class="action-sep"></div>
                 <button
@@ -268,6 +268,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import type { User } from '~/types/auth'
 import { accountTypeLabel } from '~/utils/labels'
+const { t } = useI18n()
 
 const props = defineProps<{
   users: User[]
@@ -300,13 +301,13 @@ onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
 })
 
-const rolesMap: Record<string, string> = {
-  learner: 'Apprenant',
-  sub_account_learner: 'Sous-compte',
-  teacher: 'Formateur',
-  plateform_manager: 'Gestionnaire',
-  admin: 'Administrateur',
-}
+const rolesMap = computed<Record<string, string>>(() => ({
+  learner: t('admin.users.learner'),
+  sub_account_learner: t('admin.users.subLearner'),
+  teacher: t('admin.users.teacher'),
+  plateform_manager: t('admin.users.manager'),
+  admin: t('admin.users.admin'),
+}))
 
 const filteredUsers = computed(() => {
   return props.users.filter(user => {

@@ -4,6 +4,7 @@ import { useUserStore } from '~/stores/userStore'
 import type { NotificationType } from '~/types/notification'
 
 const emit = defineEmits<{ (e: 'sent', title: string): void }>()
+const { t } = useI18n()
 
 const notifStore = useNotificationStore()
 const userStore = useUserStore()
@@ -36,12 +37,12 @@ const selectedUserLabel = computed(() => {
   return u ? `${u.profile.firstName} ${u.profile.lastName}` : null
 })
 
-const typeOptions = [
-  { value: 'info',    label: 'Info',          color: '#1A7A1A', bg: 'rgba(26,122,26,0.08)',  border: 'rgba(26,122,26,0.2)' },
-  { value: 'success', label: 'Succès',         color: '#16a34a', bg: '#dcfce7',             border: '#bbf7d0' },
-  { value: 'warning', label: 'Avertissement',  color: '#d97706', bg: '#fef3c7',             border: '#fde68a' },
-  { value: 'error',   label: 'Erreur',         color: '#dc2626', bg: '#fee2e2',             border: '#fca5a5' },
-] as const
+const typeOptions = computed(() => [
+  { value: 'info', label: t('admin.notificationForm.types.info'), color: '#1A7A1A', bg: 'rgba(26,122,26,0.08)', border: 'rgba(26,122,26,0.2)' },
+  { value: 'success', label: t('admin.notificationForm.types.success'), color: '#16a34a', bg: '#dcfce7', border: '#bbf7d0' },
+  { value: 'warning', label: t('admin.notificationForm.types.warning'), color: '#d97706', bg: '#fef3c7', border: '#fde68a' },
+  { value: 'error', label: t('admin.notificationForm.types.error'), color: '#dc2626', bg: '#fee2e2', border: '#fca5a5' },
+] as const)
 
 const canSubmit = computed(() => form.value.userId && form.value.title.trim() && form.value.message.trim())
 
@@ -68,9 +69,9 @@ const handleSubmit = async () => {
     form.value.actionUrl = ''
     form.value.userId = ''
     userSearch.value = ''
-    showToast(`La notification "${titleSnapshot}" a été envoyée avec succès.`)
+    showToast(t('admin.toasts.notificationSent', { title: titleSnapshot }))
   } else {
-    showToast(notifStore.error || "Échec de l'envoi de la notification.", 'error')
+    showToast(notifStore.error || t('admin.toasts.notificationSendError'), 'error')
   }
 }
 
@@ -89,8 +90,8 @@ onMounted(() => {
         </svg>
       </div>
       <div>
-        <h2 class="nf-title">Envoyer une notification</h2>
-        <p class="nf-subtitle">Créez et envoyez une notification à un utilisateur</p>
+        <h2 class="nf-title">{{ t('admin.notificationForm.title') }}</h2>
+        <p class="nf-subtitle">{{ t('admin.notificationForm.subtitle') }}</p>
       </div>
     </div>
 
@@ -111,16 +112,16 @@ onMounted(() => {
 
         <!-- Destinataire -->
         <div class="nf-field nf-full">
-          <label class="nf-label">Destinataire <span class="nf-required">*</span></label>
+          <label class="nf-label">{{ t('admin.notificationForm.recipient') }} <span class="nf-required">*</span></label>
           <div class="user-picker">
             <div class="user-search-wrap">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
-              <input v-model="userSearch" type="text" placeholder="Filtrer les utilisateurs..." class="user-search-input"/>
+              <input v-model="userSearch" type="text" :placeholder="t('admin.notificationForm.filterUsers')" class="user-search-input"/>
             </div>
             <select v-model="form.userId" class="nf-select" size="5">
-              <option value="" disabled>— Sélectionner un utilisateur —</option>
+              <option value="" disabled>{{ t('admin.notificationForm.selectUser') }}</option>
               <option v-for="u in filteredUsers" :key="u.id" :value="u.id">
                 {{ u.profile.firstName }} {{ u.profile.lastName }} · {{ u.email }}
               </option>
@@ -129,14 +130,14 @@ onMounted(() => {
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
               </svg>
-              {{ selectedUserLabel }} sélectionné
+              {{ selectedUserLabel }} {{ t('admin.notificationForm.selected') }}
             </p>
           </div>
         </div>
 
         <!-- Type -->
         <div class="nf-field nf-full">
-          <label class="nf-label">Type de notification</label>
+          <label class="nf-label">{{ t('admin.notificationForm.type') }}</label>
           <div class="type-row">
             <button
               v-for="opt in typeOptions"
@@ -155,20 +156,20 @@ onMounted(() => {
 
         <!-- Titre -->
         <div class="nf-field">
-          <label class="nf-label">Titre <span class="nf-required">*</span></label>
-          <input v-model="form.title" type="text" class="nf-input" placeholder="Ex: Nouveau cours disponible"/>
+          <label class="nf-label">{{ t('admin.notificationForm.fieldTitle') }} <span class="nf-required">*</span></label>
+          <input v-model="form.title" type="text" class="nf-input" :placeholder="t('admin.notificationForm.titlePlaceholder')"/>
         </div>
 
         <!-- URL action -->
         <div class="nf-field">
-          <label class="nf-label">URL d'action <span class="nf-optional">(optionnel)</span></label>
+          <label class="nf-label">{{ t('admin.notificationForm.actionUrl') }} <span class="nf-optional">({{ t('admin.notificationForm.optional') }})</span></label>
           <input v-model="form.actionUrl" type="text" class="nf-input" placeholder="/gestionnaire/contenus"/>
         </div>
 
         <!-- Message -->
         <div class="nf-field nf-full">
-          <label class="nf-label">Message <span class="nf-required">*</span></label>
-          <textarea v-model="form.message" class="nf-textarea" rows="3" placeholder="Contenu de la notification..."></textarea>
+          <label class="nf-label">{{ t('admin.notificationForm.message') }} <span class="nf-required">*</span></label>
+          <textarea v-model="form.message" class="nf-textarea" rows="3" :placeholder="t('admin.notificationForm.messagePlaceholder')"></textarea>
         </div>
 
       </div>
@@ -188,7 +189,7 @@ onMounted(() => {
           <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
           </svg>
-          {{ notifStore.isSending ? 'Envoi...' : 'Envoyer la notification' }}
+          {{ notifStore.isSending ? t('admin.notificationForm.sending') : t('admin.notificationForm.send') }}
         </button>
       </div>
     </div>

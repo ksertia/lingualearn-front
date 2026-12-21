@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
+const { t } = useI18n()
 
 const policy = ref({
   minLength: 8,
@@ -27,12 +28,12 @@ const savePolicy = async () => {
 
 loadPolicy()
 
-const rules = [
-  { key: 'requireUppercase',    label: 'Majuscules obligatoires',         hint: 'Au moins une lettre majuscule (A–Z)' },
-  { key: 'requireLowercase',    label: 'Minuscules obligatoires',         hint: 'Au moins une lettre minuscule (a–z)' },
-  { key: 'requireNumbers',      label: 'Chiffres obligatoires',           hint: 'Au moins un chiffre (0–9)' },
-  { key: 'requireSpecialChars', label: 'Caractères spéciaux obligatoires', hint: 'Au moins un symbole (!@#$…)' },
-] as const
+const rules = computed(() => [
+  { key: 'requireUppercase', label: t('admin.passwordPolicy.uppercase'), hint: t('admin.passwordPolicy.uppercaseHint') },
+  { key: 'requireLowercase', label: t('admin.passwordPolicy.lowercase'), hint: t('admin.passwordPolicy.lowercaseHint') },
+  { key: 'requireNumbers', label: t('admin.passwordPolicy.numbers'), hint: t('admin.passwordPolicy.numbersHint') },
+  { key: 'requireSpecialChars', label: t('admin.passwordPolicy.special'), hint: t('admin.passwordPolicy.specialHint') },
+] as const)
 </script>
 
 <template>
@@ -45,8 +46,8 @@ const rules = [
         </svg>
       </div>
       <div>
-        <h2 class="s-card-title">Politique de mot de passe</h2>
-        <p class="s-card-desc">Définissez les règles de sécurité pour les mots de passe</p>
+        <h2 class="s-card-title">{{ t('admin.passwordPolicy.title') }}</h2>
+        <p class="s-card-desc">{{ t('admin.passwordPolicy.description') }}</p>
       </div>
     </div>
 
@@ -62,11 +63,11 @@ const rules = [
         <!-- Longueur + expiration -->
         <div class="s-grid-2">
           <div class="s-field">
-            <label class="s-label">Longueur minimale</label>
+            <label class="s-label">{{ t('admin.passwordPolicy.minLength') }}</label>
             <input v-model.number="policy.minLength" type="number" min="6" max="32" class="s-input" />
           </div>
           <div class="s-field">
-            <label class="s-label">Expiration <span class="s-label-hint">(jours, 0 = jamais)</span></label>
+            <label class="s-label">{{ t('admin.passwordPolicy.expiration') }} <span class="s-label-hint">{{ t('admin.passwordPolicy.expirationHint') }}</span></label>
             <input v-model.number="policy.expiryDays" type="number" min="0" max="365" class="s-input" />
           </div>
         </div>
@@ -75,7 +76,7 @@ const rules = [
         <div class="s-divider"></div>
 
         <!-- Règles -->
-        <p class="s-section-label">Règles de composition</p>
+        <p class="s-section-label">{{ t('admin.passwordPolicy.composition') }}</p>
         <div class="s-rules-grid">
           <label
             v-for="rule in rules"
@@ -102,7 +103,7 @@ const rules = [
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
             </svg>
-            {{ isSaving ? 'Enregistrement…' : 'Enregistrer' }}
+            {{ isSaving ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
           </button>
         </div>
 

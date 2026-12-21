@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
+const { t } = useI18n()
 
 // Logo actuel (simulé)
 const currentLogo = ref<string | null>(null)
@@ -133,8 +134,8 @@ const confirmRemoveLogo = async () => {
         </svg>
       </div>
       <div>
-        <h2 class="text-lg font-semibold text-slate-900">Logo de la plateforme</h2>
-        <p class="text-sm text-slate-500">Téléchargez le logo de votre plateforme</p>
+        <h2 class="text-lg font-semibold text-slate-900">{{ t('admin.logo.title') }}</h2>
+        <p class="text-sm text-slate-500">{{ t('admin.logo.description') }}</p>
       </div>
     </div>
 
@@ -149,13 +150,13 @@ const confirmRemoveLogo = async () => {
           <img :src="currentLogo" alt="Logo actuel" class="max-w-full max-h-full object-contain" />
         </div>
         <div class="flex-1">
-          <h3 class="font-semibold text-slate-900 mb-1">Logo actuel</h3>
-          <p class="text-sm text-slate-500 mb-4">Votre logo actuel s'affiche dans la barre de navigation et les emails.</p>
+          <h3 class="font-semibold text-slate-900 mb-1">{{ t('admin.logo.current') }}</h3>
+          <p class="text-sm text-slate-500 mb-4">{{ t('admin.logo.currentDesc') }}</p>
           <button
             @click="removeLogo"
             class="px-4 py-2 text-sm font-medium text-red-600 bg-red-100 rounded-lg hover:bg-red-200 transition"
           >
-            Supprimer le logo
+            {{ t('admin.logo.remove') }}
           </button>
         </div>
       </div>
@@ -166,21 +167,21 @@ const confirmRemoveLogo = async () => {
           <img :src="previewLogo" alt="Nouveau logo" class="max-w-full max-h-full object-contain" />
         </div>
         <div class="flex-1">
-          <h3 class="font-semibold text-slate-900 mb-1">Aperçu du nouveau logo</h3>
-          <p class="text-sm text-slate-500 mb-4">Vérifiez l'aperçu avant d'enregistrer.</p>
+          <h3 class="font-semibold text-slate-900 mb-1">{{ t('admin.logo.preview') }}</h3>
+          <p class="text-sm text-slate-500 mb-4">{{ t('admin.logo.previewDesc') }}</p>
           <div class="flex gap-2">
             <button
               @click="saveLogo"
               :disabled="isSaving"
               class="px-4 py-2 text-sm font-medium bg-[#1A7A1A] text-white rounded-lg hover:bg-[#000066] transition disabled:opacity-50"
             >
-              {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+              {{ isSaving ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
             </button>
             <button
               @click="cancelUpload"
               class="px-4 py-2 text-sm font-medium text-slate-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
             >
-              Annuler
+              {{ t('admin.users.cancel') }}
             </button>
           </div>
         </div>
@@ -204,11 +205,11 @@ const confirmRemoveLogo = async () => {
           </svg>
           <p class="text-slate-600 mb-2">
             <label for="logo-upload" class="cursor-pointer text-[#1A7A1A] hover:underline font-medium">
-              Cliquez pour télécharger
+              {{ t('admin.logo.clickUpload') }}
             </label>
-            ou glissez-déposez
+            {{ t('admin.logo.dragDrop') }}
           </p>
-          <p class="text-sm text-slate-400">JPEG, PNG, SVG ou WebP (max. 2MB)</p>
+          <p class="text-sm text-slate-400">{{ t('admin.logo.formats') }}</p>
           <input
             id="logo-upload"
             type="file"
@@ -224,7 +225,7 @@ const confirmRemoveLogo = async () => {
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 256 256">
           <path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm45.66 85.66l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 11.32Z"/>
         </svg>
-        Logo enregistré avec succès
+        {{ t('admin.logo.saved') }}
       </div>
       <div
         v-if="feedback.message"
@@ -236,11 +237,11 @@ const confirmRemoveLogo = async () => {
     </div>
     <div v-if="confirmRemove" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-        <h3 class="text-lg font-semibold text-slate-900 mb-2">Supprimer le logo</h3>
-        <p class="text-sm text-slate-600 mb-6">Voulez-vous vraiment supprimer le logo actuel ?</p>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">{{ t('admin.logo.remove') }}</h3>
+        <p class="text-sm text-slate-600 mb-6">{{ t('admin.logo.removeConfirm') }}</p>
         <div class="flex justify-end gap-3">
-          <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="confirmRemove = false">Annuler</button>
-          <button class="px-4 py-2 rounded-lg bg-red-600 text-white" @click="confirmRemoveLogo">Supprimer</button>
+          <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="confirmRemove = false">{{ t('admin.users.cancel') }}</button>
+          <button class="px-4 py-2 rounded-lg bg-red-600 text-white" @click="confirmRemoveLogo">{{ t('admin.users.delete') }}</button>
         </div>
       </div>
     </div>

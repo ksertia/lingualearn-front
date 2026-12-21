@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Conversation, MessageUser } from '~/types/message'
 import { useUserStore } from '~/stores/userStore'
+const { t } = useI18n()
 
 const props = defineProps<{
   conversations: Conversation[]
@@ -72,7 +73,7 @@ onMounted(() => {
   <div class="conv-panel">
     <!-- Header -->
     <div class="conv-header">
-      <h2 class="conv-title">Messages</h2>
+      <h2 class="conv-title">{{ t('admin.messages.title') }}</h2>
       <button @click="showPicker = !showPicker" class="btn-new" title="Nouveau message">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -85,13 +86,13 @@ onMounted(() => {
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
       </svg>
-      <input v-model="search" type="text" placeholder="Rechercher..." class="conv-search-input"/>
+      <input v-model="search" type="text" :placeholder="t('admin.messagesSearch.search')" class="conv-search-input"/>
     </div>
 
     <!-- New conversation picker -->
     <div v-if="showPicker" class="picker-panel">
       <div class="picker-header">
-        <span class="picker-label">Nouvelle conversation</span>
+        <span class="picker-label">{{ t('admin.messagesSearch.newConversation') }}</span>
         <button @click="showPicker = false" class="picker-close">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -102,7 +103,7 @@ onMounted(() => {
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        <input v-model="pickerSearch" type="text" placeholder="Chercher un utilisateur..." class="conv-search-input" autofocus/>
+        <input v-model="pickerSearch" type="text" :placeholder="t('admin.messagesSearch.searchUser')" class="conv-search-input" autofocus/>
       </div>
       <div class="picker-list">
         <button
@@ -117,7 +118,7 @@ onMounted(() => {
             <span class="picker-item-email">{{ u.email }}</span>
           </div>
         </button>
-        <p v-if="pickerUsers.length === 0" class="picker-empty">Aucun utilisateur trouvé</p>
+        <p v-if="pickerUsers.length === 0" class="picker-empty">{{ t('admin.messagesSearch.noUsers') }}</p>
       </div>
     </div>
 
@@ -131,7 +132,7 @@ onMounted(() => {
       <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
       </svg>
-      <p class="conv-empty-text">{{ search ? 'Aucun résultat' : 'Aucune conversation' }}</p>
+      <p class="conv-empty-text">{{ search ? t('admin.messagesSearch.noResults') : t('admin.messagesSearch.noConversations') }}</p>
     </div>
 
     <!-- Conversations list -->
@@ -149,7 +150,7 @@ onMounted(() => {
             <span class="conv-item-time">{{ formatTime(conv.lastMessage?.createdAt) }}</span>
           </div>
           <div class="conv-item-bottom">
-            <span class="conv-item-preview">{{ conv.lastMessage?.content ?? 'Démarrer la conversation' }}</span>
+            <span class="conv-item-preview">{{ conv.lastMessage?.content ?? t('admin.messagesSearch.startConversation') }}</span>
             <span v-if="conv.unreadCount > 0" class="conv-unread">{{ conv.unreadCount }}</span>
           </div>
         </div>

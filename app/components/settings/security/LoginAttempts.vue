@@ -1,5 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
+const { t } = useI18n()
 
 const config = ref({
   maxAttempts: 5,
@@ -35,8 +36,8 @@ loadConfig()
         </svg>
       </div>
       <div>
-        <h2 class="s-card-title">Limitation des tentatives de connexion</h2>
-        <p class="s-card-desc">Protégez les comptes contre les attaques par force brute</p>
+        <h2 class="s-card-title">{{ t('admin.loginAttempts.title') }}</h2>
+        <p class="s-card-desc">{{ t('admin.loginAttempts.description') }}</p>
       </div>
     </div>
 
@@ -51,8 +52,8 @@ loadConfig()
         <!-- Verrouillage toggle -->
         <div class="s-toggle-row" :class="{ 's-toggle-row--on': config.enableLockout }">
           <div class="s-toggle-row-text">
-            <span class="s-toggle-row-label">Verrouillage automatique</span>
-            <span class="s-toggle-row-desc">Verrouiller le compte après plusieurs tentatives ratées</span>
+            <span class="s-toggle-row-label">{{ t('admin.loginAttempts.autoLock') }}</span>
+            <span class="s-toggle-row-desc">{{ t('admin.loginAttempts.autoLockDesc') }}</span>
           </div>
           <div
             class="s-toggle"
@@ -65,24 +66,24 @@ loadConfig()
 
         <div class="s-grid-2" :class="{ 's-grid--disabled': !config.enableLockout }">
           <div class="s-field">
-            <label class="s-label">Tentatives maximales</label>
+            <label class="s-label">{{ t('admin.loginAttempts.maxAttempts') }}</label>
             <input
               v-model.number="config.maxAttempts"
               type="number" min="1" max="20"
               :disabled="!config.enableLockout"
               class="s-input"
             />
-            <p class="s-field-hint">Nombre avant verrouillage</p>
+            <p class="s-field-hint">{{ t('admin.loginAttempts.attemptHint') }}</p>
           </div>
           <div class="s-field">
-            <label class="s-label">Durée du verrouillage <span class="s-label-hint">(min)</span></label>
+            <label class="s-label">{{ t('admin.loginAttempts.duration') }} <span class="s-label-hint">{{ t('admin.loginAttempts.minutes') }}</span></label>
             <input
               v-model.number="config.lockoutDuration"
               type="number" min="1" max="1440"
               :disabled="!config.enableLockout"
               class="s-input"
             />
-            <p class="s-field-hint">Avant déverrouillage automatique</p>
+            <p class="s-field-hint">{{ t('admin.loginAttempts.durationHint') }}</p>
           </div>
         </div>
 
@@ -92,7 +93,7 @@ loadConfig()
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
             </svg>
-            {{ isSaving ? 'Enregistrement…' : 'Enregistrer' }}
+            {{ isSaving ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
           </button>
         </div>
 

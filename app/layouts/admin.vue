@@ -12,31 +12,31 @@
       <!-- Navigation -->
       <nav class="sidebar-nav">
 
-        <NuxtLink to="/admin/dashboard" class="nav-item" :class="{'nav-item--active': starts('/admin/dashboard')}">
+        <NuxtLink :to="localePath('/admin/dashboard')" class="nav-item" :class="{'nav-item--active': starts('/admin/dashboard')}">
           <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
               d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
           </svg>
-          <span class="nav-label">Tableau de bord</span>
+          <span class="nav-label">{{ t('admin.layout.dashboard') }}</span>
         </NuxtLink>
 
         <div class="nav-group">
-          <p class="nav-group-label">Gestion</p>
+          <p class="nav-group-label">{{ t('admin.layout.management') }}</p>
 
-          <NuxtLink to="/admin/users" class="nav-item" :class="{'nav-item--active': starts('/admin/users')}">
+          <NuxtLink :to="localePath('/admin/users')" class="nav-item" :class="{'nav-item--active': starts('/admin/users')}">
             <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <span class="nav-label">Utilisateurs</span>
+            <span class="nav-label">{{ t('admin.layout.users') }}</span>
           </NuxtLink>
 
-          <NuxtLink to="/admin/messages" class="nav-item" :class="{'nav-item--active': starts('/admin/messages')}">
+          <NuxtLink :to="localePath('/admin/messages')" class="nav-item" :class="{'nav-item--active': starts('/admin/messages')}">
             <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-            <span class="nav-label">Messages</span>
+            <span class="nav-label">{{ t('admin.layout.messages') }}</span>
             <span v-if="messageStore.unreadCount > 0" class="nav-badge">
               {{ messageStore.unreadCount > 99 ? '99+' : messageStore.unreadCount }}
             </span>
@@ -44,22 +44,22 @@
         </div>
 
         <div class="nav-group">
-          <p class="nav-group-label">Système</p>
+          <p class="nav-group-label">{{ t('admin.layout.system') }}</p>
 
-          <NuxtLink to="/admin/notifications" class="nav-item" :class="{'nav-item--active': starts('/admin/notifications')}">
+          <NuxtLink :to="localePath('/admin/notifications')" class="nav-item" :class="{'nav-item--active': starts('/admin/notifications')}">
             <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
-            <span class="nav-label">Notifications</span>
+            <span class="nav-label">{{ t('admin.layout.notifications') }}</span>
           </NuxtLink>
 
-          <NuxtLink to="/admin/settings" class="nav-item" :class="{'nav-item--active': starts('/admin/settings')}">
+          <NuxtLink :to="localePath('/admin/settings')" class="nav-item" :class="{'nav-item--active': starts('/admin/settings')}">
             <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             </svg>
-            <span class="nav-label">Paramètres</span>
+            <span class="nav-label">{{ t('admin.layout.settings') }}</span>
           </NuxtLink>
         </div>
 
@@ -74,22 +74,22 @@
           </div>
           <div class="sidebar-user-meta">
             <p class="sidebar-user-name">{{ authStore.fullname }}</p>
-            <p class="sidebar-user-role">Administrateur</p>
+            <p class="sidebar-user-role">{{ t('admin.layout.administrator') }}</p>
           </div>
           <div class="relative">
-            <button class="sidebar-more" @click="isMenuOpen = !isMenuOpen" title="Options">
+            <button class="sidebar-more" @click="isMenuOpen = !isMenuOpen" :title="t('admin.layout.options')">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-[13px] h-[13px]">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01" />
               </svg>
             </button>
             <Transition name="pop">
               <div v-if="isMenuOpen" class="sidebar-menu">
-                <NuxtLink to="/admin/profil" class="sidebar-menu-item" @click="isMenuOpen = false">
+                <NuxtLink :to="localePath('/admin/profil')" class="sidebar-menu-item" @click="isMenuOpen = false">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  Mon profil
+                  {{ t('admin.layout.profile') }}
                 </NuxtLink>
                 <div class="sidebar-menu-sep"></div>
                 <button class="sidebar-menu-item sidebar-menu-item--red" @click="authStore.logout()">
@@ -97,7 +97,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                   </svg>
-                  Déconnexion
+                  {{ t('admin.layout.logout') }}
                 </button>
               </div>
             </Transition>
@@ -112,14 +112,14 @@
       <!-- Header -->
       <header class="admin-header">
         <div class="header-breadcrumb">
-          <span class="bc-root">Administration</span>
+          <span class="bc-root">{{ t('admin.layout.administration') }}</span>
           <svg class="bc-sep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
           </svg>
           <span class="bc-page">{{ pageTitle }}</span>
         </div>
         <div class="header-right">
-          <button class="header-btn" title="Notifications" @click="navigateTo('/admin/notifications')">
+          <button class="header-btn" :title="t('admin.layout.notifications')" @click="navigateTo(localePath('/admin/notifications'))">
             <svg class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -145,28 +145,31 @@ import { useMessageStore } from '~/stores/messageStore'
 const authStore = useAuthStore()
 const messageStore = useMessageStore()
 const route = useRoute()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const isMenuOpen = ref(false)
 
 onMounted(() => {
   if (authStore.user?.id) messageStore.fetchUnreadCount()
 })
 
-const starts = (p) => route.path.startsWith(p)
+const starts = (p) => (route.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/').startsWith(p)
 
-const pageTitles = {
-  '/admin/dashboard':     'Tableau de bord',
-  '/admin/users':         'Utilisateurs',
-  '/admin/messages':      'Messages',
-  '/admin/notifications': 'Notifications',
-  '/admin/settings':      'Paramètres',
-  '/admin/profil':        'Mon Profil',
-}
+const pageTitles = computed(() => ({
+  '/admin/dashboard': t('admin.layout.dashboard'),
+  '/admin/users': t('admin.layout.users'),
+  '/admin/messages': t('admin.layout.messages'),
+  '/admin/notifications': t('admin.layout.notifications'),
+  '/admin/settings': t('admin.layout.settings'),
+  '/admin/profil': t('admin.layout.myProfile'),
+}))
 
-const pageTitle = computed(() =>
-  pageTitles[route.path] ||
-  Object.entries(pageTitles).find(([k]) => route.path.startsWith(k))?.[1] ||
-  'Administration'
-)
+const pageTitle = computed(() => {
+  const path = route.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
+  return pageTitles.value[path] ||
+    Object.entries(pageTitles.value).find(([k]) => path.startsWith(k))?.[1] ||
+    t('admin.layout.administration')
+})
 </script>
 
 <style scoped>

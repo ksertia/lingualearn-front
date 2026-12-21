@@ -6,7 +6,7 @@
     <!-- Loading -->
     <div v-if="userStore.isLoading" class="state-loading">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des utilisateurs…</p>
+      <p class="state-text">{{ t('admin.users.loading') }}</p>
     </div>
 
     <!-- Error -->
@@ -15,9 +15,9 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
       <div>
-        <p class="font-semibold text-sm">Une erreur est survenue</p>
+        <p class="font-semibold text-sm">{{ t('admin.users.error') }}</p>
         <p class="text-xs mt-0.5 opacity-80">{{ userStore.error }}</p>
-        <button class="retry-btn" @click="userStore.fetchUsers()">Réessayer</button>
+        <button class="retry-btn" @click="userStore.fetchUsers()">{{ t('admin.users.retry') }}</button>
       </div>
     </div>
 
@@ -54,7 +54,7 @@
               </svg>
             </div>
             <div>
-              <h2 class="modal-title">Modifier l'utilisateur</h2>
+              <h2 class="modal-title">{{ t('admin.users.editUser') }}</h2>
               <p class="modal-sub">{{ editingUser.profile.firstName }} {{ editingUser.profile.lastName }}</p>
             </div>
             <button class="modal-close" @click="editingUser = null">
@@ -68,34 +68,34 @@
           <div class="modal-body">
             <div class="field-grid">
               <div class="field">
-                <label class="field-label">Prénom</label>
-                <input v-model="editingUser.profile.firstName" type="text" class="field-input" placeholder="Prénom" />
+                <label class="field-label">{{ t('admin.users.firstName') }}</label>
+                <input v-model="editingUser.profile.firstName" type="text" class="field-input" :placeholder="t('admin.users.firstName')" />
               </div>
               <div class="field">
-                <label class="field-label">Nom</label>
-                <input v-model="editingUser.profile.lastName" type="text" class="field-input" placeholder="Nom" />
+                <label class="field-label">{{ t('admin.users.lastName') }}</label>
+                <input v-model="editingUser.profile.lastName" type="text" class="field-input" :placeholder="t('admin.users.lastName')" />
               </div>
               <div class="field field-full">
-                <label class="field-label">Adresse email</label>
+                <label class="field-label">{{ t('admin.users.email') }}</label>
                 <input v-model="editingUser.email" type="email" class="field-input" placeholder="email@exemple.com" />
               </div>
               <div class="field">
-                <label class="field-label">Nom d'utilisateur</label>
+                <label class="field-label">{{ t('admin.users.username') }}</label>
                 <input v-model="editingUser.username" type="text" class="field-input" placeholder="@username" />
               </div>
               <div class="field">
-                <label class="field-label">Nouveau mot de passe</label>
-                <input v-model="editingUser.password" type="password" class="field-input" placeholder="Laisser vide pour ne pas modifier" />
+                <label class="field-label">{{ t('admin.users.newPassword') }}</label>
+                <input v-model="editingUser.password" type="password" class="field-input" :placeholder="t('admin.users.passwordHint')" />
               </div>
               <div class="field">
-                <label class="field-label">Rôle</label>
+                <label class="field-label">{{ t('admin.users.role') }}</label>
                 <div class="select-wrap">
                   <select v-model="editingUser.accountType" class="field-select">
-                    <option value="learner">Apprenant</option>
-                    <option value="sub_account_learner">Sous-compte apprenant</option>
-                    <option value="teacher">Formateur</option>
-                    <option value="plateform_manager">Gestionnaire</option>
-                    <option value="admin">Administrateur</option>
+                    <option value="learner">{{ t('admin.users.learner') }}</option>
+                    <option value="sub_account_learner">{{ t('admin.users.subLearner') }}</option>
+                    <option value="teacher">{{ t('admin.users.teacher') }}</option>
+                    <option value="plateform_manager">{{ t('admin.users.manager') }}</option>
+                    <option value="admin">{{ t('admin.users.admin') }}</option>
                   </select>
                   <svg class="select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -103,7 +103,7 @@
                 </div>
               </div>
               <div class="field">
-                <label class="field-label">Statut du compte</label>
+                <label class="field-label">{{ t('admin.users.accountStatus') }}</label>
                 <button
                   class="status-toggle"
                   :class="editingUser.isActive ? 'status-toggle--active' : 'status-toggle--inactive'"
@@ -118,8 +118,8 @@
 
           <!-- Footer -->
           <div class="modal-footer">
-            <button class="btn-cancel" @click="editingUser = null">Annuler</button>
-            <button class="btn-save" @click="saveEdit">Enregistrer</button>
+            <button class="btn-cancel" @click="editingUser = null">{{ t('admin.users.cancel') }}</button>
+            <button class="btn-save" @click="saveEdit">{{ t('admin.users.save') }}</button>
           </div>
         </div>
       </div>
@@ -136,8 +136,8 @@
               </svg>
             </div>
             <div>
-              <h3 class="del-title">Supprimer l'utilisateur</h3>
-              <p class="del-sub">Cette action est irréversible</p>
+              <h3 class="del-title">{{ t('admin.users.deleteUser') }}</h3>
+              <p class="del-sub">{{ t('admin.users.deleteWarning') }}</p>
             </div>
           </div>
           <p class="del-msg">
@@ -146,8 +146,8 @@
             Toutes ses données seront définitivement supprimées.
           </p>
           <div class="del-actions">
-            <button class="btn-cancel" @click="userToDelete = null">Annuler</button>
-            <button class="btn-delete" @click="confirmDeleteUser">Supprimer</button>
+            <button class="btn-cancel" @click="userToDelete = null">{{ t('admin.users.cancel') }}</button>
+            <button class="btn-delete" @click="confirmDeleteUser">{{ t('admin.users.delete') }}</button>
           </div>
         </div>
       </div>
@@ -183,6 +183,7 @@ import CreateNewUser from '~/components/admin/CreateNewUser.vue'
 import CreateUserDetails from '~/components/admin/CreateUserDetails.vue'
 
 definePageMeta({ layout: 'admin' })
+const { t } = useI18n()
 
 const userStore = useUserStore()
 const route = useRoute()
@@ -214,11 +215,11 @@ const addUser = async (newUser: any) => {
       parentId: null,
     }
     await userStore.createUser(userData)
-    showToast(`L'utilisateur ${userData.firstName} ${userData.lastName} a été créé avec succès.`)
+    showToast(t('admin.toasts.userCreated', { firstName: userData.firstName, lastName: userData.lastName }))
     openModal.value = false
     await userStore.fetchUsers()
   } catch {
-    showToast("Erreur lors de la création de l'utilisateur.", 'error')
+    showToast(t('admin.toasts.userCreateError'), 'error')
   }
 }
 
@@ -233,9 +234,9 @@ const confirmDeleteUser = async () => {
     const user = userToDelete.value
     await userStore.deleteUser(user.id)
     userStore.users = userStore.users.filter(u => u.id !== user.id)
-    showToast(`L'utilisateur ${user.profile.firstName} ${user.profile.lastName} a été supprimé.`)
+    showToast(t('admin.toasts.userDeleted', { firstName: user.profile.firstName, lastName: user.profile.lastName }))
   } catch {
-    showToast("Erreur lors de la suppression.", 'error')
+    showToast(t('admin.toasts.deleteError'), 'error')
   } finally {
     userToDelete.value = null
   }
@@ -249,9 +250,9 @@ const verifyUser = async (user: User) => {
     const payload = { firstName: profile.firstName, lastName: profile.lastName, email, username, phone, accountType, isActive, isVerified: true, profile: { ...profile } }
     await userStore.putUser(user.id, payload)
     user.isVerified = true
-    showToast(`${profile.firstName} ${profile.lastName} a été vérifié.`)
+    showToast(t('admin.toasts.userVerified', { firstName: profile.firstName, lastName: profile.lastName }))
   } catch {
-    showToast('Erreur lors de la vérification.', 'error')
+    showToast(t('admin.toasts.verifyError'), 'error')
   }
 }
 
@@ -262,9 +263,9 @@ const toggleUserStatus = async (user: User) => {
     const payload = { firstName: profile.firstName, lastName: profile.lastName, email, username, phone, accountType, isActive: newStatus, profile: { ...profile } }
     await userStore.putUser(user.id, payload)
     user.isActive = newStatus
-    showToast(`Statut de ${profile.firstName} ${profile.lastName} mis à jour.`)
+    showToast(t('admin.toasts.statusUpdated', { firstName: profile.firstName, lastName: profile.lastName }))
   } catch {
-    showToast('Erreur lors de la mise à jour.', 'error')
+    showToast(t('admin.toasts.updateError'), 'error')
   }
 }
 
@@ -281,10 +282,10 @@ const saveEdit = async () => {
   if (editingUser.value.password) payload.password = editingUser.value.password
   try {
     await userStore.putUser(id, payload)
-    showToast(`${profile.firstName} ${profile.lastName} a été modifié.`)
+    showToast(t('admin.toasts.userEdited', { firstName: profile.firstName, lastName: profile.lastName }))
     editingUser.value = null
   } catch {
-    showToast('Erreur lors de la modification.', 'error')
+    showToast(t('admin.toasts.editError'), 'error')
   }
 }
 </script>

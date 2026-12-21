@@ -2,8 +2,8 @@
   <div class="chart-card">
     <!-- Header -->
     <div class="chart-header">
-      <h2 class="chart-title">Répartition des utilisateurs</h2>
-      <span class="chart-total">{{ stats.users.total }} au total</span>
+      <h2 class="chart-title">{{ t('admin.stats.userDistribution') }}</h2>
+      <span class="chart-total">{{ stats.users.total }} {{ t('admin.stats.total') }}</span>
     </div>
 
     <!-- Body -->
@@ -26,7 +26,7 @@
         <!-- Center label (outside SVG, absolute) -->
         <div class="donut-center">
           <p class="donut-number">{{ stats.users.total }}</p>
-          <p class="donut-label">utilisateurs</p>
+          <p class="donut-label">{{ t('admin.stats.users').toLowerCase() }}</p>
         </div>
       </div>
 
@@ -51,6 +51,7 @@ import type { DashboardData } from '~/types/dashboard'
 import { computed } from 'vue'
 
 const props = defineProps<{ stats: DashboardData }>()
+const { t } = useI18n()
 
 const segments = computed(() => {
   const total = props.stats.users.total || 1
@@ -60,10 +61,10 @@ const segments = computed(() => {
   const d = Math.max(0, 100 - a - b - c)
 
   return [
-    { color: '#16A34A', label: 'Administrateurs',     count: props.stats.users.admin,           pct: a, offset: 0 },
-    { color: '#F59E0B', label: 'Sous-comptes',        count: props.stats.users.subAccounts,      pct: b, offset: a },
-    { color: '#3B82F6', label: 'Avec abonnement',     count: props.stats.users.withSubscription, pct: c, offset: a + b },
-    { color: '#E5E7EB', label: 'Utilisateurs standard', count: Math.max(0, props.stats.users.total - props.stats.users.admin - props.stats.users.subAccounts), pct: d, offset: a + b + c },
+    { color: '#16A34A', label: t('admin.stats.administrators'), count: props.stats.users.admin, pct: a, offset: 0 },
+    { color: '#F59E0B', label: t('admin.stats.subAccounts'), count: props.stats.users.subAccounts, pct: b, offset: a },
+    { color: '#3B82F6', label: t('admin.stats.withSubscription'), count: props.stats.users.withSubscription, pct: c, offset: a + b },
+    { color: '#E5E7EB', label: t('admin.stats.standardUsers'), count: Math.max(0, props.stats.users.total - props.stats.users.admin - props.stats.users.subAccounts), pct: d, offset: a + b + c },
   ]
 })
 </script>

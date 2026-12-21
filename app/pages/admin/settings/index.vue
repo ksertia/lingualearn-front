@@ -6,33 +6,34 @@ import GeneralSection from '~/components/settings/GeneralSection.vue'
 import AppSettingsSection from '~/components/settings/AppSettingsSection.vue'
 
 definePageMeta({ layout: 'admin' })
+const { t } = useI18n()
 
-const tabs = [
+const tabs = computed(() => [
   {
     id: 'security',
-    label: 'Sécurité',
-    description: 'Mots de passe & accès',
+    label: t('admin.settingsTabs.security'),
+    description: t('admin.settingsTabs.securityDesc'),
     icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
   },
   {
     id: 'payment',
-    label: 'Paiement',
-    description: 'Abonnements & transactions',
+    label: t('admin.settingsTabs.payment'),
+    description: t('admin.settingsTabs.paymentDesc'),
     icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
   },
   {
     id: 'general',
-    label: 'Configuration',
-    description: 'Langue, logo & général',
+    label: t('admin.settingsTabs.general'),
+    description: t('admin.settingsTabs.generalDesc'),
     icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
   },
   {
     id: 'platform',
-    label: 'Plateforme',
-    description: 'Trial & paramètres globaux',
+    label: t('admin.settingsTabs.platform'),
+    description: t('admin.settingsTabs.platformDesc'),
     icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
   },
-]
+])
 
 const activeTab = ref('security')
 const message = ref<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -66,8 +67,8 @@ const showMessage = (type: 'success' | 'error', text: string) => {
     <!-- Page header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Paramètres</h1>
-        <p class="page-sub">Configurez la sécurité, les paiements et les préférences générales</p>
+        <h1 class="page-heading">{{ t('admin.settings.title') }}</h1>
+        <p class="page-sub">{{ t('admin.settings.description') }}</p>
       </div>
     </div>
 

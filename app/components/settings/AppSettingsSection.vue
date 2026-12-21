@@ -7,6 +7,7 @@ import type { User } from '~/types/auth'
 const emit = defineEmits<{
   (e: 'message', type: 'success' | 'error', text: string): void
 }>()
+const { t } = useI18n()
 
 const settingsStore = useAppSettingsStore()
 const apiService = useApiService()
@@ -88,9 +89,9 @@ async function saveSetting(key: string) {
   isSaving.value[key] = true
   try {
     await settingsStore.updateSetting(key, getSettingValue(key))
-    emit('message', 'success', 'Paramètre mis à jour')
+    emit('message', 'success', t('admin.appSettings.settingUpdated'))
   } catch {
-    emit('message', 'error', 'Erreur lors de la mise à jour')
+    emit('message', 'error', t('admin.appSettings.updateError'))
   } finally {
     isSaving.value[key] = false
   }
@@ -104,13 +105,13 @@ async function applyTrial() {
       trialUserId.value,
       new Date(trialExpiresAt.value).toISOString(),
     )
-    emit('message', 'success', 'Trial mis à jour')
+    emit('message', 'success', t('admin.appSettings.trialUpdated'))
     trialQuery.value = ''
     trialUserId.value = ''
     trialSelectedName.value = ''
     trialExpiresAt.value = ''
   } catch {
-    emit('message', 'error', 'Erreur lors de la mise à jour du trial')
+    emit('message', 'error', t('admin.appSettings.trialUpdateError'))
   } finally {
     isSavingTrial.value = false
   }
@@ -145,8 +146,8 @@ onBeforeUnmount(() => {
           </svg>
         </div>
         <div>
-          <h2 class="s-card-title">Paramètres globaux</h2>
-          <p class="s-card-desc">Configuration générale de la plateforme</p>
+          <h2 class="s-card-title">{{ t('admin.appSettings.globalTitle') }}</h2>
+          <p class="s-card-desc">{{ t('admin.appSettings.globalDesc') }}</p>
         </div>
       </div>
 
@@ -171,7 +172,7 @@ onBeforeUnmount(() => {
           >
             <div class="s-field">
               <label class="s-label">
-                {{ key === 'trial_duration_days' ? 'Durée du trial (jours)' : formatLabel(key) }}
+                {{ key === 'trial_duration_days' ? t('admin.appSettings.trialDuration') : formatLabel(key) }}
               </label>
               <input
                 v-if="key === 'trial_duration_days'"
@@ -200,12 +201,12 @@ onBeforeUnmount(() => {
                 <path class="opacity-75" fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              {{ isSaving[key] ? 'Enregistrement…' : 'Enregistrer' }}
+              {{ isSaving[key] ? t('admin.appSettings.saving') : t('admin.appSettings.save') }}
             </button>
           </div>
 
           <p v-if="Object.keys(settingsStore.settings).length === 0" class="s-empty">
-            Aucun paramètre disponible.
+            {{ t('admin.appSettings.none') }}
           </p>
         </div>
       </div>
@@ -221,8 +222,8 @@ onBeforeUnmount(() => {
           </svg>
         </div>
         <div>
-          <h2 class="s-card-title">Ajustement manuel du trial</h2>
-          <p class="s-card-desc">Modifier la date d'expiration du trial d'un apprenant</p>
+          <h2 class="s-card-title">{{ t('admin.appSettings.manualTrialTitle') }}</h2>
+          <p class="s-card-desc">{{ t('admin.appSettings.manualTrialDesc') }}</p>
         </div>
       </div>
 
@@ -232,7 +233,7 @@ onBeforeUnmount(() => {
 
             <!-- Recherche apprenant par nom -->
             <div class="s-field">
-              <label class="s-label">Apprenant</label>
+              <label class="s-label">{{ t('admin.appSettings.learner') }}</label>
               <div class="s-user-search">
                 <div class="s-input-wrap" :class="{ 's-input-wrap--selected': !!trialUserId }">
                   <svg class="s-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -242,7 +243,7 @@ onBeforeUnmount(() => {
                   <input
                     v-model="trialQuery"
                     type="text"
-                    placeholder="Rechercher par nom ou email…"
+                    :placeholder="t('admin.appSettings.searchUser')"
                     class="s-search-input"
                     autocomplete="off"
                     @focus="showDropdown = trialQuery.length >= 2"
@@ -272,7 +273,7 @@ onBeforeUnmount(() => {
                     </button>
                   </template>
                   <div v-else class="s-dropdown-empty-msg">
-                    Aucun utilisateur trouvé
+                    {{ t('admin.appSettings.noUsers') }}
                   </div>
                 </div>
               </div>
@@ -280,7 +281,7 @@ onBeforeUnmount(() => {
 
             <!-- Date d'expiration -->
             <div class="s-field">
-              <label class="s-label">Nouvelle date d'expiration</label>
+              <label class="s-label">{{ t('admin.appSettings.expiration') }}</label>
               <input
                 v-model="trialExpiresAt"
                 type="datetime-local"
@@ -297,7 +298,7 @@ onBeforeUnmount(() => {
                 <path class="opacity-75" fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              {{ isSavingTrial ? 'Application…' : 'Appliquer' }}
+              {{ isSavingTrial ? t('admin.appSettings.applying') : t('admin.appSettings.apply') }}
             </button>
           </div>
         </form>

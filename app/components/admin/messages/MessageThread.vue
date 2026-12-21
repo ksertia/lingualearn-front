@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Message, MessageUser } from '~/types/message'
+const { t } = useI18n()
 
 const props = defineProps<{
   messages: Message[]
@@ -95,7 +96,7 @@ onMounted(() => scrollToBottom('instant'))
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
           </svg>
         </div>
-        <p class="t-name text-slate-400">Sélectionnez une conversation</p>
+        <p class="t-name text-slate-400">{{ t('admin.messagesThread.selectConversation') }}</p>
       </div>
     </div>
 
@@ -105,7 +106,7 @@ onMounted(() => scrollToBottom('instant'))
       <!-- Loading -->
       <div v-if="loading" class="thread-state">
         <div class="msg-spinner"></div>
-        <p class="thread-state-text">Chargement...</p>
+        <p class="thread-state-text">{{ t('admin.messagesThread.loading') }}</p>
       </div>
 
       <!-- Empty -->
@@ -115,7 +116,7 @@ onMounted(() => scrollToBottom('instant'))
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
           </svg>
         </div>
-        <p class="thread-state-text">Sélectionnez une conversation ou démarrez-en une nouvelle</p>
+        <p class="thread-state-text">{{ t('admin.messagesThread.selectOrStart') }}</p>
       </div>
 
       <div v-else-if="grouped.length === 0 && !loading" class="thread-state">
@@ -124,7 +125,7 @@ onMounted(() => scrollToBottom('instant'))
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
           </svg>
         </div>
-        <p class="thread-state-text">Aucun message. Envoyez le premier !</p>
+        <p class="thread-state-text">{{ t('admin.messagesThread.noMessages') }}</p>
       </div>
 
       <!-- Messages -->
@@ -174,7 +175,7 @@ onMounted(() => scrollToBottom('instant'))
       <textarea
         v-model="messageText"
         @keydown="handleKeydown"
-        placeholder="Écrivez votre message... (Entrée pour envoyer)"
+        :placeholder="t('admin.messagesThread.writePlaceholder')"
         class="composer-input"
         rows="1"
       ></textarea>

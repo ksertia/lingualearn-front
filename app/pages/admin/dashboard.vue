@@ -6,19 +6,21 @@ import DashboardCharts from '~/components/admin/DashboardCharts.vue'
 definePageMeta({ layout: 'admin' })
 
 const dashboardStore = useDashboardStore()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 
 const handleKpiDetail = (kpi: string) => {
   const query: Record<string, string> = {}
   if (kpi === 'subscriptions') query.status = 'premium'
   else if (kpi === 'verification') query.status = 'unverified'
-  navigateTo({ path: '/admin/users', query })
+  navigateTo({ path: localePath('/admin/users'), query })
 }
 
 onMounted(() => {
   dashboardStore.fetchDashboardData()
 })
 
-const today = new Date().toLocaleDateString('fr-FR', {
+const today = new Date().toLocaleDateString(locale.value === 'fr' ? 'fr-FR' : 'en-US', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -32,7 +34,7 @@ const today = new Date().toLocaleDateString('fr-FR', {
     <!-- Page header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Vue d'ensemble</h1>
+        <h1 class="page-heading">{{ t('admin.dashboard.overview') }}</h1>
         <p class="page-subheading">{{ today }}</p>
       </div>
       <button class="btn-refresh" @click="dashboardStore.fetchDashboardData()">
@@ -40,14 +42,14 @@ const today = new Date().toLocaleDateString('fr-FR', {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        Actualiser
+        {{ t('admin.dashboard.refresh') }}
       </button>
     </div>
 
     <!-- Loading -->
     <div v-if="dashboardStore.isLoading && !dashboardStore.stats" class="state-loading">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des données…</p>
+      <p class="state-text">{{ t('admin.dashboard.loading') }}</p>
     </div>
 
     <!-- Error -->
@@ -57,7 +59,7 @@ const today = new Date().toLocaleDateString('fr-FR', {
           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
       <div>
-        <p class="state-error-title">Erreur de chargement</p>
+        <p class="state-error-title">{{ t('admin.dashboard.loadError') }}</p>
         <p class="state-error-msg">{{ dashboardStore.error }}</p>
       </div>
     </div>
@@ -77,8 +79,8 @@ const today = new Date().toLocaleDateString('fr-FR', {
       <!-- Recent activity -->
       <div class="activity-card">
         <div class="activity-header">
-          <h2 class="activity-title">Activité récente</h2>
-          <span class="activity-badge">Bientôt disponible</span>
+          <h2 class="activity-title">{{ t('admin.dashboard.recentActivity') }}</h2>
+          <span class="activity-badge">{{ t('admin.dashboard.comingSoon') }}</span>
         </div>
         <div class="activity-empty">
           <div class="activity-icon-wrap">
@@ -87,8 +89,8 @@ const today = new Date().toLocaleDateString('fr-FR', {
                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <p class="activity-empty-title">Aucune activité récente</p>
-          <p class="activity-empty-sub">Les actions des utilisateurs apparaîtront ici</p>
+          <p class="activity-empty-title">{{ t('admin.dashboard.noRecentActivity') }}</p>
+          <p class="activity-empty-sub">{{ t('admin.dashboard.activityHint') }}</p>
         </div>
       </div>
     </div>
