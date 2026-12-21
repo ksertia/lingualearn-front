@@ -14,7 +14,16 @@ export default defineNuxtConfig({
     "quill/dist/quill.snow.css"
   ],
 
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', '@nuxtjs/i18n'],
+
+  i18n: {
+    defaultLocale: 'fr',
+    strategy: 'prefix_except_default',
+    locales: [
+      { code: 'fr', name: 'Franccais', file: 'fr.json' },
+      { code: 'en', name: 'English', file: 'en.json' }
+    ]
+  },
 
   vite: {
     plugins: [tailwindcss()],
