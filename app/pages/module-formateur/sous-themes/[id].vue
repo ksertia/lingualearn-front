@@ -64,7 +64,7 @@
       <div class="card card--flush">
         <div class="card-header">
           <h3 class="card-title">{{ t('trainerModule.subThemes.existing') }}</h3>
-          <span class="badge">{{ subThemeStore.subThemes.length }}</span>
+          <span class="badge">{{ subThemeStore.pagination.total ?? subThemeStore.subThemes.length }}</span>
         </div>
 
         <div v-if="subThemeStore.subThemes.length" class="table-wrap">
@@ -80,7 +80,7 @@
             </thead>
             <tbody>
               <tr v-for="(s, index) in subThemeStore.subThemes" :key="s.id">
-                <td class="td-num">{{ index + 1 }}</td>
+                <td class="td-num">{{ (subThemeStore.pagination.page - 1) * subThemeStore.pagination.limit + index + 1 }}</td>
                 <td>
                   <span class="td-title">{{ s.title }}</span>
                   <span v-if="s.isDemo" class="demo-badge">{{ t('trainerModule.subThemes.demo') }}</span>
@@ -124,6 +124,14 @@
           <p class="empty-sub">{{ t('trainerModule.subThemes.emptyDescription') }}</p>
         </div>
       </div>
+
+      <TrainerPagination
+        :page="subThemeStore.pagination.page"
+        :total-pages="subThemeStore.pagination.totalPages"
+        :has-more="subThemeStore.pagination.hasMore"
+        :loading="subThemeStore.isLoading"
+        @page-change="loadPage"
+      />
 
     </template>
 
@@ -189,6 +197,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSubThemeStore } from '~/stores/subThemeStore'
+import TrainerPagination from '~/components/Module-formateur/TrainerPagination.vue'
 import type { SubTheme } from '~/types/theme'
 const { t } = useI18n()
 
@@ -204,8 +213,10 @@ const themeId = route.params.id as string
 const subThemeStore = useSubThemeStore()
 
 onMounted(async () => {
-  await subThemeStore.fetchByTheme(themeId)
+  await subThemeStore.fetchByTheme(themeId, subThemeStore.getPageForTheme(themeId))
 })
+
+const loadPage = (page: number) => subThemeStore.fetchByTheme(themeId, page)
 
 const goBack = () => router.back()
 

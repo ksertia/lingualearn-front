@@ -3,6 +3,7 @@ import type {
   CreateLanguagePayload,
   CreateLevelPayload,
   Level,
+  PaginatedResponse,
 } from "~/types/language-level";
 import type {
   ApiResponse,
@@ -389,7 +390,7 @@ class ApiService {
   async getThemes(
     levelId?: string,
     params: { page?: number; limit?: number } = { page: 1, limit: 20 },
-  ): Promise<ApiResponse<Theme[]>> {
+  ): Promise<ApiResponse<Theme[] | PaginatedResponse<Theme>>> {
     return await this.api("/v1/themes", {
       query: {
         ...(levelId ? { levelId } : {}),
@@ -434,7 +435,7 @@ class ApiService {
   async getSubThemes(
     themeId?: string,
     params: { page?: number; limit?: number } = { page: 1, limit: 20 },
-  ): Promise<ApiResponse<SubTheme[]>> {
+  ): Promise<ApiResponse<SubTheme[] | PaginatedResponse<SubTheme>>> {
     return await this.api("/v1/sub-themes", {
       query: {
         ...(themeId ? { themeId } : {}),
@@ -479,7 +480,7 @@ class ApiService {
   async getContents(
     subThemeId?: string,
     params: { page?: number; limit?: number } = { page: 1, limit: 20 },
-  ): Promise<ApiResponse<Content[]>> {
+  ): Promise<ApiResponse<Content[] | PaginatedResponse<Content>>> {
     return await this.api("/v1/contents", {
       query: {
         ...(subThemeId ? { subThemeId } : {}),

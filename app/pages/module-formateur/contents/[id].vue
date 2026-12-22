@@ -73,7 +73,7 @@
       <div class="card card--flush">
         <div class="card-header">
           <h3 class="card-title">{{ t('trainerModule.contents.existing') }}</h3>
-          <span class="badge">{{ contentStore.contents.length }}</span>
+          <span class="badge">{{ contentStore.pagination.total ?? contentStore.contents.length }}</span>
         </div>
 
         <div v-if="contentStore.contents.length" class="table-wrap">
@@ -89,7 +89,7 @@
             </thead>
             <tbody>
               <tr v-for="(c, index) in contentStore.contents" :key="c.id">
-                <td class="td-num">{{ index + 1 }}</td>
+                <td class="td-num">{{ (contentStore.pagination.page - 1) * contentStore.pagination.limit + index + 1 }}</td>
                 <td><span class="td-title">{{ c.title }}</span></td>
                 <td><span class="type-badge" :class="`type-badge--${c.contentType}`">{{ typeLabel[c.contentType] }}</span></td>
                 <td>
@@ -130,6 +130,14 @@
           <p class="empty-sub">{{ t('trainerModule.contents.emptyDescription') }}</p>
         </div>
       </div>
+
+      <TrainerPagination
+        :page="contentStore.pagination.page"
+        :total-pages="contentStore.pagination.totalPages"
+        :has-more="contentStore.pagination.hasMore"
+        :loading="contentStore.isLoading"
+        @page-change="loadPage"
+      />
 
     </template>
 
@@ -273,6 +281,7 @@ import { ref, computed, onMounted, h, defineComponent, type PropType } from 'vue
 import { useRoute, useRouter } from 'vue-router'
 import { useContentStore } from '~/stores/contentStore'
 import { useApiService } from '~/services/api'
+import TrainerPagination from '~/components/Module-formateur/TrainerPagination.vue'
 import type { Content, ContentType, ContentBlock, BlockType } from '~/types/content'
 const { t } = useI18n()
 
@@ -288,8 +297,10 @@ const contentStore = useContentStore()
 const apiService = useApiService()
 
 onMounted(async () => {
-  await contentStore.fetchBySubTheme(subThemeId)
+  await contentStore.fetchBySubTheme(subThemeId, contentStore.getPageForSubTheme(subThemeId))
 })
+
+const loadPage = (page: number) => contentStore.fetchBySubTheme(subThemeId, page)
 
 const goBack = () => router.back()
 

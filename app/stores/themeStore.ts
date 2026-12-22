@@ -2,7 +2,21 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useApiService } from '~/services/api'
 import { setBoundedCacheEntry } from '~/utils/cache'
+import { normalizePaginatedListResponse, type PaginatedListResult } from '~/utils/pagination'
 import type { Theme, ThemeCreateRequest, ThemeUpdateRequest } from '~/types/theme'
+
+interface CachedThemePage extends PaginatedListResult<Theme> {
+  parentId: string
+  fetchedAt: number
+}
+
+interface ListPagination {
+  page: number
+  limit: number
+  total: number | null
+  totalPages: number | null
+  hasMore: boolean
+}
 
 export const useThemeStore = defineStore('theme', () => {
   const apiService = useApiService()
@@ -11,22 +25,58 @@ export const useThemeStore = defineStore('theme', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   const CACHE_TTL_MS = 60_000
-  const cache = new Map<string, { items: Theme[]; fetchedAt: number }>()
-  const requests = new Map<string, Promise<Theme[]>>()
+  const PAGE_SIZE = 5
+  const cache = new Map<string, CachedThemePage>()
+  const requests = new Map<string, Promise<CachedThemePage>>()
+  const lastPageByLevel = new Map<string, number>()
+  const pagination = ref<ListPagination>({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: null,
+    totalPages: null,
+    hasMore: false,
+  })
   let activeLevelId: string | null = null
+  let activePageKey: string | null = null
 
-  const cacheItems = (levelId: string, items: Theme[]) => {
-    setBoundedCacheEntry(cache, levelId, { items, fetchedAt: Date.now() }, 100)
+  const pageKey = (levelId: string, page: number) => JSON.stringify([levelId, page, PAGE_SIZE])
+
+  const applyPage = (result: CachedThemePage) => {
+    themes.value = result.items
+    pagination.value = {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      totalPages: result.totalPages,
+      hasMore: result.hasMore,
+    }
   }
 
-  async function fetchByLevel(levelId: string, force = false): Promise<Theme[]> {
-    activeLevelId = levelId
-    const pendingRequest = requests.get(levelId)
-    if (pendingRequest) return pendingRequest
+  const invalidateLevelPages = (levelId: string) => {
+    for (const [key, entry] of cache) {
+      if (entry.parentId === levelId) cache.delete(key)
+    }
+  }
 
-    const cached = cache.get(levelId)
+  const getPageForLevel = (levelId: string) => lastPageByLevel.get(levelId) ?? 1
+
+  async function fetchByLevel(levelId: string, requestedPage = 1, force = false): Promise<Theme[]> {
+    const page = Math.max(1, Math.floor(requestedPage))
+    const key = pageKey(levelId, page)
+    activeLevelId = levelId
+    activePageKey = key
+    setBoundedCacheEntry(lastPageByLevel, levelId, page, 100)
+
+    const pendingRequest = requests.get(key)
+    if (pendingRequest) {
+      const result = await pendingRequest
+      if (activePageKey === key) applyPage(result)
+      return result.items
+    }
+
+    const cached = cache.get(key)
     if (!force && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
-      themes.value = cached.items
+      applyPage(cached)
       error.value = null
       return cached.items
     }
@@ -35,25 +85,44 @@ export const useThemeStore = defineStore('theme', () => {
     error.value = null
     const request = (async () => {
       try {
-        const response: any = await apiService.getThemesByLevel(levelId)
-        const data = response?.data ?? (Array.isArray(response) ? response : [])
-        const items = Array.isArray(data) ? data : []
-        if (activeLevelId === levelId) themes.value = items
-        cacheItems(levelId, items)
-        return items
+        const response = await apiService.getThemes(levelId, { page, limit: PAGE_SIZE })
+        const result = normalizePaginatedListResponse<Theme>(response, ['themes', 'items'], page, PAGE_SIZE)
+        if (!result.items.length && page > 1 && result.total === null && result.totalPages === null) {
+          const previous = cache.get(pageKey(levelId, page - 1))
+          if (previous) {
+            const lastPage = { ...previous, totalPages: page - 1, hasMore: false, fetchedAt: Date.now() }
+            setBoundedCacheEntry(cache, pageKey(levelId, page - 1), lastPage, 100)
+            setBoundedCacheEntry(lastPageByLevel, levelId, page - 1, 100)
+            if (activePageKey === key) applyPage(lastPage)
+            return lastPage
+          }
+        }
+        const pageResult: CachedThemePage = { ...result, parentId: levelId, fetchedAt: Date.now() }
+        setBoundedCacheEntry(cache, key, pageResult, 100)
+        if (activePageKey === key) applyPage(pageResult)
+        return pageResult
       } catch {
-        if (activeLevelId === levelId) {
+        if (activePageKey === key) {
           error.value = 'trainerModule.themes.loadError'
           themes.value = []
         }
-        return []
+        return {
+          items: [],
+          page,
+          limit: PAGE_SIZE,
+          total: null,
+          totalPages: null,
+          hasMore: false,
+          parentId: levelId,
+          fetchedAt: Date.now(),
+        }
       } finally {
-        requests.delete(levelId)
+        requests.delete(key)
         isLoading.value = requests.size > 0
       }
     })()
-    requests.set(levelId, request)
-    return request
+    requests.set(key, request)
+    return (await request).items
   }
 
   async function createTheme(data: ThemeCreateRequest) {
@@ -65,11 +134,21 @@ export const useThemeStore = defineStore('theme', () => {
       if (!created) {
         throw new Error(response?.message || 'trainerModule.themes.createError')
       }
-      const cachedItems = cache.get(data.levelId)?.items
-      const currentItems = activeLevelId === data.levelId ? themes.value : []
-      const items = [...(cachedItems ?? currentItems), created]
-      if (activeLevelId === data.levelId) themes.value = items
-      cacheItems(data.levelId, items)
+      invalidateLevelPages(data.levelId)
+      if (activeLevelId === data.levelId) {
+        if (themes.value.length >= pagination.value.limit) {
+          await fetchByLevel(data.levelId, pagination.value.page, true)
+        } else {
+          themes.value = [...themes.value, created]
+          if (pagination.value.total !== null) {
+            pagination.value.total += 1
+            pagination.value.totalPages = Math.ceil(pagination.value.total / pagination.value.limit)
+            pagination.value.hasMore = pagination.value.page < pagination.value.totalPages
+          } else {
+            pagination.value.hasMore = themes.value.length === pagination.value.limit
+          }
+        }
+      }
       return created as Theme
     } catch (err: any) {
       error.value = 'trainerModule.themes.createError'
@@ -88,16 +167,10 @@ export const useThemeStore = defineStore('theme', () => {
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.themes.updateError')
       }
+      const parentId = themes.value.find(theme => theme.id === id)?.levelId
+        ?? [...cache.values()].find(entry => entry.items.some(theme => theme.id === id))?.parentId
       themes.value = themes.value.map(theme => theme.id === id ? { ...theme, ...updated } : theme)
-      for (const entry of cache.values()) {
-        const index = entry.items.findIndex(theme => theme.id === id)
-        if (index !== -1) {
-          const items = [...entry.items]
-          items[index] = { ...items[index], ...updated }
-          entry.items = items
-          entry.fetchedAt = Date.now()
-        }
-      }
+      if (parentId) invalidateLevelPages(parentId)
       return updated as Theme
     } catch (err: any) {
       error.value = 'trainerModule.themes.updateError'
@@ -111,17 +184,23 @@ export const useThemeStore = defineStore('theme', () => {
     isLoading.value = true
     error.value = null
     try {
+      const parentId = themes.value.find(theme => theme.id === id)?.levelId
+        ?? [...cache.values()].find(entry => entry.items.some(theme => theme.id === id))?.parentId
       const response: any = await apiService.deleteTheme(id)
       const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && Object.keys(response).length === 0)
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.themes.deleteError')
       }
       themes.value = themes.value.filter(theme => theme.id !== id)
-      for (const entry of cache.values()) {
-        if (entry.items.some(theme => theme.id === id)) {
-          entry.items = entry.items.filter(theme => theme.id !== id)
-          entry.fetchedAt = Date.now()
-        }
+      if (parentId) invalidateLevelPages(parentId)
+      if (activeLevelId === parentId && pagination.value.total !== null) {
+        pagination.value.total = Math.max(0, pagination.value.total - 1)
+        pagination.value.totalPages = Math.ceil(pagination.value.total / pagination.value.limit)
+        pagination.value.hasMore = pagination.value.page < pagination.value.totalPages
+      }
+      if (parentId && activeLevelId === parentId && themes.value.length === 0 && pagination.value.page > 1) {
+        const lastPage = pagination.value.totalPages ?? pagination.value.page - 1
+        await fetchByLevel(parentId, Math.min(pagination.value.page - 1, lastPage), true)
       }
       return true
     } catch {
@@ -134,8 +213,10 @@ export const useThemeStore = defineStore('theme', () => {
 
   return {
     themes,
+    pagination,
     isLoading,
     error,
+    getPageForLevel,
     fetchByLevel,
     createTheme,
     updateTheme,

@@ -809,6 +809,12 @@
       "moveUp": "Déplacer vers le haut",
       "moveDown": "Déplacer vers le bas"
     },
+    "pagination": {
+      "label": "Pagination des éléments",
+      "page": "Page {page}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
     "navigation": {
       "languages": "Langues",
       "learners": "Apprenants",

@@ -64,7 +64,7 @@
       <div class="card card--flush">
         <div class="card-header">
           <h3 class="card-title">{{ t('trainerModule.themes.existing') }}</h3>
-          <span class="badge">{{ themeStore.themes.length }}</span>
+          <span class="badge">{{ themeStore.pagination.total ?? themeStore.themes.length }}</span>
         </div>
 
         <div v-if="themeStore.themes.length" class="table-wrap">
@@ -80,7 +80,7 @@
             </thead>
             <tbody>
               <tr v-for="(theme, index) in themeStore.themes" :key="theme.id">
-                <td class="td-num">{{ index + 1 }}</td>
+                <td class="td-num">{{ (themeStore.pagination.page - 1) * themeStore.pagination.limit + index + 1 }}</td>
                 <td><span class="td-title">{{ theme.title }}</span></td>
                 <td><span class="td-desc">{{ theme.description || t('trainerModule.common.noDescription') }}</span></td>
                 <td>
@@ -121,6 +121,14 @@
           <p class="empty-sub">{{ t('trainerModule.themes.emptyDescription') }}</p>
         </div>
       </div>
+
+      <TrainerPagination
+        :page="themeStore.pagination.page"
+        :total-pages="themeStore.pagination.totalPages"
+        :has-more="themeStore.pagination.hasMore"
+        :loading="themeStore.isLoading"
+        @page-change="loadPage"
+      />
 
     </template>
 
@@ -182,6 +190,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeStore } from '~/stores/themeStore'
+import TrainerPagination from '~/components/Module-formateur/TrainerPagination.vue'
 import type { Theme } from '~/types/theme'
 const { t } = useI18n()
 
@@ -197,8 +206,10 @@ const levelId = route.params.id as string
 const themeStore = useThemeStore()
 
 onMounted(async () => {
-  await themeStore.fetchByLevel(levelId)
+  await themeStore.fetchByLevel(levelId, themeStore.getPageForLevel(levelId))
 })
+
+const loadPage = (page: number) => themeStore.fetchByLevel(levelId, page)
 
 const goBack = () => router.back()
 

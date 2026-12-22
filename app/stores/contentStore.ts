@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useApiService } from '~/services/api'
 import { setBoundedCacheEntry } from '~/utils/cache'
+import { normalizePaginatedListResponse, type PaginatedListResult } from '~/utils/pagination'
 import type {
   Content,
   ContentCreateRequest,
@@ -10,6 +11,19 @@ import type {
   BlockUpdateRequest,
 } from '~/types/content'
 
+interface CachedContentPage extends PaginatedListResult<Content> {
+  parentId: string
+  fetchedAt: number
+}
+
+interface ListPagination {
+  page: number
+  limit: number
+  total: number | null
+  totalPages: number | null
+  hasMore: boolean
+}
+
 export const useContentStore = defineStore('content', () => {
   const apiService = useApiService()
 
@@ -17,13 +31,34 @@ export const useContentStore = defineStore('content', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   const CACHE_TTL_MS = 60_000
-  const cache = new Map<string, { items: Content[]; fetchedAt: number }>()
-  const requests = new Map<string, Promise<Content[]>>()
+  const PAGE_SIZE = 5
+  const cache = new Map<string, CachedContentPage>()
+  const requests = new Map<string, Promise<CachedContentPage>>()
+  const lastPageBySubTheme = new Map<string, number>()
+  const pagination = ref<ListPagination>({ page: 1, limit: PAGE_SIZE, total: null, totalPages: null, hasMore: false })
   let activeSubThemeId: string | null = null
+  let activePageKey: string | null = null
 
-  const cacheItems = (subThemeId: string, items: Content[]) => {
-    setBoundedCacheEntry(cache, subThemeId, { items, fetchedAt: Date.now() }, 100)
+  const pageKey = (subThemeId: string, page: number) => JSON.stringify([subThemeId, page, PAGE_SIZE])
+
+  const applyPage = (result: CachedContentPage) => {
+    contents.value = result.items
+    pagination.value = {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      totalPages: result.totalPages,
+      hasMore: result.hasMore,
+    }
   }
+
+  const invalidateSubThemePages = (subThemeId: string) => {
+    for (const [key, entry] of cache) {
+      if (entry.parentId === subThemeId) cache.delete(key)
+    }
+  }
+
+  const getPageForSubTheme = (subThemeId: string) => lastPageBySubTheme.get(subThemeId) ?? 1
 
   const patchContent = (contentId: string, patch: (content: Content) => Content) => {
     contents.value = contents.value.map(content => content.id === contentId ? patch(content) : content)
@@ -48,14 +83,23 @@ export const useContentStore = defineStore('content', () => {
     }
   }
 
-  async function fetchBySubTheme(subThemeId: string, force = false): Promise<Content[]> {
+  async function fetchBySubTheme(subThemeId: string, requestedPage = 1, force = false): Promise<Content[]> {
+    const page = Math.max(1, Math.floor(requestedPage))
+    const key = pageKey(subThemeId, page)
     activeSubThemeId = subThemeId
-    const pendingRequest = requests.get(subThemeId)
-    if (pendingRequest) return pendingRequest
+    activePageKey = key
+    setBoundedCacheEntry(lastPageBySubTheme, subThemeId, page, 100)
 
-    const cached = cache.get(subThemeId)
+    const pendingRequest = requests.get(key)
+    if (pendingRequest) {
+      const result = await pendingRequest
+      if (activePageKey === key) applyPage(result)
+      return result.items
+    }
+
+    const cached = cache.get(key)
     if (!force && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
-      contents.value = cached.items
+      applyPage(cached)
       error.value = null
       return cached.items
     }
@@ -64,25 +108,35 @@ export const useContentStore = defineStore('content', () => {
     error.value = null
     const request = (async () => {
       try {
-        const response: any = await apiService.getContentsBySubTheme(subThemeId)
-        const data = response?.data ?? (Array.isArray(response) ? response : [])
-        const items = Array.isArray(data) ? data : []
-        if (activeSubThemeId === subThemeId) contents.value = items
-        cacheItems(subThemeId, items)
-        return items
+        const response = await apiService.getContents(subThemeId, { page, limit: PAGE_SIZE })
+        const result = normalizePaginatedListResponse<Content>(response, ['contents', 'items'], page, PAGE_SIZE)
+        if (!result.items.length && page > 1 && result.total === null && result.totalPages === null) {
+          const previous = cache.get(pageKey(subThemeId, page - 1))
+          if (previous) {
+            const lastPage = { ...previous, totalPages: page - 1, hasMore: false, fetchedAt: Date.now() }
+            setBoundedCacheEntry(cache, pageKey(subThemeId, page - 1), lastPage, 100)
+            setBoundedCacheEntry(lastPageBySubTheme, subThemeId, page - 1, 100)
+            if (activePageKey === key) applyPage(lastPage)
+            return lastPage
+          }
+        }
+        const pageResult: CachedContentPage = { ...result, parentId: subThemeId, fetchedAt: Date.now() }
+        setBoundedCacheEntry(cache, key, pageResult, 100)
+        if (activePageKey === key) applyPage(pageResult)
+        return pageResult
       } catch {
-        if (activeSubThemeId === subThemeId) {
+        if (activePageKey === key) {
           error.value = 'trainerModule.contents.loadError'
           contents.value = []
         }
-        return []
+        return { items: [], page, limit: PAGE_SIZE, total: null, totalPages: null, hasMore: false, parentId: subThemeId, fetchedAt: Date.now() }
       } finally {
-        requests.delete(subThemeId)
+        requests.delete(key)
         isLoading.value = requests.size > 0
       }
     })()
-    requests.set(subThemeId, request)
-    return request
+    requests.set(key, request)
+    return (await request).items
   }
 
   async function fetchContentById(id: string): Promise<Content | null> {
@@ -108,11 +162,22 @@ export const useContentStore = defineStore('content', () => {
         throw new Error(response?.message || 'trainerModule.contents.createError')
       }
       const subThemeId = created.subThemeId ?? data.subThemeId
-      const cachedItems = cache.get(subThemeId)?.items
-      const currentItems = activeSubThemeId === subThemeId ? contents.value : []
-      const items = [...(cachedItems ?? currentItems), created]
-      if (activeSubThemeId === subThemeId) contents.value = items
-      cacheItems(subThemeId, items)
+      invalidateSubThemePages(subThemeId)
+      if (activeSubThemeId === subThemeId) {
+        const reloadPage = contents.value.length >= pagination.value.limit
+        if (reloadPage) {
+          await fetchBySubTheme(subThemeId, pagination.value.page, true)
+        } else {
+          contents.value = [...contents.value, created]
+          if (pagination.value.total !== null) {
+            pagination.value.total += 1
+            pagination.value.totalPages = Math.ceil(pagination.value.total / pagination.value.limit)
+            pagination.value.hasMore = pagination.value.page < pagination.value.totalPages
+          } else {
+            pagination.value.hasMore = contents.value.length === pagination.value.limit
+          }
+        }
+      }
       return created as Content
     } catch (err: any) {
       error.value = 'trainerModule.contents.createError'
@@ -131,7 +196,10 @@ export const useContentStore = defineStore('content', () => {
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.contents.updateError')
       }
+      const parentId = contents.value.find(content => content.id === id)?.subThemeId
+        ?? [...cache.values()].find(entry => entry.items.some(content => content.id === id))?.parentId
       patchContent(id, content => ({ ...content, ...updated }))
+      if (parentId) invalidateSubThemePages(parentId)
       return updated as Content
     } catch (err: any) {
       error.value = 'trainerModule.contents.updateError'
@@ -145,12 +213,24 @@ export const useContentStore = defineStore('content', () => {
     isLoading.value = true
     error.value = null
     try {
+      const parentId = contents.value.find(content => content.id === id)?.subThemeId
+        ?? [...cache.values()].find(entry => entry.items.some(content => content.id === id))?.parentId
       const response: any = await apiService.deleteContent(id)
       const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && Object.keys(response).length === 0)
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.contents.deleteError')
       }
       removeContent(id)
+      if (parentId) invalidateSubThemePages(parentId)
+      if (parentId && activeSubThemeId === parentId && pagination.value.total !== null) {
+        pagination.value.total = Math.max(0, pagination.value.total - 1)
+        pagination.value.totalPages = Math.ceil(pagination.value.total / pagination.value.limit)
+        pagination.value.hasMore = pagination.value.page < pagination.value.totalPages
+      }
+      if (parentId && activeSubThemeId === parentId && contents.value.length === 0 && pagination.value.page > 1) {
+        const lastPage = pagination.value.totalPages ?? pagination.value.page - 1
+        await fetchBySubTheme(parentId, Math.min(pagination.value.page - 1, lastPage), true)
+      }
       return true
     } catch {
       error.value = 'trainerModule.contents.deleteError'
@@ -227,8 +307,10 @@ export const useContentStore = defineStore('content', () => {
 
   return {
     contents,
+    pagination,
     isLoading,
     error,
+    getPageForSubTheme,
     fetchBySubTheme,
     fetchContentById,
     createContent,
