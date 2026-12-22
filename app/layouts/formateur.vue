@@ -12,20 +12,20 @@
       <!-- Nav -->
       <nav class="f-nav">
 
-        <NuxtLink to="/module-formateur" class="f-item" :class="{ 'f-item--on': exact('/module-formateur') }">
+        <NuxtLink :to="localePath('/module-formateur')" class="f-item" :class="{ 'f-item--on': exact('/module-formateur') }">
           <svg class="f-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
               d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
-          <span class="f-txt">Langues</span>
+          <span class="f-txt">{{ t('trainerModule.navigation.languages') }}</span>
         </NuxtLink>
 
-        <NuxtLink to="/module-formateur/learner" class="f-item" :class="{ 'f-item--on': starts('/module-formateur/learner') }">
+        <NuxtLink :to="localePath('/module-formateur/learner')" class="f-item" :class="{ 'f-item--on': starts('/module-formateur/learner') }">
           <svg class="f-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
               d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <span class="f-txt">Apprenants</span>
+          <span class="f-txt">{{ t('trainerModule.navigation.learners') }}</span>
         </NuxtLink>
 
       </nav>
@@ -39,9 +39,9 @@
           </div>
           <div class="f-user-meta">
             <p class="f-user-name">{{ authStore.fullname }}</p>
-            <p class="f-user-role">Formateur</p>
+            <p class="f-user-role">{{ t('trainerModule.navigation.trainer') }}</p>
           </div>
-          <button class="f-logout" title="Déconnexion" @click="authStore.logout()">
+          <button class="f-logout" :title="t('trainerModule.navigation.logout')" :aria-label="t('trainerModule.navigation.logout')" @click="authStore.logout()">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="f-logout-ico">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -57,7 +57,7 @@
       <!-- Header -->
       <header class="f-header">
         <div class="f-breadcrumb">
-          <span class="f-bc-root">Formateur</span>
+          <span class="f-bc-root">{{ t('trainerModule.navigation.trainer') }}</span>
           <svg class="f-bc-sep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
           </svg>
@@ -75,20 +75,22 @@
 </template>
 
 <script setup>
+const { t } = useI18n()
 const authStore = useAuthStore()
 const route = useRoute()
+const localePath = useLocalePath()
 
-const exact  = (p) => route.path === p
-const starts = (p) => route.path.startsWith(p)
+const exact  = (p) => route.path === localePath(p)
+const starts = (p) => route.path.startsWith(localePath(p))
 
 const pageTitle = computed(() => {
-  if (route.path === '/module-formateur') return 'Langues'
-  if (route.path.startsWith('/module-formateur/learner')) return 'Apprenants'
-  if (route.path.startsWith('/module-formateur/niveaux')) return 'Niveaux'
-  if (route.path.startsWith('/module-formateur/themes')) return 'Thèmes'
-  if (route.path.startsWith('/module-formateur/sous-themes')) return 'Sous-thèmes'
-  if (route.path.startsWith('/module-formateur/contents')) return 'Contenus'
-  return 'Formateur'
+  if (exact('/module-formateur')) return t('trainerModule.navigation.languages')
+  if (starts('/module-formateur/learner')) return t('trainerModule.navigation.learners')
+  if (starts('/module-formateur/niveaux')) return t('trainerModule.levels.title')
+  if (starts('/module-formateur/themes')) return t('trainerModule.themes.title')
+  if (starts('/module-formateur/sous-themes')) return t('trainerModule.subThemes.title')
+  if (starts('/module-formateur/contents')) return t('trainerModule.contents.title')
+  return t('trainerModule.navigation.trainer')
 })
 </script>
 

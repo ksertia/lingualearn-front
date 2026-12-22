@@ -12,9 +12,19 @@ export const useLevelStore = defineStore("level", () => {
   const loading = ref(false);
   const error = ref<string | null>(null);
   const LEVELS_CACHE_TTL_MS = 60_000;
+  let allLevelsData: Level[] = [];
   let allLevelsFetchedAt = 0;
   let allLevelsLoaded = false;
   let allLevelsRequest: Promise<void> | null = null;
+  const languageLevelsCache = new Map<string, { levels: Level[]; fetchedAt: number }>();
+  const languageLevelsRequests = new Map<string, Promise<void>>();
+
+  const invalidateLevelCaches = () => {
+    allLevelsLoaded = false;
+    allLevelsFetchedAt = 0;
+    allLevelsData = [];
+    languageLevelsCache.clear();
+  };
 
   // ----------------------
   // ACTIONS
@@ -26,6 +36,8 @@ export const useLevelStore = defineStore("level", () => {
   const fetchLevels = (force = false): Promise<void> => {
     if (allLevelsRequest) return allLevelsRequest;
     if (!force && allLevelsLoaded && Date.now() - allLevelsFetchedAt < LEVELS_CACHE_TTL_MS) {
+      levels.value = allLevelsData;
+      error.value = null;
       return Promise.resolve();
     }
 
@@ -48,6 +60,7 @@ export const useLevelStore = defineStore("level", () => {
 
         if (normalizedLevels) {
           levels.value = normalizedLevels
+          allLevelsData = normalizedLevels
           allLevelsLoaded = true;
           allLevelsFetchedAt = Date.now();
         } else {
@@ -68,35 +81,54 @@ export const useLevelStore = defineStore("level", () => {
   /**
    * Charger les niveaux pour une langue spécifique
    */
-  const fetchLevelsByLanguage = async (languageId: string) => {
-    allLevelsLoaded = false;
-    loading.value = true;
-    error.value = null;
+  const fetchLevelsByLanguage = (languageId: string, force = false): Promise<void> => {
+    const pendingRequest = languageLevelsRequests.get(languageId);
+    if (pendingRequest) return pendingRequest;
 
-    try {
-      const res = await api.getLevels(languageId);
-      const data: any = (res as any)?.data ?? res
-      const normalizedLevels = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.levels)
-          ? data.levels
-          : Array.isArray(data?.items)
-            ? data.items
-            : Array.isArray((res as any)?.levels)
-              ? (res as any).levels
-              : null
-
-      if (normalizedLevels) {
-        levels.value = normalizedLevels
-      } else {
-        throw new Error((res as any)?.message || "Réponse API invalide");
-      }
-    } catch (e) {
-      console.error('Store: fetchLevelsByLanguage error:', e);
-      error.value = e instanceof Error ? e.message : "Erreur chargement niveaux";
-    } finally {
-      loading.value = false;
+    const cached = languageLevelsCache.get(languageId);
+    if (!force && cached && Date.now() - cached.fetchedAt < LEVELS_CACHE_TTL_MS) {
+      levels.value = cached.levels;
+      error.value = null;
+      return Promise.resolve();
     }
+
+    const request = (async () => {
+      loading.value = true;
+      error.value = null;
+
+      try {
+        const res = await api.getLevels(languageId);
+        const data: any = (res as any)?.data ?? res
+        const normalizedLevels = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.levels)
+            ? data.levels
+            : Array.isArray(data?.items)
+              ? data.items
+              : Array.isArray((res as any)?.levels)
+                ? (res as any).levels
+                : null
+
+        if (normalizedLevels) {
+          levels.value = normalizedLevels;
+          languageLevelsCache.set(languageId, {
+            levels: normalizedLevels,
+            fetchedAt: Date.now(),
+          });
+        } else {
+          throw new Error((res as any)?.message || "Réponse API invalide");
+        }
+      } catch (e) {
+        console.error('Store: fetchLevelsByLanguage error:', e);
+        error.value = e instanceof Error ? e.message : "Erreur chargement niveaux";
+      } finally {
+        loading.value = false;
+        languageLevelsRequests.delete(languageId);
+      }
+    })();
+
+    languageLevelsRequests.set(languageId, request);
+    return request;
   };
 
   /**
@@ -122,6 +154,7 @@ export const useLevelStore = defineStore("level", () => {
       }
 
       levels.value.push(newLevel);
+      invalidateLevelCaches();
       return newLevel;
     } catch (e) {
       error.value = e instanceof Error ? e.message : "Erreur création niveau";
@@ -155,6 +188,7 @@ export const useLevelStore = defineStore("level", () => {
 
       const index = levels.value.findIndex(l => l.id === id);
       if (index !== -1) levels.value[index] = { ...levels.value[index], ...updatedLevel };
+      invalidateLevelCaches();
 
       return updatedLevel;
     } catch (e) {
@@ -179,6 +213,7 @@ export const useLevelStore = defineStore("level", () => {
       // Accepter true, success:true, ou objet vide
       if (res === true || res?.success || (res && !res.error)) {
         levels.value = levels.value.filter(l => l.id !== id);
+        invalidateLevelCaches();
       } else {
         throw new Error(res?.message || "Erreur suppression");
       }

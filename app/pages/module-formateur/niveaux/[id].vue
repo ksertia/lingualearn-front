@@ -1,20 +1,20 @@
 <template>
   <div class="page-root">
     <div class="page-hero">
-      <button class="btn-back" type="button" @click="router.back()" title="Retour">
+      <button class="btn-back" type="button" @click="router.back()" :title="t('trainerModule.common.back')" :aria-label="t('trainerModule.common.back')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="back-ico">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
       <div>
-        <h1 class="page-heading">Niveaux de formation</h1>
-        <p class="page-sub">{{ languageName || 'Sélectionnez un niveau pour gérer ses thèmes.' }}</p>
+        <h1 class="page-heading">{{ t('trainerModule.levels.title') }}</h1>
+        <p class="page-sub">{{ languageName || t('trainerModule.levels.selectHint') }}</p>
       </div>
     </div>
 
     <div v-if="levelStore.loading" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des niveaux…</p>
+      <p class="state-text">{{ t('trainerModule.levels.loading') }}</p>
     </div>
 
     <div v-else-if="levels.length" class="level-grid">
@@ -23,14 +23,14 @@
           <div class="level-icon">{{ level.code || level.name?.charAt(0) }}</div>
           <div>
             <h2 class="level-name">{{ level.name }}</h2>
-            <p class="level-code">{{ level.code || 'Niveau' }}</p>
+            <p class="level-code">{{ level.code || t('trainerModule.levels.fallback') }}</p>
           </div>
         </div>
-        <p class="level-desc">{{ level.description || 'Aucune description disponible pour ce niveau.' }}</p>
+        <p class="level-desc">{{ level.description || t('trainerModule.common.noDescription') }}</p>
         <div class="level-footer">
-          <span class="theme-count">{{ themeCounts[level.id] ?? 0 }} thème(s)</span>
+          <span class="theme-count">{{ t('trainerModule.levels.themeCount', { count: themeCounts[level.id] ?? 0 }) }}</span>
           <button class="btn-primary" type="button" @click="goToThemes(level.id)">
-            Gérer les thèmes
+            {{ t('trainerModule.levels.manageThemes') }}
             <svg class="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -41,8 +41,8 @@
 
     <div v-else class="empty-card">
       <div class="empty-icon">📚</div>
-      <p class="empty-title">Aucun niveau disponible</p>
-      <p class="empty-sub">Les niveaux apparaîtront ici dès qu'ils seront ajoutés à cette langue.</p>
+      <p class="empty-title">{{ t('trainerModule.levels.emptyTitle') }}</p>
+      <p class="empty-sub">{{ t('trainerModule.levels.emptyDescription') }}</p>
     </div>
   </div>
 </template>
@@ -50,19 +50,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useApiService } from '~/services/api'
 import { useLanguageStore } from '~/stores/languageStore'
 import { useLevelStore } from '~/stores/levelStore'
+import { useThemeStore } from '~/stores/themeStore'
 
 definePageMeta({
   layout: 'formateur',
 })
 
 const route = useRoute()
+const { t } = useI18n()
 const router = useRouter()
-const apiService = useApiService()
 const languageStore = useLanguageStore()
 const levelStore = useLevelStore()
+const themeStore = useThemeStore()
+const localePath = useLocalePath()
 const languageId = route.params.id as string
 const themeCounts = ref<Record<string, number>>({})
 
@@ -76,33 +78,20 @@ const levels = computed(() =>
   ),
 )
 
-const normalizeList = (response: any) => {
-  const data = response?.data ?? response
-  if (Array.isArray(data)) return data
-  if (Array.isArray(data?.items)) return data.items
-  if (Array.isArray(data?.themes)) return data.themes
-  if (Array.isArray(response?.items)) return response.items
-  if (Array.isArray(response?.themes)) return response.themes
-  return []
-}
-
 const goToThemes = (levelId: string) => {
-  router.push(`/module-formateur/themes/${levelId}`)
+  router.push(localePath(`/module-formateur/themes/${levelId}`))
 }
 
 onMounted(async () => {
   await languageStore.fetchLanguages()
   await levelStore.fetchLevelsByLanguage(languageId)
 
-  await Promise.all(levels.value.map(async (level) => {
-    try {
-      const response: any = await apiService.getThemesByLevel(level.id)
-      themeCounts.value[level.id] = normalizeList(response).length
-    } catch (error) {
-      console.error(`Impossible de charger les thèmes du niveau ${level.id}:`, error)
-      themeCounts.value[level.id] = 0
-    }
-  }))
+  const themesByLevel = await Promise.all(
+    levels.value.map(level => themeStore.fetchByLevel(level.id)),
+  )
+  levels.value.forEach((level, index) => {
+    themeCounts.value[level.id] = themesByLevel[index]?.length ?? 0
+  })
 })
 </script>
 

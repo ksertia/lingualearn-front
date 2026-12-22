@@ -3,21 +3,21 @@
 
     <!-- Hero -->
     <div class="page-hero">
-      <button class="btn-back" @click="goBack" title="Retour">
+      <button class="btn-back" @click="goBack" :title="t('trainerModule.common.back')" :aria-label="t('trainerModule.common.back')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="back-ico">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
       <div>
-        <h1 class="page-heading">Contenus du sous-thème</h1>
-        <p class="page-sub">Gérez les cours, vidéos, exercices et ressources de ce sous-thème</p>
+        <h1 class="page-heading">{{ t('trainerModule.contents.title') }}</h1>
+        <p class="page-sub">{{ t('trainerModule.contents.subtitle') }}</p>
       </div>
     </div>
 
     <!-- Loading -->
     <div v-if="contentStore.isLoading && !contentStore.contents.length" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des contenus…</p>
+      <p class="state-text">{{ t('trainerModule.contents.loading') }}</p>
     </div>
 
     <!-- Error -->
@@ -25,8 +25,8 @@
       <svg class="error-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <p class="error-title">{{ contentStore.error }}</p>
-      <p class="error-sub">Veuillez réessayer dans quelques instants.</p>
+      <p class="error-title">{{ t(contentStore.error || 'trainerModule.contents.loadError') }}</p>
+      <p class="error-sub">{{ t('trainerModule.common.retry') }}</p>
     </div>
 
     <template v-else>
@@ -38,20 +38,20 @@
 
       <!-- Create form -->
       <div class="card">
-        <h3 class="card-title">Ajouter un nouveau contenu</h3>
+        <h3 class="card-title">{{ t('trainerModule.contents.createTitle') }}</h3>
 
         <div class="form-grid">
           <div class="field">
-            <label class="field-label">Titre</label>
-            <input v-model="form.title" type="text" class="field-input" placeholder="Ex: «Introduction au vocabulaire»" />
+            <label class="field-label">{{ t('trainerModule.common.title') }}</label>
+            <input v-model="form.title" type="text" class="field-input" :placeholder="t('trainerModule.contents.titlePlaceholder')" />
           </div>
           <div class="field">
-            <label class="field-label">Type de contenu</label>
+            <label class="field-label">{{ t('trainerModule.contents.typeLabel') }}</label>
             <select v-model="form.contentType" class="field-input">
-              <option value="course">Cours (avec blocs)</option>
-              <option value="video">Vidéo</option>
-              <option value="exercise">Exercice</option>
-              <option value="resource">Ressource</option>
+              <option value="course">{{ t('trainerModule.contents.type.course') }}</option>
+              <option value="video">{{ t('trainerModule.contents.type.video') }}</option>
+              <option value="exercise">{{ t('trainerModule.contents.type.exercise') }}</option>
+              <option value="resource">{{ t('trainerModule.contents.type.resource') }}</option>
             </select>
           </div>
         </div>
@@ -64,7 +64,7 @@
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-ico">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Créer le contenu
+            {{ t('trainerModule.contents.create') }}
           </button>
         </div>
       </div>
@@ -72,7 +72,7 @@
       <!-- List -->
       <div class="card card--flush">
         <div class="card-header">
-          <h3 class="card-title">Contenus existants</h3>
+          <h3 class="card-title">{{ t('trainerModule.contents.existing') }}</h3>
           <span class="badge">{{ contentStore.contents.length }}</span>
         </div>
 
@@ -81,10 +81,10 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th>Titre</th>
-                <th>Type</th>
-                <th>Statut</th>
-                <th>Actions</th>
+                <th>{{ t('trainerModule.common.title') }}</th>
+                <th>{{ t('trainerModule.contents.typeColumn') }}</th>
+                <th>{{ t('trainerModule.common.status') }}</th>
+                <th>{{ t('trainerModule.common.actions') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -94,7 +94,7 @@
                 <td><span class="type-badge" :class="`type-badge--${c.contentType}`">{{ typeLabel[c.contentType] }}</span></td>
                 <td>
                   <span class="status-badge" :class="c.isActive ? 'status-badge--on' : 'status-badge--off'">
-                    {{ c.isActive ? 'Actif' : 'Inactif' }}
+                    {{ c.isActive ? t('trainerModule.common.active') : t('trainerModule.common.inactive') }}
                   </span>
                 </td>
                 <td>
@@ -103,19 +103,19 @@
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
                       </svg>
-                      Blocs ({{ c.blocks?.length ?? 0 }})
+                      {{ t('trainerModule.contents.blocks', { count: c.blocks?.length ?? 0 }) }}
                     </button>
                     <button class="btn-action btn-action--edit" @click="openEdit(c)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
-                      Modifier
+                      {{ t('trainerModule.common.edit') }}
                     </button>
                     <button class="btn-action btn-action--del" @click="removeContent(c)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
-                      Supprimer
+                      {{ t('trainerModule.common.delete') }}
                     </button>
                   </div>
                 </td>
@@ -126,8 +126,8 @@
 
         <div v-else class="empty-state">
           <div class="empty-icon">🧩</div>
-          <p class="empty-title">Aucun contenu</p>
-          <p class="empty-sub">Ajoutez le premier contenu (cours, vidéo, exercice ou ressource) de ce sous-thème.</p>
+          <p class="empty-title">{{ t('trainerModule.contents.emptyTitle') }}</p>
+          <p class="empty-sub">{{ t('trainerModule.contents.emptyDescription') }}</p>
         </div>
       </div>
 
@@ -137,18 +137,18 @@
     <div v-if="contentToEdit" class="modal-overlay" @click.self="contentToEdit = null">
       <div class="modal-box modal-box--wide">
         <div class="edit-header">
-          <p class="edit-title">Modifier le contenu</p>
-          <button class="modal-close" @click="contentToEdit = null">✕</button>
+        <p class="edit-title">{{ t('trainerModule.contents.editTitle') }}</p>
+          <button class="modal-close" :title="t('trainerModule.common.close')" :aria-label="t('trainerModule.common.close')" @click="contentToEdit = null">✕</button>
         </div>
 
         <div class="form-grid form-grid--modal">
           <div class="field">
-            <label class="field-label">Titre</label>
+            <label class="field-label">{{ t('trainerModule.common.title') }}</label>
             <input v-model="editForm.title" type="text" class="field-input" />
           </div>
           <label class="field-checkbox">
             <input type="checkbox" v-model="editForm.isActive" />
-            Contenu actif
+            {{ t('trainerModule.contents.activeToggle') }}
           </label>
         </div>
 
@@ -156,8 +156,8 @@
 
         <p v-if="errorEdit" class="form-error">{{ errorEdit }}</p>
         <div class="del-actions">
-          <button class="btn-cancel" @click="contentToEdit = null">Annuler</button>
-          <button class="btn-primary" @click="confirmEditContent">Enregistrer</button>
+          <button class="btn-cancel" @click="contentToEdit = null">{{ t('trainerModule.common.cancel') }}</button>
+          <button class="btn-primary" @click="confirmEditContent">{{ t('trainerModule.common.save') }}</button>
         </div>
       </div>
     </div>
@@ -172,14 +172,14 @@
             </svg>
           </div>
           <div>
-            <p class="del-title">Supprimer le contenu</p>
-            <p class="del-sub">Cette action est irréversible.</p>
+            <p class="del-title">{{ t('trainerModule.contents.deleteTitle') }}</p>
+            <p class="del-sub">{{ t('trainerModule.common.deleteIrreversible') }}</p>
           </div>
         </div>
-        <p class="del-msg">Voulez-vous supprimer <span class="del-name">{{ contentToDelete.title }}</span> ?</p>
+        <p class="del-msg">{{ t('trainerModule.contents.deletePrompt', { title: contentToDelete.title }) }}</p>
         <div class="del-actions">
-          <button class="btn-cancel" @click="contentToDelete = null">Annuler</button>
-          <button class="btn-danger" @click="confirmRemoveContent">Supprimer</button>
+          <button class="btn-cancel" @click="contentToDelete = null">{{ t('trainerModule.common.cancel') }}</button>
+          <button class="btn-danger" @click="confirmRemoveContent">{{ t('trainerModule.common.delete') }}</button>
         </div>
       </div>
     </div>
@@ -188,19 +188,19 @@
     <div v-if="contentForBlocks" class="modal-overlay" @click.self="contentForBlocks = null">
       <div class="modal-box modal-box--wide">
         <div class="edit-header">
-          <p class="edit-title">Blocs de « {{ contentForBlocks.title }} »</p>
-          <button class="modal-close" @click="contentForBlocks = null">✕</button>
+        <p class="edit-title">{{ t('trainerModule.contents.blocksTitle', { title: contentForBlocks.title }) }}</p>
+          <button class="modal-close" :title="t('trainerModule.common.close')" :aria-label="t('trainerModule.common.close')" @click="contentForBlocks = null">✕</button>
         </div>
 
         <div v-if="!contentForBlocks.blocks?.length" class="empty-state empty-state--tight">
-          <p class="empty-sub">Aucun bloc pour ce cours.</p>
+          <p class="empty-sub">{{ t('trainerModule.contents.noBlocks') }}</p>
         </div>
 
         <div v-else class="block-list">
           <div v-for="(b, idx) in sortedBlocks" :key="b.id" class="block-row">
             <div class="block-order">
-              <button class="block-move" :disabled="idx === 0" @click="moveBlock(idx, -1)">▲</button>
-              <button class="block-move" :disabled="idx === sortedBlocks.length - 1" @click="moveBlock(idx, 1)">▼</button>
+              <button class="block-move" :title="t('trainerModule.common.moveUp')" :aria-label="t('trainerModule.common.moveUp')" :disabled="idx === 0" @click="moveBlock(idx, -1)">▲</button>
+              <button class="block-move" :title="t('trainerModule.common.moveDown')" :aria-label="t('trainerModule.common.moveDown')" :disabled="idx === sortedBlocks.length - 1" @click="moveBlock(idx, 1)">▼</button>
             </div>
             <div class="block-info">
               <div class="block-tags">
@@ -211,55 +211,55 @@
               <p v-if="b.caption" class="block-caption">{{ b.caption }}</p>
             </div>
             <div class="block-actions">
-              <button class="btn-action btn-action--edit" @click="openEditBlock(b)">Modifier</button>
-              <button class="btn-action btn-action--del" @click="removeBlock(b)">Supprimer</button>
+              <button class="btn-action btn-action--edit" @click="openEditBlock(b)">{{ t('trainerModule.common.edit') }}</button>
+              <button class="btn-action btn-action--del" @click="removeBlock(b)">{{ t('trainerModule.common.delete') }}</button>
             </div>
           </div>
         </div>
 
         <div class="block-form">
-          <h4 class="block-form-title">{{ blockToEdit ? 'Modifier le bloc' : 'Ajouter un bloc' }}</h4>
+          <h4 class="block-form-title">{{ blockToEdit ? t('trainerModule.contents.editBlock') : t('trainerModule.contents.addBlock') }}</h4>
           <div class="form-grid form-grid--modal">
             <div class="field">
-              <label class="field-label">Section</label>
+              <label class="field-label">{{ t('trainerModule.contents.section') }}</label>
               <select v-model="blockForm.sectionType" class="field-input">
-                <option value="introduction">Introduction</option>
-                <option value="lesson">Leçon</option>
-                <option value="example">Exemple</option>
-                <option value="key_point">Point clé</option>
-                <option value="summary">Résumé</option>
+                <option value="introduction">{{ t('trainerModule.contents.sectionType.introduction') }}</option>
+                <option value="lesson">{{ t('trainerModule.contents.sectionType.lesson') }}</option>
+                <option value="example">{{ t('trainerModule.contents.sectionType.example') }}</option>
+                <option value="key_point">{{ t('trainerModule.contents.sectionType.key_point') }}</option>
+                <option value="summary">{{ t('trainerModule.contents.sectionType.summary') }}</option>
               </select>
             </div>
             <div class="field">
-              <label class="field-label">Type de bloc</label>
+              <label class="field-label">{{ t('trainerModule.contents.blockType') }}</label>
               <select v-model="blockForm.blockType" class="field-input">
-                <option value="text">Texte</option>
-                <option value="image">Image</option>
-                <option value="video">Vidéo</option>
-                <option value="audio">Audio</option>
-                <option value="pdf">PDF</option>
+                <option value="text">{{ t('trainerModule.contents.blockTypeLabel.text') }}</option>
+                <option value="image">{{ t('trainerModule.contents.blockTypeLabel.image') }}</option>
+                <option value="video">{{ t('trainerModule.contents.blockTypeLabel.video') }}</option>
+                <option value="audio">{{ t('trainerModule.contents.blockTypeLabel.audio') }}</option>
+                <option value="pdf">{{ t('trainerModule.contents.blockTypeLabel.pdf') }}</option>
               </select>
             </div>
             <div class="field">
-              <label class="field-label">{{ blockForm.blockType === 'text' ? 'Texte' : 'URL du média' }}</label>
+              <label class="field-label">{{ blockForm.blockType === 'text' ? t('trainerModule.contents.blockTypeLabel.text') : t('trainerModule.contents.mediaUrl') }}</label>
               <textarea v-if="blockForm.blockType === 'text'" v-model="blockForm.content" class="field-input" rows="3"></textarea>
               <div v-else class="upload-row">
-                <input v-model="blockForm.content" type="text" class="field-input" placeholder="URL du fichier" />
+                <input v-model="blockForm.content" type="text" class="field-input" :placeholder="t('trainerModule.contents.fileUrlPlaceholder')" />
                 <label class="btn-upload">
-                  {{ isUploading ? 'Envoi…' : 'Téléverser' }}
+                  {{ isUploading ? t('trainerModule.contents.uploading') : t('trainerModule.contents.upload') }}
                   <input type="file" hidden :accept="acceptFor(blockForm.blockType)" @change="onBlockFileChange" />
                 </label>
               </div>
             </div>
             <div class="field">
-              <label class="field-label">Légende (optionnel)</label>
+              <label class="field-label">{{ t('trainerModule.contents.captionOptional') }}</label>
               <input v-model="blockForm.caption" type="text" class="field-input" />
             </div>
           </div>
           <p v-if="errorBlock" class="form-error">{{ errorBlock }}</p>
           <div class="form-actions">
-            <button v-if="blockToEdit" class="btn-cancel" @click="cancelEditBlock">Annuler</button>
-            <button class="btn-primary" @click="saveBlock">{{ blockToEdit ? 'Enregistrer' : 'Ajouter le bloc' }}</button>
+            <button v-if="blockToEdit" class="btn-cancel" @click="cancelEditBlock">{{ t('trainerModule.common.cancel') }}</button>
+            <button class="btn-primary" @click="saveBlock">{{ blockToEdit ? t('trainerModule.common.save') : t('trainerModule.contents.addBlockButton') }}</button>
           </div>
         </div>
       </div>
@@ -274,6 +274,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useContentStore } from '~/stores/contentStore'
 import { useApiService } from '~/services/api'
 import type { Content, ContentType, ContentBlock, BlockType } from '~/types/content'
+const { t } = useI18n()
 
 definePageMeta({
   layout: 'formateur'
@@ -292,28 +293,28 @@ onMounted(async () => {
 
 const goBack = () => router.back()
 
-const typeLabel: Record<ContentType, string> = {
-  course: 'Cours',
-  video: 'Vidéo',
-  exercise: 'Exercice',
-  resource: 'Ressource',
-}
+const typeLabel = computed<Record<ContentType, string>>(() => ({
+  course: t('trainerModule.contents.type.course'),
+  video: t('trainerModule.contents.type.video'),
+  exercise: t('trainerModule.contents.type.exercise'),
+  resource: t('trainerModule.contents.type.resource'),
+}))
 
-const sectionLabel: Record<string, string> = {
-  introduction: 'Introduction',
-  lesson: 'Leçon',
-  example: 'Exemple',
-  key_point: 'Point clé',
-  summary: 'Résumé',
-}
+const sectionLabel = computed<Record<string, string>>(() => ({
+  introduction: t('trainerModule.contents.sectionType.introduction'),
+  lesson: t('trainerModule.contents.sectionType.lesson'),
+  example: t('trainerModule.contents.sectionType.example'),
+  key_point: t('trainerModule.contents.sectionType.key_point'),
+  summary: t('trainerModule.contents.sectionType.summary'),
+}))
 
-const blockTypeLabel: Record<string, string> = {
-  text: 'Texte',
-  image: 'Image',
-  video: 'Vidéo',
-  audio: 'Audio',
-  pdf: 'PDF',
-}
+const blockTypeLabel = computed<Record<string, string>>(() => ({
+  text: t('trainerModule.contents.blockTypeLabel.text'),
+  image: t('trainerModule.contents.blockTypeLabel.image'),
+  video: t('trainerModule.contents.blockTypeLabel.video'),
+  audio: t('trainerModule.contents.blockTypeLabel.audio'),
+  pdf: t('trainerModule.contents.blockTypeLabel.pdf'),
+}))
 
 const toast = ref({ message: '', type: 'success' as 'success' | 'error' })
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
@@ -372,7 +373,7 @@ const buildPayload = (f: ReturnType<typeof emptyForm>) => {
 const addContent = async () => {
   formError.value = ''
   if (!form.value.title.trim()) {
-    formError.value = 'Le titre est obligatoire'
+    formError.value = t('trainerModule.contents.titleRequired')
     return
   }
   try {
@@ -383,10 +384,10 @@ const addContent = async () => {
       title: payload.title,
       ...payload,
     })
-    showToast(`Le contenu "${payload.title}" a été créé avec succès.`)
+    showToast(t('trainerModule.contents.createSuccess', { title: payload.title }))
     form.value = emptyForm()
-  } catch (err: any) {
-    formError.value = err.message || 'Erreur lors de la création'
+  } catch {
+    formError.value = t('trainerModule.contents.createError')
     showToast(formError.value, 'error')
   }
 }
@@ -428,7 +429,7 @@ const onEditUpload = ({ field, url }: { field: string, url: string }) => {
 const confirmEditContent = async () => {
   if (!contentToEdit.value) return
   if (!editForm.value.title.trim()) {
-    errorEdit.value = 'Le titre est obligatoire'
+    errorEdit.value = t('trainerModule.contents.titleRequired')
     return
   }
   try {
@@ -438,10 +439,10 @@ const confirmEditContent = async () => {
       isActive: (editForm.value as any).isActive,
       ...payload,
     })
-    showToast('Le contenu a été mis à jour avec succès.')
+    showToast(t('trainerModule.contents.updateSuccess'))
     contentToEdit.value = null
-  } catch (err: any) {
-    errorEdit.value = err.message || 'Erreur lors de la mise à jour'
+  } catch {
+    errorEdit.value = t('trainerModule.contents.updateError')
   }
 }
 
@@ -451,9 +452,12 @@ const removeContent = (c: Content) => { contentToDelete.value = c }
 const confirmRemoveContent = async () => {
   if (!contentToDelete.value) return
   const title = contentToDelete.value.title
-  await contentStore.deleteContent(contentToDelete.value.id)
+  const deleted = await contentStore.deleteContent(contentToDelete.value.id)
   contentToDelete.value = null
-  showToast(`Le contenu "${title}" a été supprimé avec succès.`)
+  showToast(
+    deleted ? t('trainerModule.contents.deleteSuccess', { title }) : t('trainerModule.contents.deleteError'),
+    deleted ? 'success' : 'error',
+  )
 }
 
 /* ================= BLOCS ================= */
@@ -499,7 +503,9 @@ const saveBlock = async () => {
   if (!contentForBlocks.value) return
   errorBlock.value = ''
   if (!blockForm.value.content.trim()) {
-    errorBlock.value = blockForm.value.blockType === 'text' ? 'Le texte est obligatoire' : "L'URL du média est obligatoire"
+    errorBlock.value = blockForm.value.blockType === 'text'
+      ? t('trainerModule.contents.textRequired')
+      : t('trainerModule.contents.mediaUrlRequired')
     return
   }
   try {
@@ -510,7 +516,7 @@ const saveBlock = async () => {
         content: blockForm.value.content.trim(),
         caption: blockForm.value.caption?.trim() || null,
       })
-      showToast('Bloc mis à jour avec succès.')
+      showToast(t('trainerModule.contents.blockUpdateSuccess'))
     } else {
       await contentStore.createBlock(contentForBlocks.value.id, {
         sectionType: blockForm.value.sectionType,
@@ -519,18 +525,18 @@ const saveBlock = async () => {
         caption: blockForm.value.caption?.trim() || null,
         index: contentForBlocks.value.blocks?.length ?? 0,
       })
-      showToast('Bloc ajouté avec succès.')
+      showToast(t('trainerModule.contents.blockCreateSuccess'))
     }
     cancelEditBlock()
-  } catch (err: any) {
-    errorBlock.value = err.message || "Erreur lors de l'enregistrement du bloc"
+  } catch {
+    errorBlock.value = t('trainerModule.contents.blockSaveError')
   }
 }
 
 const removeBlock = async (b: ContentBlock) => {
   if (!contentForBlocks.value) return
   await contentStore.deleteBlock(contentForBlocks.value.id, b.id)
-  showToast('Bloc supprimé avec succès.')
+  showToast(t('trainerModule.contents.blockDeleteSuccess'))
 }
 
 const moveBlock = async (idx: number, direction: -1 | 1) => {
@@ -563,8 +569,8 @@ const uploadFile = async (file: File, mediaType: 'image' | 'video' | 'audio' | '
     const response: any = await apiService.uploadMedia(mediaType, file)
     const data = response?.data ?? response
     return data?.url || data?.mediaUrl || ''
-  } catch (err) {
-    showToast("Erreur lors de l'upload du fichier", 'error')
+  } catch {
+    showToast(t('trainerModule.contents.uploadError'), 'error')
     return ''
   } finally {
     isUploading.value = false
@@ -618,9 +624,9 @@ const ContentTypeFields = defineComponent({
             value: val,
             onInput: (ev: Event) => { f[field][i] = (ev.target as HTMLInputElement).value },
           }),
-          h('button', { type: 'button', class: 'btn-remove', onClick: () => removeListItem(field, i) }, '✕'),
+          h('button', { type: 'button', class: 'btn-remove', title: t('trainerModule.common.removeItem'), 'aria-label': t('trainerModule.common.removeItem'), onClick: () => removeListItem(field, i) }, '✕'),
         ])),
-        h('button', { type: 'button', class: 'btn-add-item', onClick: () => addListItem(field) }, '+ Ajouter'),
+        h('button', { type: 'button', class: 'btn-add-item', onClick: () => addListItem(field) }, t('trainerModule.contents.addItem')),
       ])
 
       const uploadField = (label: string, field: string, mediaType: 'image' | 'video' | 'audio' | 'pdf', accept: string) => h('div', { class: 'field' }, [
@@ -629,12 +635,12 @@ const ContentTypeFields = defineComponent({
           h('input', {
             class: 'field-input',
             type: 'text',
-            placeholder: 'URL',
+            placeholder: t('trainerModule.contents.url'),
             value: f[field],
             onInput: (ev: Event) => { f[field] = (ev.target as HTMLInputElement).value },
           }),
           h('label', { class: 'btn-upload' }, [
-            props.uploading ? 'Envoi…' : 'Téléverser',
+            props.uploading ? t('trainerModule.contents.uploading') : t('trainerModule.contents.upload'),
             h('input', { type: 'file', hidden: true, accept, onChange: (ev: Event) => handleUpload(field, mediaType, ev) }),
           ]),
         ]),
@@ -643,7 +649,7 @@ const ContentTypeFields = defineComponent({
       if (f.contentType === 'course') {
         return h('div', { class: 'form-grid form-grid--modal' }, [
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Résumé'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.summary')),
             h('textarea', {
               class: 'field-input',
               rows: 2,
@@ -656,9 +662,9 @@ const ContentTypeFields = defineComponent({
 
       if (f.contentType === 'video') {
         return h('div', { class: 'form-grid form-grid--modal' }, [
-          uploadField('Vidéo', 'videoUrl', 'video', 'video/*'),
+          uploadField(t('trainerModule.contents.fields.video'), 'videoUrl', 'video', 'video/*'),
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Description'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.description')),
             h('textarea', {
               class: 'field-input',
               rows: 2,
@@ -666,14 +672,14 @@ const ContentTypeFields = defineComponent({
               onInput: (ev: Event) => { f.description = (ev.target as HTMLTextAreaElement).value },
             }),
           ]),
-          listField('Points clés', 'keyPoints', 'Ex: Point important'),
+          listField(t('trainerModule.contents.fields.keyPoints'), 'keyPoints', t('trainerModule.contents.fields.keyPointPlaceholder')),
         ])
       }
 
       if (f.contentType === 'exercise') {
         return h('div', { class: 'form-grid form-grid--modal' }, [
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Énoncé'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.statement')),
             h('textarea', {
               class: 'field-input',
               rows: 2,
@@ -682,7 +688,7 @@ const ContentTypeFields = defineComponent({
             }),
           ]),
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Question'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.question')),
             h('input', {
               class: 'field-input',
               type: 'text',
@@ -690,9 +696,9 @@ const ContentTypeFields = defineComponent({
               onInput: (ev: Event) => { f.question = (ev.target as HTMLInputElement).value },
             }),
           ]),
-          listField('Réponses possibles', 'possibleAnswers', 'Ex: Réponse'),
+          listField(t('trainerModule.contents.fields.possibleAnswers'), 'possibleAnswers', t('trainerModule.contents.fields.answerPlaceholder')),
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Bonne réponse'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.correctAnswer')),
             h('input', {
               class: 'field-input',
               type: 'text',
@@ -701,7 +707,7 @@ const ContentTypeFields = defineComponent({
             }),
           ]),
           h('div', { class: 'field' }, [
-            h('label', { class: 'field-label' }, 'Explication'),
+            h('label', { class: 'field-label' }, t('trainerModule.contents.fields.explanation')),
             h('textarea', {
               class: 'field-input',
               rows: 2,
@@ -715,16 +721,16 @@ const ContentTypeFields = defineComponent({
       // resource
       return h('div', { class: 'form-grid form-grid--modal' }, [
         h('div', { class: 'field' }, [
-          h('label', { class: 'field-label' }, 'Type de ressource'),
+          h('label', { class: 'field-label' }, t('trainerModule.contents.fields.resourceType')),
           h('input', {
             class: 'field-input',
             type: 'text',
-            placeholder: 'Ex: pdf, lien...',
+            placeholder: t('trainerModule.contents.fields.resourceTypePlaceholder'),
             value: f.resourceType,
             onInput: (ev: Event) => { f.resourceType = (ev.target as HTMLInputElement).value },
           }),
         ]),
-        uploadField('Ressource', 'resourceUrl', 'pdf', 'application/pdf,image/*'),
+        uploadField(t('trainerModule.contents.fields.resource'), 'resourceUrl', 'pdf', 'application/pdf,image/*'),
       ])
     }
   },

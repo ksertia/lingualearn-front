@@ -17,6 +17,7 @@ interface UsersListResponse {
 
 export const useUserStore = defineStore('user', () => {
   const apiService = useApiService()
+  const FILTER_CACHE_TTL_MS = 30_000
 
   // -----------------------
   // STATE
@@ -29,6 +30,23 @@ export const useUserStore = defineStore('user', () => {
     limit: 10,
     total: 0
   })
+  const filteredUsersCache = new Map<string, {
+    users: User[]
+    pagination: UsersListResponse['pagination']
+    fetchedAt: number
+  }>()
+  const filteredUsersRequests = new Map<string, Promise<{
+    users: User[]
+    pagination: UsersListResponse['pagination']
+  } | null>>()
+  let activeFilterKey: string | null = null
+
+  const applyFilteredUsers = (result: { users: User[]; pagination: UsersListResponse['pagination'] }) => {
+    users.value = result.users
+    pagination.value = result.pagination
+  }
+
+  const invalidateFilteredUsersCache = () => filteredUsersCache.clear()
 
   // -----------------------
   // FETCH USERS
@@ -61,27 +79,59 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  async function fetchFilterUsers(filters?: UserFilter) {
-    if (isLoading.value) return
+  async function fetchFilterUsers(filters?: UserFilter, force = false) {
+    const filterKey = JSON.stringify(
+      Object.entries(filters ?? {})
+        .filter(([, value]) => value !== undefined)
+        .sort(([left], [right]) => left.localeCompare(right)),
+    )
+    activeFilterKey = filterKey
+
+    const pendingRequest = filteredUsersRequests.get(filterKey)
+    if (pendingRequest) {
+      const result = await pendingRequest
+      if (result && activeFilterKey === filterKey) applyFilteredUsers(result)
+      return
+    }
+
+    const cached = filteredUsersCache.get(filterKey)
+    if (!force && cached && Date.now() - cached.fetchedAt < FILTER_CACHE_TTL_MS) {
+      applyFilteredUsers(cached)
+      error.value = null
+      return
+    }
+
     isLoading.value = true
     error.value = null
-
-    try {
-      const response: ApiResponse<UsersListResponse> =
-        await apiService.getFilterUsers(filters)
-      if (response.success && response.data) {
-        users.value = response.data.users ?? []
-        if (response.data.pagination) {
-          pagination.value = response.data.pagination
+    const request = (async () => {
+      try {
+        const response: ApiResponse<UsersListResponse> =
+          await apiService.getFilterUsers(filters)
+        if (!response.success || !response.data) {
+          if (activeFilterKey === filterKey) error.value = 'Format de réponse non correcte'
+          return null
         }
-      } else {
-        error.value = 'Format de réponse non correcte'
+
+        const result = {
+          users: response.data.users ?? [],
+          pagination: response.data.pagination ?? pagination.value,
+        }
+        filteredUsersCache.set(filterKey, { ...result, fetchedAt: Date.now() })
+        return result
+      } catch (err: any) {
+        if (activeFilterKey === filterKey) {
+          error.value = err?.data?.message || err?.message || 'Erreur de recuperation des utilisateurs'
+        }
+        return null
+      } finally {
+        filteredUsersRequests.delete(filterKey)
+        isLoading.value = filteredUsersRequests.size > 0
       }
-    } catch (err: any) {
-      error.value = err?.data?.message || err?.message || 'Erreur de recuperation des utilisateurs'
-    } finally {
-      isLoading.value = false
-    }
+    })()
+    filteredUsersRequests.set(filterKey, request)
+
+    const result = await request
+    if (result && activeFilterKey === filterKey) applyFilteredUsers(result)
   }
 
   // -----------------------
@@ -109,6 +159,7 @@ export const useUserStore = defineStore('user', () => {
         const created = response.data
         if (created) users.value = [created, ...users.value]
         pagination.value.total += created ? 1 : 0
+        invalidateFilteredUsersCache()
         invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la création'
@@ -146,6 +197,7 @@ export const useUserStore = defineStore('user', () => {
           const index = users.value.findIndex(user => user.id === id)
           if (index !== -1) users.value[index] = { ...users.value[index], ...userData } as User
         }
+        invalidateFilteredUsersCache()
         invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la mise à jour'
@@ -177,6 +229,7 @@ export const useUserStore = defineStore('user', () => {
       if (response.success) {
         users.value = users.value.filter(user => user.id !== id)
         pagination.value.total = Math.max(0, pagination.value.total - 1)
+        invalidateFilteredUsersCache()
         invalidateDashboardCache()
       } else {
         error.value = 'Erreur lors de la suppression'

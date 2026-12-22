@@ -3,30 +3,30 @@
 
     <!-- Hero -->
     <div class="page-hero">
-      <h1 class="page-heading">Choisissez une langue</h1>
-      <p class="page-sub">Sélectionnez une langue pour accéder à ses niveaux de formation</p>
+      <h1 class="page-heading">{{ resolvedTitle }}</h1>
+      <p class="page-sub">{{ t('trainerModule.dashboard.selectLanguage') }}</p>
     </div>
 
     <!-- Loading -->
-    <div v-if="isLoading" class="state-center">
+    <div v-if="resolvedLoading" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des langues…</p>
+      <p class="state-text">{{ t('trainerModule.dashboard.loadingLanguages') }}</p>
     </div>
 
     <!-- Grid -->
-    <div v-else-if="languages && languages.length" class="lang-grid">
-      <div v-for="lang in languages" :key="lang.id" class="lang-card">
+    <div v-else-if="resolvedLanguages.length" class="lang-grid">
+      <div v-for="lang in resolvedLanguages" :key="lang.id" class="lang-card">
         <div class="lang-card-top">
           <div class="lang-icon">🌍</div>
           <div>
             <h2 class="lang-name">{{ lang.name }}</h2>
-            <p class="lang-avail">Langue disponible</p>
+            <p class="lang-avail">{{ t('trainerModule.dashboard.languageAvailable') }}</p>
           </div>
         </div>
-        <p class="lang-desc">{{ lang.description || 'Aucune description disponible pour cette langue.' }}</p>
+        <p class="lang-desc">{{ lang.description || t('trainerModule.dashboard.languageDescriptionUnavailable') }}</p>
         <div class="lang-action">
           <button class="btn-primary" @click="goToLevels(lang.id)">
-            Voir les niveaux
+            {{ t('trainerModule.dashboard.viewLevels') }}
             <svg class="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -38,8 +38,8 @@
     <!-- Empty -->
     <div v-else class="empty-card">
       <div class="empty-icon">📚</div>
-      <p class="empty-title">Aucune langue disponible</p>
-      <p class="empty-sub">Les langues apparaîtront ici dès qu'elles seront ajoutées</p>
+      <p class="empty-title">{{ emptyLabel }}</p>
+      <p class="empty-sub">{{ t('trainerModule.dashboard.noLanguageDescription') }}</p>
     </div>
 
   </div>
@@ -48,7 +48,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useLanguageStore } from '~/stores/languageStore'
-import { useLevelStore } from '~/stores/levelStore'
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 interface Language {
   id: string
@@ -69,12 +70,11 @@ const emit = defineEmits<{
 }>()
 
 const goToLevels = (languageId: string) => {
-  navigateTo(`/module-formateur/niveaux/${languageId}`)
+  navigateTo(localePath(`/module-formateur/niveaux/${languageId}`))
 }
 
 const languages = ref<Language[]>([])
 const languageStore = useLanguageStore()
-const levelStore = useLevelStore()
 
 const isLoading = ref(false)
 
@@ -90,9 +90,9 @@ const resolvedLoading = computed(() => {
   return isLoading.value
 })
 
-const resolvedTitle = computed(() => props.title || 'Sélectionnez une langue')
+const resolvedTitle = computed(() => props.title || t('trainerModule.dashboard.chooseLanguage'))
 
-const emptyLabel = computed(() => props.emptyLabel || 'Aucune langue disponible pour le moment.')
+const emptyLabel = computed(() => props.emptyLabel || t('trainerModule.dashboard.noLanguage'))
 
 const handleSelectLanguage = (languageId?: string) => {
   if (!languageId) return
@@ -100,9 +100,7 @@ const handleSelectLanguage = (languageId?: string) => {
     emit('select-language', languageId)
     return
   }
-  const url = `/module-formateur/niveaux/${languageId}`
-  console.log('URL finale =', url)
-  navigateTo(url)
+  navigateTo(localePath(`/module-formateur/niveaux/${languageId}`))
 }
 
 onMounted(async () => {

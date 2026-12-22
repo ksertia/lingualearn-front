@@ -3,21 +3,21 @@
 
     <!-- Hero -->
     <div class="page-hero">
-      <button class="btn-back" @click="goBack" title="Retour">
+      <button class="btn-back" @click="goBack" :title="t('trainerModule.common.back')" :aria-label="t('trainerModule.common.back')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="back-ico">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
       <div>
-        <h1 class="page-heading">Thèmes du niveau</h1>
-        <p class="page-sub">Gérez les thèmes de ce module</p>
+        <h1 class="page-heading">{{ t('trainerModule.themes.title') }}</h1>
+        <p class="page-sub">{{ t('trainerModule.themes.subtitle') }}</p>
       </div>
     </div>
 
     <!-- Loading -->
     <div v-if="themeStore.isLoading" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des thèmes…</p>
+      <p class="state-text">{{ t('trainerModule.themes.loading') }}</p>
     </div>
 
     <!-- Error -->
@@ -25,8 +25,8 @@
       <svg class="error-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-      <p class="error-title">{{ themeStore.error }}</p>
-      <p class="error-sub">Veuillez réessayer dans quelques instants.</p>
+      <p class="error-title">{{ t(themeStore.error || 'trainerModule.themes.loadError') }}</p>
+      <p class="error-sub">{{ t('trainerModule.common.retry') }}</p>
     </div>
 
     <template v-else>
@@ -38,15 +38,15 @@
 
       <!-- Create form -->
       <div class="card">
-        <h3 class="card-title">Ajouter un nouveau thème</h3>
+        <h3 class="card-title">{{ t('trainerModule.themes.createTitle') }}</h3>
         <div class="form-grid">
           <div class="field">
-            <label class="field-label">Titre du thème</label>
-            <input v-model="titleInput" type="text" class="field-input" placeholder="Ex: «Les salutations»" />
+            <label class="field-label">{{ t('trainerModule.themes.titleLabel') }}</label>
+            <input v-model="titleInput" type="text" class="field-input" :placeholder="t('trainerModule.themes.titlePlaceholder')" />
           </div>
           <div class="field">
-            <label class="field-label">Description courte</label>
-            <input v-model="descriptionInput" type="text" class="field-input" placeholder="Ex: Introduction aux bases..." />
+            <label class="field-label">{{ t('trainerModule.themes.descriptionLabel') }}</label>
+            <input v-model="descriptionInput" type="text" class="field-input" :placeholder="t('trainerModule.themes.descriptionPlaceholder')" />
           </div>
         </div>
         <p v-if="errorTheme" class="form-error">{{ errorTheme }}</p>
@@ -55,7 +55,7 @@
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-ico">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Créer thème
+            {{ t('trainerModule.themes.create') }}
           </button>
         </div>
       </div>
@@ -63,7 +63,7 @@
       <!-- List -->
       <div class="card card--flush">
         <div class="card-header">
-          <h3 class="card-title">Thèmes existants</h3>
+          <h3 class="card-title">{{ t('trainerModule.themes.existing') }}</h3>
           <span class="badge">{{ themeStore.themes.length }}</span>
         </div>
 
@@ -72,41 +72,41 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th>Titre</th>
-                <th>Description</th>
-                <th>Statut</th>
-                <th>Actions</th>
+                <th>{{ t('trainerModule.themes.titleColumn') }}</th>
+                <th>{{ t('trainerModule.themes.descriptionColumn') }}</th>
+                <th>{{ t('trainerModule.common.status') }}</th>
+                <th>{{ t('trainerModule.common.actions') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(t, index) in themeStore.themes" :key="t.id">
+              <tr v-for="(theme, index) in themeStore.themes" :key="theme.id">
                 <td class="td-num">{{ index + 1 }}</td>
-                <td><span class="td-title">{{ t.title }}</span></td>
-                <td><span class="td-desc">{{ t.description || 'Aucune description' }}</span></td>
+                <td><span class="td-title">{{ theme.title }}</span></td>
+                <td><span class="td-desc">{{ theme.description || t('trainerModule.common.noDescription') }}</span></td>
                 <td>
-                  <span class="status-badge" :class="t.isActive ? 'status-badge--on' : 'status-badge--off'">
-                    {{ t.isActive ? 'Actif' : 'Inactif' }}
+                  <span class="status-badge" :class="theme.isActive ? 'status-badge--on' : 'status-badge--off'">
+                    {{ theme.isActive ? t('trainerModule.common.active') : t('trainerModule.common.inactive') }}
                   </span>
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="btn-action btn-action--go" @click="goToSubThemes(t)">
+                    <button class="btn-action btn-action--go" @click="goToSubThemes(theme)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
-                      Sous-thèmes
+                      {{ t('trainerModule.themes.openSubThemes') }}
                     </button>
-                    <button class="btn-action btn-action--edit" @click="openEdit(t)">
+                    <button class="btn-action btn-action--edit" @click="openEdit(theme)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
-                      Modifier
+                      {{ t('trainerModule.common.edit') }}
                     </button>
-                    <button class="btn-action btn-action--del" @click="removeTheme(t)">
+                    <button class="btn-action btn-action--del" @click="removeTheme(theme)">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="btn-action-ico">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
-                      Supprimer
+                      {{ t('trainerModule.common.delete') }}
                     </button>
                   </div>
                 </td>
@@ -117,8 +117,8 @@
 
         <div v-else class="empty-state">
           <div class="empty-icon">🗂️</div>
-          <p class="empty-title">Aucun thème</p>
-          <p class="empty-sub">Créez votre premier thème pour commencer à organiser le contenu d'apprentissage.</p>
+          <p class="empty-title">{{ t('trainerModule.themes.emptyTitle') }}</p>
+          <p class="empty-sub">{{ t('trainerModule.themes.emptyDescription') }}</p>
         </div>
       </div>
 
@@ -128,27 +128,27 @@
     <div v-if="themeToEdit" class="modal-overlay" @click.self="themeToEdit = null">
       <div class="modal-box">
         <div class="edit-header">
-          <p class="edit-title">Modifier le thème</p>
-          <button class="modal-close" @click="themeToEdit = null">✕</button>
+          <p class="edit-title">{{ t('trainerModule.themes.editTitle') }}</p>
+          <button class="modal-close" :title="t('trainerModule.common.close')" :aria-label="t('trainerModule.common.close')" @click="themeToEdit = null">✕</button>
         </div>
         <div class="form-grid form-grid--modal">
           <div class="field">
-            <label class="field-label">Titre</label>
+            <label class="field-label">{{ t('trainerModule.common.title') }}</label>
             <input v-model="editTitle" type="text" class="field-input" />
           </div>
           <div class="field">
-            <label class="field-label">Description</label>
+            <label class="field-label">{{ t('trainerModule.common.description') }}</label>
             <input v-model="editDescription" type="text" class="field-input" />
           </div>
           <label class="field-checkbox">
             <input type="checkbox" v-model="editIsActive" />
-            Thème actif
+            {{ t('trainerModule.themes.activeToggle') }}
           </label>
         </div>
         <p v-if="errorEdit" class="form-error">{{ errorEdit }}</p>
         <div class="del-actions">
-          <button class="btn-cancel" @click="themeToEdit = null">Annuler</button>
-          <button class="btn-primary" @click="confirmEditTheme">Enregistrer</button>
+          <button class="btn-cancel" @click="themeToEdit = null">{{ t('trainerModule.common.cancel') }}</button>
+          <button class="btn-primary" @click="confirmEditTheme">{{ t('trainerModule.common.save') }}</button>
         </div>
       </div>
     </div>
@@ -163,14 +163,14 @@
             </svg>
           </div>
           <div>
-            <p class="del-title">Supprimer le thème</p>
-            <p class="del-sub">Cette action est irréversible.</p>
+            <p class="del-title">{{ t('trainerModule.themes.deleteTitle') }}</p>
+            <p class="del-sub">{{ t('trainerModule.common.deleteIrreversible') }}</p>
           </div>
         </div>
-        <p class="del-msg">Voulez-vous supprimer <span class="del-name">{{ themeToDelete.title }}</span> et tous ses sous-thèmes ?</p>
+        <p class="del-msg">{{ t('trainerModule.themes.deletePrompt', { title: themeToDelete.title }) }}</p>
         <div class="del-actions">
-          <button class="btn-cancel" @click="themeToDelete = null">Annuler</button>
-          <button class="btn-danger" @click="confirmRemoveTheme">Supprimer</button>
+          <button class="btn-cancel" @click="themeToDelete = null">{{ t('trainerModule.common.cancel') }}</button>
+          <button class="btn-danger" @click="confirmRemoveTheme">{{ t('trainerModule.common.delete') }}</button>
         </div>
       </div>
     </div>
@@ -183,6 +183,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeStore } from '~/stores/themeStore'
 import type { Theme } from '~/types/theme'
+const { t } = useI18n()
 
 definePageMeta({
   layout: 'formateur'
@@ -190,6 +191,7 @@ definePageMeta({
 
 const route = useRoute()
 const router = useRouter()
+const localePath = useLocalePath()
 const levelId = route.params.id as string
 
 const themeStore = useThemeStore()
@@ -220,7 +222,7 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
 const addTheme = async () => {
   errorTheme.value = ''
   if (!titleInput.value.trim()) {
-    errorTheme.value = 'Le titre est obligatoire'
+    errorTheme.value = t('trainerModule.themes.titleRequired')
     return
   }
 
@@ -233,15 +235,15 @@ const addTheme = async () => {
     })
     titleInput.value = ''
     descriptionInput.value = ''
-    showToast(`Le thème "${createdTitle}" a été créé avec succès.`)
-  } catch (err: any) {
-    errorTheme.value = err.message || 'Erreur lors de la création'
+    showToast(t('trainerModule.themes.createSuccess', { title: createdTitle }))
+  } catch {
+    errorTheme.value = t('trainerModule.themes.createError')
     showToast(errorTheme.value, 'error')
   }
 }
 
 const goToSubThemes = (t: Theme) => {
-  router.push(`/module-formateur/sous-themes/${t.id}`)
+  router.push(localePath(`/module-formateur/sous-themes/${t.id}`))
 }
 
 const openEdit = (t: Theme) => {
@@ -255,7 +257,7 @@ const openEdit = (t: Theme) => {
 const confirmEditTheme = async () => {
   if (!themeToEdit.value) return
   if (!editTitle.value.trim()) {
-    errorEdit.value = 'Le titre est obligatoire'
+    errorEdit.value = t('trainerModule.themes.titleRequired')
     return
   }
   try {
@@ -264,10 +266,10 @@ const confirmEditTheme = async () => {
       description: editDescription.value.trim() || null,
       isActive: editIsActive.value,
     })
-    showToast('Le thème a été mis à jour avec succès.')
+    showToast(t('trainerModule.themes.updateSuccess'))
     themeToEdit.value = null
-  } catch (err: any) {
-    errorEdit.value = err.message || 'Erreur lors de la mise à jour'
+  } catch {
+    errorEdit.value = t('trainerModule.themes.updateError')
   }
 }
 
@@ -278,9 +280,12 @@ const removeTheme = (t: Theme) => {
 const confirmRemoveTheme = async () => {
   if (!themeToDelete.value) return
   const title = themeToDelete.value.title
-  await themeStore.deleteTheme(themeToDelete.value.id)
+  const deleted = await themeStore.deleteTheme(themeToDelete.value.id)
   themeToDelete.value = null
-  showToast(`Le thème "${title}" a été supprimé avec succès.`)
+  showToast(
+    deleted ? t('trainerModule.themes.deleteSuccess', { title }) : t('trainerModule.themes.deleteError'),
+    deleted ? 'success' : 'error',
+  )
 }
 </script>
 

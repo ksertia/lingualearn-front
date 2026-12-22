@@ -7,6 +7,7 @@ import { useLevelStore } from '~/stores/levelStore'
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement } from 'chart.js'
 import { Bar, Doughnut } from 'vue-chartjs'
 
+const { t } = useI18n()
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement)
 
 const userStore = useUserStore()
@@ -76,7 +77,7 @@ const charts = computed(() => {
 
   return {
     doughnut: {
-      labels: ['Réalisé', 'Restant'],
+      labels: [t('trainerModule.learners.completed'), t('trainerModule.learners.remaining')],
       datasets: [{
         data: [s.overallProgressPercentage, 100 - s.overallProgressPercentage],
         backgroundColor: ['#16A34A', '#f1f5f9'],
@@ -85,10 +86,15 @@ const charts = computed(() => {
       }]
     },
     bar: {
-      labels: ['Niveaux', 'Modules', 'Parcours', 'Étapes'],
+      labels: [
+        t('trainerModule.learners.levels'),
+        t('trainerModule.learners.modules'),
+        t('trainerModule.learners.paths'),
+        t('trainerModule.learners.steps'),
+      ],
       datasets: [
-        { label: 'Total', data: [s.totalLevels, s.totalModules, s.totalPaths, s.totalSteps], backgroundColor: '#e2e8f0', borderRadius: 8 },
-        { label: 'Complétés', data: [s.completedLevels, s.completedModules, s.completedPaths, s.completedSteps], backgroundColor: '#16A34A', borderRadius: 8 }
+        { label: t('trainerModule.learners.total'), data: [s.totalLevels, s.totalModules, s.totalPaths, s.totalSteps], backgroundColor: '#e2e8f0', borderRadius: 8 },
+        { label: t('trainerModule.learners.completedItems'), data: [s.completedLevels, s.completedModules, s.completedPaths, s.completedSteps], backgroundColor: '#16A34A', borderRadius: 8 }
       ]
     }
   }
@@ -107,8 +113,8 @@ const chartOptions = {
 
     <!-- Page header -->
     <div class="lc-header">
-      <h1 class="page-heading">Espace Apprenants</h1>
-      <p class="page-sub">Suivi analytique des performances</p>
+      <h1 class="page-heading">{{ t('trainerModule.learners.title') }}</h1>
+      <p class="page-sub">{{ t('trainerModule.learners.description') }}</p>
     </div>
 
     <!-- Filters card -->
@@ -123,7 +129,7 @@ const chartOptions = {
           <input
             v-model="search"
             type="text"
-            placeholder="Rechercher par nom ou email…"
+            :placeholder="t('trainerModule.learners.searchPlaceholder')"
             class="cf-input"
           />
         </div>
@@ -137,7 +143,7 @@ const chartOptions = {
           <input
             v-model="country"
             type="text"
-            placeholder="Pays…"
+            :placeholder="t('trainerModule.learners.countryPlaceholder')"
             class="cf-input"
           />
         </div>
@@ -145,7 +151,7 @@ const chartOptions = {
         <!-- Language -->
         <div class="cf-sel-wrap" style="min-width: 160px;">
           <select v-model="language" class="cf-select">
-            <option value="">Toutes les langues</option>
+            <option value="">{{ t('trainerModule.learners.allLanguages') }}</option>
             <option v-for="l in langStore.visibleLanguages" :key="l.id" :value="l.id">{{ l.name }}</option>
           </select>
           <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +162,7 @@ const chartOptions = {
         <!-- Level -->
         <div class="cf-sel-wrap" style="min-width: 160px;">
           <select v-model="level" class="cf-select">
-            <option value="">Tous les niveaux</option>
+            <option value="">{{ t('trainerModule.learners.allLevels') }}</option>
             <option v-for="l in levelOptions" :key="l" :value="l">{{ l }}</option>
           </select>
           <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,9 +173,9 @@ const chartOptions = {
         <!-- Limit -->
         <div class="cf-sel-wrap" style="min-width: 130px;">
           <select v-model="limit" class="cf-select">
-            <option :value="12">12 par page</option>
-            <option :value="24">24 par page</option>
-            <option :value="48">48 par page</option>
+            <option :value="12">{{ t('trainerModule.learners.perPage', { count: 12 }) }}</option>
+            <option :value="24">{{ t('trainerModule.learners.perPage', { count: 24 }) }}</option>
+            <option :value="48">{{ t('trainerModule.learners.perPage', { count: 48 }) }}</option>
           </select>
           <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -182,7 +188,7 @@ const chartOptions = {
     <!-- Loading state -->
     <div v-if="userStore.isLoading" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement…</p>
+      <p class="state-text">{{ t('trainerModule.learners.loading') }}</p>
     </div>
 
     <!-- Learner grid -->
@@ -210,8 +216,8 @@ const chartOptions = {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       </div>
-      <p class="lc-empty-title">Aucun apprenant trouvé</p>
-      <p class="lc-empty-sub">Essayez de modifier vos filtres de recherche.</p>
+      <p class="lc-empty-title">{{ t('trainerModule.learners.emptyTitle') }}</p>
+      <p class="lc-empty-sub">{{ t('trainerModule.learners.emptyDescription') }}</p>
     </div>
 
     <!-- Pagination -->
@@ -270,7 +276,7 @@ const chartOptions = {
 
             <!-- Language selector -->
             <div class="lc-sb-field">
-              <label class="lc-sb-label">Langue d'étude</label>
+              <label class="lc-sb-label">{{ t('trainerModule.learners.studyLanguage') }}</label>
               <div class="cf-sel-wrap" style="min-width: unset; width: 100%;">
                 <select v-model="languageId" @change="loadStats" class="cf-select" style="width:100%;">
                   <option v-for="l in langStore.visibleLanguages" :key="l.id" :value="l.id">{{ l.name }}</option>
@@ -283,12 +289,12 @@ const chartOptions = {
 
             <!-- XP card -->
             <div class="lc-xp-card">
-              <span class="lc-xp-label">Score Total (XP)</span>
+              <span class="lc-xp-label">{{ t('trainerModule.learners.totalXp') }}</span>
               <span class="lc-xp-value">{{ progStore.totalXp }}</span>
             </div>
 
             <!-- Close -->
-            <button class="lc-close-btn" @click="showModal = false">Fermer</button>
+            <button class="lc-close-btn" @click="showModal = false">{{ t('trainerModule.learners.close') }}</button>
 
           </aside>
 
@@ -298,7 +304,7 @@ const chartOptions = {
             <!-- Loading -->
             <div v-if="progStore.isLoading" class="state-center">
               <div class="spinner"></div>
-              <p class="state-text">Analyse de la progression…</p>
+              <p class="state-text">{{ t('trainerModule.learners.progressLoading') }}</p>
             </div>
 
             <!-- Charts -->
@@ -308,7 +314,7 @@ const chartOptions = {
 
                 <!-- Doughnut -->
                 <div class="lc-chart-card lc-chart-card--doughnut">
-                  <span class="lc-chart-title">Score de maîtrise</span>
+                  <span class="lc-chart-title">{{ t('trainerModule.learners.masteryScore') }}</span>
                   <div class="lc-doughnut-wrap">
                     <Doughnut :data="charts.doughnut" :options="chartOptions" />
                     <div class="lc-doughnut-center">
@@ -321,10 +327,10 @@ const chartOptions = {
                 <div class="lc-stats-grid">
                   <div
                     v-for="item in [
-                      {label:'Niveaux', val:progStore.stats?.completedLevels, total:progStore.stats?.totalLevels},
-                      {label:'Modules', val:progStore.stats?.completedModules, total:progStore.stats?.totalModules},
-                      {label:'Parcours', val:progStore.stats?.completedPaths, total:progStore.stats?.totalPaths},
-                      {label:'Étapes', val:progStore.stats?.completedSteps, total:progStore.stats?.totalSteps}
+                      {label:t('trainerModule.learners.levels'), val:progStore.stats?.completedLevels, total:progStore.stats?.totalLevels},
+                      {label:t('trainerModule.learners.modules'), val:progStore.stats?.completedModules, total:progStore.stats?.totalModules},
+                      {label:t('trainerModule.learners.paths'), val:progStore.stats?.completedPaths, total:progStore.stats?.totalPaths},
+                      {label:t('trainerModule.learners.steps'), val:progStore.stats?.completedSteps, total:progStore.stats?.totalSteps}
                     ]"
                     :key="item.label"
                     class="lc-stat-card"
@@ -341,7 +347,7 @@ const chartOptions = {
 
               <!-- Bar chart -->
               <div class="lc-bar-section">
-                <h3 class="lc-section-title">Détails par catégorie</h3>
+                <h3 class="lc-section-title">{{ t('trainerModule.learners.categories') }}</h3>
                 <div class="lc-chart-card lc-chart-card--bar">
                   <Bar :data="charts.bar" :options="{ ...chartOptions, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }" />
                 </div>
@@ -356,7 +362,7 @@ const chartOptions = {
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
               </div>
-              <p class="state-text">Sélectionnez une langue pour explorer les statistiques.</p>
+              <p class="state-text">{{ t('trainerModule.learners.selectLanguageHint') }}</p>
             </div>
 
           </main>
