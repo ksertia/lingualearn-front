@@ -6,10 +6,13 @@ import GestionnaireCharts from '~/components/gestionnaire/dashboard/Gestionnaire
 definePageMeta({ layout: 'gestionnaire' })
 
 const store = useGestionnaireDashboardStore()
+const { t, locale } = useI18n()
 
-onMounted(() => store.fetchDashboardData())
+onMounted(() => {
+  if (!store.stats) store.fetchDashboardData()
+})
 
-const today = new Date().toLocaleDateString('fr-FR', {
+const today = new Date().toLocaleDateString(locale.value === 'fr' ? 'fr-FR' : 'en-US', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 })
 </script>
@@ -20,7 +23,7 @@ const today = new Date().toLocaleDateString('fr-FR', {
     <!-- Header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Vue d'ensemble</h1>
+        <h1 class="page-heading">{{ t('manager.dashboard.overview') }}</h1>
         <p class="page-sub">{{ today }}</p>
       </div>
       <button
@@ -36,14 +39,14 @@ const today = new Date().toLocaleDateString('fr-FR', {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        Actualiser
+        {{ t('manager.dashboard.refresh') }}
       </button>
     </div>
 
     <!-- Loading -->
     <div v-if="store.isLoading && !store.stats" class="state-center">
       <div class="spinner"></div>
-      <p class="state-text">Chargement des données…</p>
+      <p class="state-text">{{ t('manager.dashboard.loading') }}</p>
     </div>
 
     <!-- Error -->
@@ -53,8 +56,8 @@ const today = new Date().toLocaleDateString('fr-FR', {
           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
       <div>
-        <p class="font-semibold text-sm">Erreur de chargement</p>
-        <p class="text-xs mt-0.5 opacity-80">{{ store.error }}</p>
+        <p class="font-semibold text-sm">{{ t('manager.dashboard.loadError') }}</p>
+        <p class="text-xs mt-0.5 opacity-80">{{ t('manager.pages.actionFailed') }}</p>
       </div>
     </div>
 
@@ -67,8 +70,8 @@ const today = new Date().toLocaleDateString('fr-FR', {
       <!-- Charts -->
       <div v-if="store.publicationsLast30Days.length > 0" class="charts-card">
         <div class="charts-header">
-          <h2 class="charts-title">Activité récente</h2>
-          <span class="charts-badge">30 derniers jours</span>
+          <h2 class="charts-title">{{ t('manager.dashboard.recentActivity') }}</h2>
+          <span class="charts-badge">{{ t('manager.charts.last30Days') }}</span>
         </div>
         <GestionnaireCharts />
       </div>

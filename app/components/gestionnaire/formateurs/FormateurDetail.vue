@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useFormateurStore } from '~/stores/formateurStore'
 import { signalementStatusLabel } from '~/utils/labels'
+const { t, locale } = useI18n()
 
 const props = defineProps<{
   id: string
@@ -18,7 +19,7 @@ const confirmSuspendModal = ref(false)
 
 const formatDate = (dateString?: string | Date) => {
   if (!dateString) return "-"
-  return new Date(dateString).toLocaleDateString('fr-FR', {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
@@ -27,7 +28,7 @@ const formatDate = (dateString?: string | Date) => {
 
 const formatDateTime = (dateString?: string | Date) => {
   if (!dateString) return '-'
-  return new Date(dateString).toLocaleDateString('fr-FR', {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -44,12 +45,12 @@ const getInitials = (firstName?: string, lastName?: string) => {
 
 const getModuleStatusBadge = (isActive: boolean, isPublished: boolean) => {
   if (!isPublished) {
-    return { class: 'bg-gray-100 text-gray-600 border-gray-200', label: 'Brouillon' }
+    return { class: 'bg-gray-100 text-gray-600 border-gray-200', label: t('manager.pages.draft') }
   }
   if (isActive) {
-    return { class: 'bg-green-100 text-green-700 border-green-200', label: 'Actif' }
+    return { class: 'bg-green-100 text-green-700 border-green-200', label: t('manager.pages.activeSingular') }
   }
-  return { class: 'bg-red-100 text-red-700 border-red-200', label: 'Désactivé' }
+  return { class: 'bg-red-100 text-red-700 border-red-200', label: t('manager.pages.disabled') }
 }
 
 const handleSuspend = () => {
@@ -79,7 +80,7 @@ onMounted(() => {
       <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
       </svg>
-      <span class="font-medium">Retour à la liste</span>
+      <span class="font-medium">{{ t('manager.pages.backToList') }}</span>
     </button>
 
     <!-- Loading State -->
@@ -88,7 +89,7 @@ onMounted(() => {
         <div class="absolute inset-0 border-4 border-gray-200 rounded-full"></div>
         <div class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"></div>
       </div>
-      <p class="mt-4 text-gray-500 font-medium">Chargement des détails...</p>
+      <p class="mt-4 text-gray-500 font-medium">{{ t('manager.pages.loadingDetails') }}</p>
     </div>
 
     <!-- Error State -->
@@ -97,8 +98,8 @@ onMounted(() => {
         <path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm-8 56a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm8 104a12 12 0 1 1 12-12a12 12 0 0 1-12 12Z"/>
       </svg>
       <div>
-        <p class="font-bold">Une erreur est survenue</p>
-        <p class="text-sm opacity-90">{{ store.errorDetail }}</p>
+        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
+        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
       </div>
     </div>
 
@@ -135,7 +136,7 @@ onMounted(() => {
                     ? 'bg-red-100 text-red-700 border-red-200' 
                     : 'bg-green-100 text-green-700 border-green-200'"
                 >
-                  {{ !store.currentFormateur.isActive ? 'Suspendu' : 'Actif' }}
+                  {{ !store.currentFormateur.isActive ? t('manager.pages.suspended') : t('manager.pages.activeSingular') }}
                 </span>
               </div>
             </div>
@@ -151,7 +152,7 @@ onMounted(() => {
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
-              Suspendre
+              {{ t('manager.pages.suspend') }}
             </button>
             <button
               v-else
@@ -162,7 +163,7 @@ onMounted(() => {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Réactiver
+              {{ t('manager.pages.reactivate') }}
             </button>
           </div>
         </div>
@@ -170,19 +171,19 @@ onMounted(() => {
         <!-- Info Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-gray-100">
           <div class="p-4 bg-gray-50 rounded-2xl">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date d'inscription</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('manager.pages.registrationDate') }}</p>
             <p class="mt-1 text-lg font-bold text-gray-900">{{ formatDate(store.currentFormateur.createdAt) }}</p>
           </div>
           <div class="p-4 bg-gray-50 rounded-2xl">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Dernière activité</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('manager.pages.lastActivity') }}</p>
             <p class="mt-1 text-lg font-bold text-gray-900">{{ formatDateTime(store.currentFormateur.lastActive) }}</p>
           </div>
           <div class="p-4 bg-gray-50 rounded-2xl">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Dernière publication</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('manager.pages.lastPublication') }}</p>
             <p class="mt-1 text-lg font-bold text-gray-900">{{ formatDate(store.currentFormateur.stats?.lastPublicationDate) }}</p>
           </div>
           <div class="p-4 bg-gray-50 rounded-2xl">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Signalements</p>
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('manager.pages.reports') }}</p>
             <p class="mt-1 text-lg font-bold" :class="store.currentFormateur.reports && store.currentFormateur.reports.length > 0 ? 'text-orange-600' : 'text-green-600'">
               {{ store.currentFormateur.reports ? store.currentFormateur.reports.length : 0 }}
             </p>
@@ -200,7 +201,7 @@ onMounted(() => {
               </svg>
             </div>
             <div>
-              <p class="text-xs text-gray-500 font-medium">Modules</p>
+              <p class="text-xs text-gray-500 font-medium">{{ t('manager.pages.modules') }}</p>
               <p class="text-xl font-bold text-gray-900">{{ store.currentFormateur.stats?.totalModules ?? '-' }}</p>
             </div>
           </div>
@@ -215,7 +216,7 @@ onMounted(() => {
               </svg>
             </div>
             <div>
-              <p class="text-xs text-gray-500 font-medium">Étapes</p>
+              <p class="text-xs text-gray-500 font-medium">{{ t('manager.pages.steps') }}</p>
               <p class="text-xl font-bold text-gray-900">{{ store.currentFormateur.stats?.totalSteps ?? '-' }}</p>
             </div>
           </div>
@@ -229,7 +230,7 @@ onMounted(() => {
               </svg>
             </div>
             <div>
-              <p class="text-xs text-gray-500 font-medium">Cours</p>
+              <p class="text-xs text-gray-500 font-medium">{{ t('manager.pages.courses') }}</p>
               <p class="text-xl font-bold text-gray-900">{{ store.currentFormateur.stats?.totalCourses ?? '-' }}</p>
             </div>
           </div>
@@ -243,7 +244,7 @@ onMounted(() => {
               </svg>
             </div>
             <div>
-              <p class="text-xs text-gray-500 font-medium">Exercices</p>
+              <p class="text-xs text-gray-500 font-medium">{{ t('manager.pages.exercises') }}</p>
               <p class="text-xl font-bold text-gray-900">{{ store.currentFormateur.stats?.totalExercises ?? '-' }}</p>
             </div>
           </div>
@@ -257,7 +258,7 @@ onMounted(() => {
               </svg>
             </div>
             <div>
-              <p class="text-xs text-gray-500 font-medium">Quiz</p>
+              <p class="text-xs text-gray-500 font-medium">{{ t('manager.pages.quizzes') }}</p>
               <p class="text-xl font-bold text-gray-900">{{ store.currentFormateur.stats?.totalQuizzes ?? '-' }}</p>
             </div>
           </div>
@@ -286,7 +287,7 @@ onMounted(() => {
               </div>
               <div>
                 <h4 class="font-bold text-gray-900">{{ module.title }}</h4>
-                <p class="text-xs text-gray-500">{{ module.description || 'Aucune description' }}</p>
+                <p class="text-xs text-gray-500">{{ module.description || t('manager.pages.noDescription') }}</p>
               </div>
             </div>
 
@@ -311,7 +312,7 @@ onMounted(() => {
           <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
           </svg>
-          <p>Aucun module créé</p>
+          <p>{{ t('manager.pages.noModules') }}</p>
         </div>
       </div>
 
@@ -345,17 +346,17 @@ onMounted(() => {
 
   <div v-if="confirmSuspendModal && store.currentFormateur" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-      <h3 class="text-lg font-semibold text-slate-900 mb-2">Suspendre le formateur</h3>
+      <h3 class="text-lg font-semibold text-slate-900 mb-2">{{ t('manager.pages.suspendTrainer') }}</h3>
       <p class="text-sm text-slate-600 mb-6">
-        Voulez-vous suspendre {{ store.currentFormateur.firstName }} {{ store.currentFormateur.lastName }} ?
+        {{ t('manager.pages.confirmSuspend', { name: `${store.currentFormateur.firstName} ${store.currentFormateur.lastName}` }) }}
       </p>
       <div class="flex justify-end gap-3">
-        <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="confirmSuspendModal = false">Annuler</button>
+        <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="confirmSuspendModal = false">{{ t('manager.pages.cancel') }}</button>
         <button
           class="px-4 py-2 rounded-lg bg-red-600 text-white"
           @click="store.suspendFormateur(store.currentFormateur.id); confirmSuspendModal = false"
         >
-          Suspendre
+          {{ t("manager.pages.suspend") }}
         </button>
       </div>
     </div>

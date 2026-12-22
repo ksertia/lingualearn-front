@@ -7,7 +7,7 @@
         <span class="logo-icon">📚</span>
         <div class="logo-text-wrapper">
           <h2 class="logo-text">LinguaLearn</h2>
-          <p class="logo-subtitle">Gestionnaire</p>
+          <p class="logo-subtitle">{{ t("manager.languageAdmin.manager") }}</p>
         </div>
       </div>
     </div>
@@ -18,25 +18,25 @@
         <li class="menu-item active">
           <a href="#dashboard" class="menu-link">
             <span class="menu-icon">📊</span>
-            <span class="menu-text">Dashboard</span>
+            <span class="menu-text">{{ t("manager.languageAdmin.menuDashboard") }}</span>
           </a>
         </li>
         <li class="menu-item">
           <a href="#languages" class="menu-link">
             <span class="menu-icon">🌍</span>
-            <span class="menu-text">Langues</span>
+            <span class="menu-text">{{ t("manager.languageAdmin.menuLanguages") }}</span>
           </a>
         </li>
         <!-- <li class="menu-item">
           <a href="#stats" class="menu-link">
             <span class="menu-icon">📈</span>
-            <span class="menu-text">Statistiques</span>
+            <span class="menu-text">{{ t("manager.languageAdmin.menuStatistics") }}</span>
           </a>
         </li>
         <li class="menu-item">
           <a href="#settings" class="menu-link">
             <span class="menu-icon">⚙️</span>
-            <span class="menu-text">Paramètres</span>
+            <span class="menu-text">{{ t("manager.languageAdmin.menuSettings") }}</span>
           </a>
         </li> -->
       </ul>
@@ -47,8 +47,8 @@
       <div class="user-card">
         <div class="user-avatar">G</div>
         <div class="user-info">
-          <p class="user-name">Gestionnaire</p>
-          <p class="user-role">Gestionnaire</p>
+          <p class="user-name">{{ t("manager.languageAdmin.manager") }}</p>
+          <p class="user-role">{{ t("manager.languageAdmin.manager") }}</p>
         </div>
       </div>
     </div>
@@ -60,7 +60,7 @@
     <button
       class="hamburger-btn"
       @click="toggleMenu"
-      :aria-label="isMobileDrawerOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+      :aria-label="isMobileDrawerOpen ? t('manager.languageAdmin.closeMenu') : t('manager.languageAdmin.openMenu')"
     >
       <span class="hamburger-icon">{{ isMobileDrawerOpen ? "✕" : "☰" }}</span>
     </button>
@@ -80,13 +80,13 @@
           <span class="logo-icon">📚</span>
           <div class="logo-text-wrapper">
             <h2 class="logo-text">LinguaLearn</h2>
-            <p class="logo-subtitle">Gestionnaire</p>
+            <p class="logo-subtitle">{{ t("manager.languageAdmin.manager") }}</p>
           </div>
         </div>
         <button
           class="close-btn"
           @click="toggleMenu"
-          aria-label="Fermer le menu"
+          :aria-label="t('manager.languageAdmin.closeMenu')"
         >
           ✕
         </button>
@@ -98,25 +98,25 @@
           <li class="menu-item active">
             <a href="#dashboard" class="menu-link" @click="toggleMenu">
               <span class="menu-icon">📊</span>
-              <span class="menu-text">Dashboard</span>
+              <span class="menu-text">{{ t("manager.languageAdmin.menuDashboard") }}</span>
             </a>
           </li>
           <li class="menu-item">
             <a href="#languages" class="menu-link" @click="toggleMenu">
               <span class="menu-icon">🌍</span>
-              <span class="menu-text">Langues</span>
+              <span class="menu-text">{{ t("manager.languageAdmin.menuLanguages") }}</span>
             </a>
           </li>
           <!-- <li class="menu-item">
             <a href="#stats" class="menu-link" @click="toggleMenu">
               <span class="menu-icon">📈</span>
-              <span class="menu-text">Statistiques</span>
+              <span class="menu-text">{{ t("manager.languageAdmin.menuStatistics") }}</span>
             </a>
           </li> -->
           <!-- <li class="menu-item">
             <a href="#settings" class="menu-link" @click="toggleMenu">
               <span class="menu-icon">⚙️</span>
-              <span class="menu-text">Paramètres</span>
+              <span class="menu-text">{{ t("manager.languageAdmin.menuSettings") }}</span>
             </a>
           </li> -->
         </ul>
@@ -127,8 +127,8 @@
         <div class="user-card">
           <div class="user-avatar">G</div>
           <div class="user-info">
-            <p class="user-name">Gestionnaire</p>
-            <p class="user-role">Gestionnaire</p>
+            <p class="user-name">{{ t("manager.languageAdmin.manager") }}</p>
+            <p class="user-role">{{ t("manager.languageAdmin.manager") }}</p>
           </div>
         </div>
       </div>
@@ -139,6 +139,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 
+const { t } = useI18n();
 const isDesktop = ref(true);
 const isMobileDrawerOpen = ref(false);
 

@@ -47,7 +47,7 @@
               @click="toggleLevel(level)"
               :disabled="!level.id || level.id.startsWith('level-')"
             >
-              {{ level.isActive ? "Désactiver" : "Activer" }}
+              {{ level.isActive ? t('manager.pages.disableAction') : t('manager.pages.enableAction') }}
             </button>
           </div>
         </div>
@@ -57,8 +57,7 @@
       <div class="levels-footer">
         <div class="footer-info">
           <p class="info-text">
-            Cette langue compte
-            <strong>{{ displayedLevels.length }} niveaux</strong>
+            {{ t('manager.languageAdmin.levelCount', { count: displayedLevels.length }) }}
           </p>
         </div>
       </div>
@@ -67,9 +66,9 @@
     <!-- No selection -->
     <div v-else class="no-selection">
       <p class="no-selection-icon">🔍</p>
-      <p class="no-selection-text">Sélectionnez une langue</p>
+      <p class="no-selection-text">{{ t('manager.pages.selectLanguage') }}</p>
       <p class="no-selection-subtext">
-        Cliquez sur une langue pour voir ses niveaux
+        {{ t('manager.languageAdmin.selectLanguageHint') }}
       </p>
     </div>
   </div>
@@ -78,6 +77,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useLanguageStore } from "../../../stores/languageStore";
+const { t } = useI18n()
 
 const languageStore = useLanguageStore();
 const feedback = ref({ message: "", type: "success" as "success" | "error" });
@@ -136,10 +136,10 @@ const toggleLevel = async (level: any) => {
 
     // Mise a jour locale pour feedback instantane
     level.isActive = !level.isActive;
-    showFeedback(`Le niveau ${level.name} a été ${level.isActive ? "activé" : "désactivé"} avec succès.`);
+    showFeedback(t('manager.languageAdmin.levelChanged', { name: level.name, status: level.isActive ? t('manager.languageAdmin.enabled') : t('manager.languageAdmin.disabled') }));
   } catch (error) {
     console.error("Erreur changement statut niveau", error);
-    showFeedback("Impossible de modifier le statut du niveau.", "error");
+    showFeedback(t('manager.languageAdmin.levelStatusError'), 'error');
   }
 };
 </script>

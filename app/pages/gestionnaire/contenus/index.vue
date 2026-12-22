@@ -8,6 +8,7 @@ import ContentDetailsDrawer from '~/components/gestionnaire/gestionContenus/Cont
 import type { Contenu } from '~/types/contenu'
 
 definePageMeta({ layout: 'gestionnaire' })
+const { t } = useI18n()
 
 const store = useContenuStore()
 const languageStore = useLanguageStore()
@@ -31,14 +32,14 @@ const handleView = (id: string) => { selectedContenuId.value = id; showDrawer.va
 const closeDrawer = () => { showDrawer.value = false; selectedContenuId.value = null }
 
 const handleDisable = async (contenu: Contenu) => {
-  const reason = prompt('Motif de désactivation (optionnel):')
+  const reason = prompt(t('manager.contentPage.optionalReason'))
   const r = await store.disableContenu(contenu.id, reason || undefined)
-  showToast(r.success ? 'Contenu désactivé avec succès' : r.message, r.success ? 'success' : 'error')
+  showToast(r.success ? t('manager.contentPage.disabledToast') : t('manager.pages.actionFailed'), r.success ? 'success' : 'error')
 }
 
 const handleEnable = async (id: string) => {
   const r = await store.enableContenu(id)
-  showToast(r.success ? 'Contenu réactivé avec succès' : r.message, r.success ? 'success' : 'error')
+  showToast(r.success ? t('manager.contentPage.enabledToast') : t('manager.pages.actionFailed'), r.success ? 'success' : 'error')
 }
 
 const handleDelete = (id: string) => { contenuToDeleteId.value = id }
@@ -46,17 +47,17 @@ const handleDelete = (id: string) => { contenuToDeleteId.value = id }
 const confirmDelete = async () => {
   if (!contenuToDeleteId.value) return
   const r = await store.deleteContenu(contenuToDeleteId.value)
-  showToast(r.success ? 'Contenu supprimé définitivement.' : r.message, r.success ? 'success' : 'error')
+  showToast(r.success ? t('manager.contentPage.deletedToast') : t('manager.pages.actionFailed'), r.success ? 'success' : 'error')
   if (r.success) showDrawer.value = false
   contenuToDeleteId.value = null
 }
 
-const stats = [
-  { label: 'Total',          getValue: () => store.statsSummary.total,         color: 'blue',   icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
-  { label: 'Actifs',         getValue: () => store.statsSummary.active,        color: 'green',  icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { label: 'Désactivés',     getValue: () => store.statsSummary.disabled,      color: 'red',    icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
-  { label: 'Total inscrits', getValue: () => store.statsSummary.totalEnrolled, color: 'purple', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-]
+const stats = computed(() => [
+  { label: t('manager.formateurs.total'), getValue: () => store.statsSummary.total, color: 'blue', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
+  { label: t('manager.pages.active'), getValue: () => store.statsSummary.active, color: 'green', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { label: t('manager.pages.disabledItems'), getValue: () => store.statsSummary.disabled, color: 'red', icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
+  { label: `${t('manager.formateurs.total')} ${t('manager.pages.subscribers').toLowerCase()}`, getValue: () => store.statsSummary.totalEnrolled, color: 'purple', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+])
 </script>
 
 <template>
@@ -64,8 +65,8 @@ const stats = [
 
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Contenus</h1>
-        <p class="page-sub">Surveillez et gérez tous les contenus publiés sur la plateforme</p>
+        <h1 class="page-heading">{{ t('manager.pages.contentsTitle') }}</h1>
+        <p class="page-sub">{{ t('manager.pages.contentsDescription') }}</p>
       </div>
     </div>
 
@@ -99,11 +100,11 @@ const stats = [
     <Teleport to="body">
       <div v-if="contenuToDeleteId" class="modal-overlay" @click.self="contenuToDeleteId = null">
         <div class="modal-box">
-          <h3 class="modal-title">Supprimer ce contenu ?</h3>
-          <p class="modal-msg">Cette action est irréversible. Le contenu sera définitivement supprimé.</p>
+          <h3 class="modal-title">{{ t('manager.contentPage.deleteTitle') }}</h3>
+          <p class="modal-msg">{{ t('manager.contentPage.deleteWarning') }}</p>
           <div class="modal-actions">
-            <button class="btn-cancel" @click="contenuToDeleteId = null">Annuler</button>
-            <button class="btn-danger" @click="confirmDelete">Supprimer</button>
+            <button class="btn-cancel" @click="contenuToDeleteId = null">{{ t('manager.contentPage.cancel') }}</button>
+            <button class="btn-danger" @click="confirmDelete">{{ t('manager.contentPage.delete') }}</button>
           </div>
         </div>
       </div>

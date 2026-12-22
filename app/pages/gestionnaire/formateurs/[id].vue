@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFormateurStore } from '~/stores/formateurStore'
 import FormateurDetail from '~/components/gestionnaire/formateurs/FormateurDetail.vue'
+const { t } = useI18n()
 
 definePageMeta({
   layout: 'gestionnaire'
@@ -29,18 +30,18 @@ const handleBack = () => {
 const handleSuspend = async (id: string) => {
   const success = await store.suspendFormateur(id)
   if (success) {
-    showFeedback('Le formateur a été suspendu avec succès.')
+    showFeedback(t('manager.formateurs.suspendFeedback'))
   } else {
-    showFeedback('La suspension du formateur a échoué.', 'error')
+    showFeedback(t('manager.formateurs.suspendFailed'), 'error')
   }
 }
 
 const handleReactivate = async (id: string) => {
   const success = await store.reactivateFormateur(id)
   if (success) {
-    showFeedback('Le formateur a été réactivé avec succès.')
+    showFeedback(t('manager.formateurs.reactivateFeedback'))
   } else {
-    showFeedback('La réactivation du formateur a échoué.', 'error')
+    showFeedback(t('manager.formateurs.reactivateFailed'), 'error')
   }
 }
 </script>

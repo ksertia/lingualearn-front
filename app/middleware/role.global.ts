@@ -1,4 +1,5 @@
 export default defineNuxtRouteMiddleware(async(to) => {
+    const localePath = useLocalePath()
 
     const protections: Record<string, string | string[]> = {
         '/admin': 'admin',
@@ -24,7 +25,7 @@ export default defineNuxtRouteMiddleware(async(to) => {
             const userType = authStore.user?.accountType
             const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole]
             if (!allowedRoles.includes(userType as string) && userType !== 'admin') {
-                return navigateTo(useLocalePath('/connexion'))
+                return navigateTo(localePath('/connexion'))
             }
         }
     }

@@ -21,7 +21,7 @@
               :class="{ active: language.isActive }"
               @click.stop="toggleLanguage(language)"
             >
-              {{ language.isActive ? "Désactiver" : "Publier" }}
+              {{ language.isActive ? t('manager.languageAdmin.disable') : t('manager.languageAdmin.publish') }}
             </button>
 
             <!-- Bouton supprimer -->
@@ -39,7 +39,7 @@
         </div>
 
         <p class="language-meta">
-          {{ language.levels.length }} niveau(s) • Créé le {{ formatDate(language.createdAt) }}
+          {{ t('manager.languageAdmin.levelCount', { count: language.levels.length }) }} · {{ t('manager.pages.createdAt') }} {{ formatDate(language.createdAt) }}
         </p>
 
         <div class="card-action">
@@ -50,19 +50,19 @@
 
     <div v-if="languageToDeleteId" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-        <h3 class="text-lg font-semibold text-slate-900 mb-2">Supprimer la langue</h3>
-        <p class="text-sm text-slate-600 mb-6">Voulez-vous vraiment supprimer cette langue ?</p>
+        <h3 class="text-lg font-semibold text-slate-900 mb-2">{{ t('manager.pages.language.delete') }}</h3>
+        <p class="text-sm text-slate-600 mb-6">{{ t('manager.pages.language.deleteConfirm') }}</p>
         <div class="flex justify-end gap-3">
-          <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="languageToDeleteId = null">Annuler</button>
-          <button class="px-4 py-2 rounded-lg bg-red-600 text-white" @click="confirmDeleteLanguage">Supprimer</button>
+          <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="languageToDeleteId = null">{{ t('manager.pages.cancel') }}</button>
+          <button class="px-4 py-2 rounded-lg bg-red-600 text-white" @click="confirmDeleteLanguage">{{ t('manager.pages.language.deleteAction') }}</button>
         </div>
       </div>
     </div>
 
     <div v-if="languageStore.languages.length === 0" class="empty-state">
       <p class="empty-icon">🌍</p>
-      <p class="empty-text">Aucune langue disponible</p>
-      <p class="empty-subtext">Créez une nouvelle langue pour commencer</p>
+      <p class="empty-text">{{ t('manager.pages.language.noLanguages') }}</p>
+      <p class="empty-subtext">{{ t('manager.pages.language.createHint') }}</p>
     </div>
   </div>
 </template>
@@ -71,6 +71,7 @@
 import { ref } from "vue";
 import { useLanguageStore } from "../../../stores/languageStore";
 import type { LanguageWithLevels } from "~/types/language-level";
+const { t, locale } = useI18n()
 
 const languageStore = useLanguageStore();
 const languageToDeleteId = ref<string | null>(null);
@@ -97,15 +98,15 @@ const confirmDeleteLanguage = () => {
 };
 
 const formatDate = (date: string | undefined) => {
-  if (!date) return "Date inconnue";
+  if (!date) return t('manager.languageAdmin.unknownDate');
   try {
-    return new Date(date).toLocaleDateString("fr-FR", {
+    return new Date(date).toLocaleDateString(locale.value, {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
   } catch {
-    return "Date invalide";
+    return t('manager.languageAdmin.invalidDate');
   }
 };
 </script>

@@ -5,7 +5,8 @@ defineProps<{ activeKpi?: string }>()
 defineEmits<{ (e: 'select', kpi: string): void }>()
 
 const store = useGestionnaireDashboardStore()
-const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n)
+const { t, locale } = useI18n()
+const fmt = (n: number) => new Intl.NumberFormat(locale.value === 'fr' ? 'fr-FR' : 'en-US').format(n)
 
 const trainersRate = computed(() => {
   const total = store.trainersTotal
@@ -24,7 +25,7 @@ const langRate = computed(() => {
   <div class="sg">
 
     <!-- ── Formateurs ── -->
-    <NuxtLink to="/gestionnaire/formateurs" class="sk sk--blue" :class="{'sk--on': activeKpi === 'trainers'}">
+    <NuxtLink :to="useLocalePath()('/gestionnaire/formateurs')" class="sk sk--blue" :class="{'sk--on': activeKpi === 'trainers'}">
       <div class="sk-top">
         <div class="sk-icon sk-icon--blue">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -32,7 +33,7 @@ const langRate = computed(() => {
               d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </div>
-        <span class="sk-label">Formateurs</span>
+        <span class="sk-label">{{ t('manager.dashboard.trainers') }}</span>
         <svg class="sk-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -42,7 +43,7 @@ const langRate = computed(() => {
 
       <div class="sk-meta">
         <span class="sk-dot sk-dot--blue"></span>
-        <span>{{ fmt(store.stats?.trainers?.active ?? 0) }} actifs &middot; {{ trainersRate }}%</span>
+        <span>{{ fmt(store.stats?.trainers?.active ?? 0) }} {{ t('manager.dashboard.active') }} &middot; {{ trainersRate }}%</span>
       </div>
 
       <div class="sk-track">
@@ -51,7 +52,7 @@ const langRate = computed(() => {
     </NuxtLink>
 
     <!-- ── Langues ── -->
-    <NuxtLink to="/gestionnaire" class="sk sk--green" :class="{'sk--on': activeKpi === 'languages'}">
+    <NuxtLink :to="useLocalePath()('/gestionnaire')" class="sk sk--green" :class="{'sk--on': activeKpi === 'languages'}">
       <div class="sk-top">
         <div class="sk-icon sk-icon--green">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,7 +60,7 @@ const langRate = computed(() => {
               d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
           </svg>
         </div>
-        <span class="sk-label">Langues</span>
+        <span class="sk-label">{{ t('manager.dashboard.languages') }}</span>
         <svg class="sk-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -69,7 +70,7 @@ const langRate = computed(() => {
 
       <div class="sk-meta">
         <span class="sk-dot sk-dot--green"></span>
-        <span>{{ fmt(store.activeLanguages || 0) }} activées &middot; {{ langRate }}%</span>
+        <span>{{ fmt(store.activeLanguages || 0) }} {{ t('manager.dashboard.enabled') }} &middot; {{ langRate }}%</span>
       </div>
 
       <div class="sk-track">
@@ -78,7 +79,7 @@ const langRate = computed(() => {
     </NuxtLink>
 
     <!-- ── Contenus ── -->
-    <NuxtLink to="/gestionnaire/contenus" class="sk sk--orange" :class="{'sk--on': activeKpi === 'contents'}">
+    <NuxtLink :to="useLocalePath()('/gestionnaire/contenus')" class="sk sk--orange" :class="{'sk--on': activeKpi === 'contents'}">
       <div class="sk-top">
         <div class="sk-icon sk-icon--orange">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +87,7 @@ const langRate = computed(() => {
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
-        <span class="sk-label">Contenus</span>
+        <span class="sk-label">{{ t('manager.dashboard.contents') }}</span>
         <svg class="sk-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -97,17 +98,17 @@ const langRate = computed(() => {
       <div class="sk-breakdown">
         <div class="sk-break-item">
           <span class="sk-break-val">{{ fmt(store.totalThemes || 0) }}</span>
-          <span class="sk-break-label">Thèmes</span>
+          <span class="sk-break-label">{{ t('manager.dashboard.themes') }}</span>
         </div>
         <div class="sk-break-sep"></div>
         <div class="sk-break-item">
           <span class="sk-break-val">{{ fmt(store.totalSubThemes || 0) }}</span>
-          <span class="sk-break-label">Sous-thèmes</span>
+          <span class="sk-break-label">{{ t('manager.dashboard.subThemes') }}</span>
         </div>
         <div class="sk-break-sep"></div>
         <div class="sk-break-item">
           <span class="sk-break-val">{{ fmt(store.totalContents || 0) }}</span>
-          <span class="sk-break-label">Contenus</span>
+          <span class="sk-break-label">{{ t('manager.dashboard.contents') }}</span>
         </div>
       </div>
 

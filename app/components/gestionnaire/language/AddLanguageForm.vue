@@ -5,7 +5,7 @@
         <div v-if="isOpen" class="modal-overlay" @click.self="closeModal">
           <div class="modal-content">
             <div class="modal-header">
-              <h3 class="modal-title">Ajouter une nouvelle langue</h3>
+              <h3 class="modal-title">{{ t('manager.pages.language.addNew') }}</h3>
               <button class="btn-close" @click="closeModal">✕</button>
             </div>
             <p v-if="feedback.message" :class="['feedback-message', feedback.type === 'error' ? 'feedback-error' : 'feedback-success']">
@@ -15,31 +15,31 @@
             <form @submit.prevent="submitForm" class="form">
               <!-- Nom langue -->
               <div class="form-group">
-                <label class="form-label">Nom de la langue</label>
+                <label class="form-label">{{ t('manager.pages.language.name') }}</label>
                 <input
                   v-model="formData.name"
                   type="text"
                   class="form-input"
-                  placeholder="Ex: Mooré"
+                  :placeholder="t('manager.pages.language.nameExample')"
                   required
                 />
               </div>
 
               <!-- Nom natif -->
               <div class="form-group">
-                <label class="form-label">Nom natif / traduction</label>
+                <label class="form-label">{{ t('manager.pages.language.nativeName') }}</label>
                 <input
                   v-model="formData.nativeLanguage"
                   type="text"
                   class="form-input"
-                  placeholder="Ex: Lingualearn Mooré"
+                  :placeholder="t('manager.pages.language.nativeExample')"
                   required
                 />
               </div>
 
               <!-- Sélection des niveaux -->
               <div class="form-group">
-                <label class="form-label">Niveaux à créer</label>
+                <label class="form-label">{{ t('manager.pages.language.levelsToCreate') }}</label>
 
                 <div
                   v-for="(level, index) in formData.levels"
@@ -63,10 +63,10 @@
                   class="btn btn-secondary"
                   @click="closeModal"
                 >
-                  Annuler
+                  {{ t("manager.pages.cancel") }}
                 </button>
                 <button type="submit" class="btn btn-primary" :disabled="loading">
-                  {{ loading ? "Création..." : "Ajouter la langue" }}
+                  {{ loading ? t('manager.discovery.saving') : t('manager.pages.language.addLanguage') }}
                 </button>
               </div>
             </form>
@@ -77,7 +77,7 @@
 
     <button v-if="!isOpen" class="btn-add" @click="openModal">
       <span class="btn-icon">+</span>
-      <span class="btn-text">Ajouter une langue</span>
+      <span class="btn-text">{{ t('manager.pages.language.addLanguage') }}</span>
     </button>
   </div>
 </template>
@@ -86,6 +86,7 @@
 
 import { ref } from "vue";
 import { useLanguageStore } from "~/stores/languageStore";
+const { t } = useI18n()
 
 const languageStore = useLanguageStore();
 
@@ -95,9 +96,9 @@ const feedback = ref({ message: "", type: "success" as "success" | "error" });
 
 // niveaux par défaut
 const defaultLevels = () => [
-  { name: "Débutant", code: "debutant", enabled: true },
-  { name: "Intermédiaire", code: "intermediate", enabled: true },
-  { name: "Avancé", code: "advanced", enabled: true },
+  { name: t('manager.languageAdmin.beginner'), code: "debutant", enabled: true },
+  { name: t('manager.languageAdmin.intermediate'), code: "intermediate", enabled: true },
+  { name: t('manager.languageAdmin.advanced'), code: "advanced", enabled: true },
 ];
 
 const formData = ref({
@@ -128,7 +129,7 @@ const showFeedback = (message: string, type: "success" | "error" = "success") =>
 
 const submitForm = async () => {
   if (!formData.value.name.trim() || !formData.value.nativeLanguage.trim()) {
-    showFeedback("Veuillez remplir tous les champs.", "error");
+    showFeedback(t('manager.languageAdmin.requiredFields'), 'error');
     return;
   }
 
@@ -162,13 +163,13 @@ const submitForm = async () => {
       });
     }
 
-    showFeedback(`La langue ${newLanguage.name} a été créée avec succès.`);
+    showFeedback(t('manager.languageAdmin.languageCreated', { name: newLanguage.name }));
     setTimeout(() => {
       closeModal();
     }, 1200);
   } catch (error) {
     console.error(error);
-    showFeedback("Erreur lors de la création de la langue.", "error");
+    showFeedback(t('manager.languageAdmin.createError'), 'error');
   } finally {
     loading.value = false;
   }

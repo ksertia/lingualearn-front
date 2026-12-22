@@ -30,6 +30,7 @@ ChartJS.register(
 )
 
 const store = useGestionnaireDashboardStore()
+const { t, locale } = useI18n()
 
 // Chart 1: Publications Evolution (Last 30 Days) - Line Chart
 const publicationsChartData = computed(() => {
@@ -38,11 +39,11 @@ const publicationsChartData = computed(() => {
   return {
     labels: data.map(item => {
       const date = new Date(item.date)
-      return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
+      return date.toLocaleDateString(locale.value === 'fr' ? 'fr-FR' : 'en-US', { day: '2-digit', month: 'short' })
     }),
     datasets: [
       {
-        label: 'Publications',
+        label: t('manager.dashboard.publications'),
         backgroundColor: (context: any) => {
           const chart = context.chart
           const { ctx, chartArea } = chart
@@ -200,8 +201,8 @@ const languageChartOptions = {
     <div class="chart-container">
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h3 class="text-lg font-semibold text-slate-800">Évolution des publications</h3>
-          <p class="text-sm text-slate-500 mt-1">Année {{ new Date().getFullYear() }} </p>
+          <h3 class="text-lg font-semibold text-slate-800">{{ t('manager.charts.publicationEvolution') }}</h3>
+          <p class="text-sm text-slate-500 mt-1">{{ t('manager.charts.year', { year: new Date().getFullYear() }) }} </p>
         </div>
         <div class="p-2 bg-indigo-50 rounded-xl">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -218,8 +219,8 @@ const languageChartOptions = {
     <div class="chart-container">
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h3 class="text-lg font-semibold text-slate-800">Contenus par langue</h3>
-          <p class="text-sm text-slate-500 mt-1">Répartition des Module</p>
+          <h3 class="text-lg font-semibold text-slate-800">{{ t('manager.charts.contentByLanguage') }}</h3>
+          <p class="text-sm text-slate-500 mt-1">{{ t('manager.charts.contentDistribution') }}</p>
         </div>
         <div class="p-2 bg-emerald-50 rounded-xl">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

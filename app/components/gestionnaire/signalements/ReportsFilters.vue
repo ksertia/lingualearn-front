@@ -2,6 +2,7 @@
 import { useSignalementStore } from '~/stores/signalementStore'
 import { useLanguageStore } from '~/stores/languageStore'
 import { useFormateurStore } from '~/stores/formateurStore'
+const { t } = useI18n()
 
 const store = useSignalementStore()
 const languageStore = useLanguageStore()
@@ -92,7 +93,7 @@ const showAdvancedFilters = ref(false)
           :value="store.filters.search"
           @input="store.setFilter('search', ($event.target as HTMLInputElement).value)"
           type="text"
-          placeholder="Rechercher un signalement…"
+          :placeholder="t('manager.pages.searchReport')"
           class="cf-input"
         />
       </div>
@@ -100,10 +101,10 @@ const showAdvancedFilters = ref(false)
       <!-- Statut -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.status || 'all'" @change="handleStatusChange" class="cf-select">
-          <option value="all">Tous les statuts</option>
-          <option value="pending">En attente</option>
-          <option value="processed">Traités</option>
-          <option value="rejected">Rejetés</option>
+          <option value="all">{{ t('manager.pages.allStatuses') }}</option>
+          <option value="pending">{{ t('manager.pages.pending') }}</option>
+          <option value="processed">{{ t('manager.pages.processed') }}</option>
+          <option value="rejected">{{ t('manager.pages.rejected') }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -113,13 +114,13 @@ const showAdvancedFilters = ref(false)
       <!-- Type -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.type || 'all'" @change="handleTypeChange" class="cf-select">
-          <option value="all">Tous les types</option>
-          <option value="course">Cours</option>
-          <option value="lesson">Leçon</option>
-          <option value="quiz">Quiz</option>
-          <option value="formateur">Formateur</option>
-          <option value="module">Module</option>
-          <option value="other">Autre</option>
+          <option value="all">{{ t('manager.pages.allTypes') }}</option>
+          <option value="course">{{ t('manager.reports.course') }}</option>
+          <option value="lesson">{{ t('manager.pages.lesson') }}</option>
+          <option value="quiz">{{ t('manager.pages.quizzes') }}</option>
+          <option value="formateur">{{ t('manager.pages.trainer') }}</option>
+          <option value="module">{{ t('manager.pages.module') }}</option>
+          <option value="other">{{ t('manager.pages.other') }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -129,10 +130,10 @@ const showAdvancedFilters = ref(false)
       <!-- Gravité -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.gravity || 'all'" @change="handleGravityChange" class="cf-select">
-          <option value="all">Toutes les gravités</option>
-          <option value="urgent">Urgent</option>
-          <option value="normal">Normal</option>
-          <option value="low">Faible</option>
+          <option value="all">{{ t('manager.pages.allSeverities') }}</option>
+          <option value="urgent">{{ t('manager.pages.urgent') }}</option>
+          <option value="normal">{{ t('manager.pages.normal') }}</option>
+          <option value="low">{{ t('manager.pages.low') }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -142,7 +143,7 @@ const showAdvancedFilters = ref(false)
       <!-- Langue -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.languageId || ''" @change="handleLanguageChange" class="cf-select">
-          <option value="">Toutes les langues</option>
+          <option value="">{{ t('manager.pages.allLanguages') }}</option>
           <option v-for="lang in languages" :key="lang.value" :value="lang.value">{{ lang.label }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,7 +156,7 @@ const showAdvancedFilters = ref(false)
         <svg class="cf-adv-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
         </svg>
-        {{ showAdvancedFilters ? 'Masquer' : 'Filtres' }}
+        {{ showAdvancedFilters ? t('manager.pages.hide') : t('manager.pages.filters') }}
       </button>
 
     </div>
@@ -167,10 +168,10 @@ const showAdvancedFilters = ref(false)
 
           <!-- Formateur -->
           <div class="cf-field">
-            <label class="cf-label">Formateur</label>
+            <label class="cf-label">{{ t('manager.pages.trainer') }}</label>
             <div class="cf-sel-wrap">
               <select :value="store.filters.formateurId || ''" @change="handleFormateurChange" class="cf-select">
-                <option value="">Tous les formateurs</option>
+                <option value=""> {{ t('manager.pages.allTrainers') }}</option>
                 <option v-for="formateur in formateurs" :key="formateur.value" :value="formateur.value">{{ formateur.label }}</option>
               </select>
               <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,13 +182,13 @@ const showAdvancedFilters = ref(false)
 
           <!-- Date from -->
           <div class="cf-field">
-            <label class="cf-label">Date (depuis)</label>
+            <label class="cf-label">{{ t('manager.pages.dateFrom') }}</label>
             <input type="date" :value="store.filters.dateFrom || ''" @change="handleDateFromChange" class="cf-input-sm" />
           </div>
 
           <!-- Date to -->
           <div class="cf-field">
-            <label class="cf-label">Date (jusqu'à)</label>
+            <label class="cf-label">{{ t('manager.pages.dateTo') }}</label>
             <input type="date" :value="store.filters.dateTo || ''" @change="handleDateToChange" class="cf-input-sm" />
           </div>
 
@@ -197,7 +198,7 @@ const showAdvancedFilters = ref(false)
               <svg class="cf-reset-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Réinitialiser
+              {{ t("manager.pages.resetFilters") }}
             </button>
           </div>
 

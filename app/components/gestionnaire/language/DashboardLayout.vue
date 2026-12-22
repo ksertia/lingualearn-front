@@ -6,7 +6,7 @@
       <div class="dashboard-header">
         <div class="header-content">
           <p class="page-subtitle">
-            Administrez les langues, niveaux et contenus de votre plateforme
+            {{ t('manager.languageAdmin.pageSubtitle') }}
           </p>
         </div>
         <AddLanguageForm />
@@ -14,8 +14,8 @@
 
       <!-- Contenu -->
       <div class="dashboard-content">
-        <div v-if="languageStore.loading">Chargement des langues...</div>
-        <div v-else-if="languageStore.error">{{ languageStore.error }}</div>
+        <div v-if="languageStore.loading">{{ t('manager.pages.languagesLoading') }}</div>
+        <div v-else-if="languageStore.error">{{ t('manager.pages.actionFailed') }}</div>
         <div v-else>
           <!-- Si aucune langue sélectionnée -->
           <div v-if="!languageStore.selectedLanguageId" class="content-left">
@@ -44,6 +44,7 @@ import LanguagesList from "./LanguagesList.vue";
 import LevelsList from "./LevelsList.vue";
 import AddLanguageForm from "~/components/gestionnaire/language/AddLanguageForm.vue";
 import { useLanguageStore } from "../../../stores/languageStore";
+const { t } = useI18n()
 
 const languageStore = useLanguageStore();
 

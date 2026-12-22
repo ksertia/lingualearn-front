@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useFormateurStore } from "~/stores/formateurStore";
+const { t, locale } = useI18n()
 
 const store = useFormateurStore();
 
@@ -15,7 +16,7 @@ const props = defineProps<{
 
 const formatDate = (dateString?: string | Date) => {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("fr-FR", {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -24,7 +25,7 @@ const formatDate = (dateString?: string | Date) => {
 
 const formatDateTime = (dateString?: string | Date) => {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("fr-FR", {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -72,18 +73,18 @@ const getStatusBadge = (formateur: any) => {
   if (!formateur.isActive) {
     return {
       class: "bg-red-100 text-red-700 border-red-200",
-      label: "Suspendu",
+      label: t('manager.pages.suspended'),
     };
   }
   if (formateur.reports && formateur.reports.length > 0) {
     return {
       class: "bg-orange-100 text-orange-700 border-orange-200",
-      label: "Signalements",
+      label: t('manager.formateurs.reports'),
     };
   }
   return {
     class: "bg-green-100 text-green-700 border-green-200",
-    label: "Actif",
+    label: t('manager.pages.activeSingular'),
   };
 };
 
@@ -119,7 +120,7 @@ const handleViewDetail = (id: string) => {
           class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"
         ></div>
       </div>
-      <p class="mt-4 text-gray-500 font-medium">Chargement des formateurs...</p>
+      <p class="mt-4 text-gray-500 font-medium">{{ t('manager.pages.loadingTrainers') }}</p>
     </div>
 
     <div
@@ -137,8 +138,8 @@ const handleViewDetail = (id: string) => {
         />
       </svg>
       <div>
-        <p class="font-bold">Une erreur est survenue</p>
-        <p class="text-sm opacity-90">{{ store.error }}</p>
+        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
+        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
       </div>
     </div>
 
@@ -160,8 +161,8 @@ const handleViewDetail = (id: string) => {
           d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
         />
       </svg>
-      <p class="text-lg font-medium">Aucun formateur trouvé</p>
-      <p class="text-sm">Essayez d'ajuster vos filtres de recherche</p>
+      <p class="text-lg font-medium">{{ t('manager.pages.noTrainers') }}</p>
+      <p class="text-sm">{{ t('manager.pages.adjustFilters') }}</p>
     </div>
 
     <div v-else class="overflow-x-auto -mx-8 px-8">
@@ -170,13 +171,13 @@ const handleViewDetail = (id: string) => {
         <div
           class="grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_1fr_1fr] px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50 rounded-t-2xl"
         >
-          <span>Formateur</span>
-          <span>Langue</span>
-          <span>Modules</span>
-          <span>Signal.</span>
-          <span>Dernière pub.</span>
-          <span>Statut</span>
-          <span class="text-right">Actions</span>
+          <span>{{ t('manager.layout.trainers') }}</span>
+          <span>{{ t('manager.pages.languageColumn') }}</span>
+          <span>{{ t('manager.pages.modules') }}</span>
+          <span>{{ t('manager.pages.reports') }}</span>
+          <span>{{ t('manager.pages.lastPublication') }}</span>
+          <span>{{ t('manager.pages.status') }}</span>
+          <span class="text-right">{{ t('manager.pages.actions') }}</span>
         </div>
 
         <!-- Rows -->
@@ -209,7 +210,7 @@ const handleViewDetail = (id: string) => {
                 <div
                   v-if="!formateur.isActive"
                   class="absolute -top-2 -right-2 w-7 h-7 rounded-xl bg-red-500 text-white flex items-center justify-center shadow-lg"
-                  title="Compte suspendu"
+                  :title="t('manager.pages.suspended')"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -342,7 +343,7 @@ const handleViewDetail = (id: string) => {
                       d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                     />
                   </svg>
-                  Voir les détails
+                  {{ t("manager.pages.viewDetails") }}
                 </button>
 
                 <!-- View Modules -->
@@ -363,7 +364,7 @@ const handleViewDetail = (id: string) => {
                       d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
                     />
                   </svg>
-                  Voir les modules
+                  {{ t("manager.formateurs.viewModules") }}
                 </button>
 
                 <div class="my-1 border-t border-gray-50"></div>
@@ -388,7 +389,7 @@ const handleViewDetail = (id: string) => {
                       d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                     />
                   </svg>
-                  Suspendre
+                  {{ t("manager.pages.suspend") }}
                 </button>
                 <button
                   v-else
@@ -415,7 +416,7 @@ const handleViewDetail = (id: string) => {
                       d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  Réactiver
+                  {{ t("manager.pages.reactivate") }}
                 </button>
               </div>
             </div>
@@ -427,17 +428,17 @@ const handleViewDetail = (id: string) => {
 
   <div v-if="formateurToSuspend" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-      <h3 class="text-lg font-semibold text-slate-900 mb-2">Suspendre le formateur</h3>
+      <h3 class="text-lg font-semibold text-slate-900 mb-2">{{ t('manager.pages.suspendTrainer') }}</h3>
       <p class="text-sm text-slate-600 mb-6">
         Voulez-vous suspendre {{ formateurToSuspend.firstName }} {{ formateurToSuspend.lastName }} ?
       </p>
       <div class="flex justify-end gap-3">
-        <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="formateurToSuspend = null">Annuler</button>
+        <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="formateurToSuspend = null">{{ t('manager.pages.cancel') }}</button>
         <button
           class="px-4 py-2 rounded-lg bg-red-600 text-white"
           @click="store.suspendFormateur(formateurToSuspend.id); formateurToSuspend = null"
         >
-          Suspendre
+          {{ t("manager.pages.suspend") }}
         </button>
       </div>
     </div>

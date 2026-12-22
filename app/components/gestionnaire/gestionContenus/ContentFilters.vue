@@ -3,6 +3,7 @@ import { useContenuStore } from "~/stores/contenuStore";
 import { useLanguageStore } from "~/stores/languageStore";
 import { useFormateurStore } from "~/stores/formateurStore";
 import { useLevelStore } from "~/stores/levelStore";
+const { t } = useI18n()
 
 const store = useContenuStore();
 const languageStore = useLanguageStore();
@@ -124,7 +125,7 @@ const showAdvancedFilters = ref(false);
           :value="store.filters.search"
           @input="store.filters.search = ($event.target as HTMLInputElement).value"
           type="text"
-          placeholder="Rechercher un contenu…"
+          :placeholder="t('manager.pages.searchContent')"
           class="cf-input"
         />
       </div>
@@ -132,7 +133,7 @@ const showAdvancedFilters = ref(false);
       <!-- Langue -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.languageId || ''" @change="handleLanguageChange" class="cf-select">
-          <option value="">Toutes les langues</option>
+          <option value="">{{ t('manager.pages.allLanguages') }}</option>
           <option v-for="lang in languages" :key="lang.value" :value="lang.value">{{ lang.label }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +144,7 @@ const showAdvancedFilters = ref(false);
       <!-- Niveau -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.levelId || ''" @change="handleLevelChange" class="cf-select">
-          <option value="">Tous les niveaux</option>
+          <option value="">{{ t('manager.pages.allLevels') }}</option>
           <option v-for="level in levels" :key="level.value" :value="level.value">{{ level.label }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,9 +155,9 @@ const showAdvancedFilters = ref(false);
       <!-- Statut -->
       <div class="cf-sel-wrap">
         <select :value="store.filters.status || 'all'" @change="handleStatusChange" class="cf-select">
-          <option value="all">Tous les statuts</option>
-          <option value="active">Actifs</option>
-          <option value="disabled">Désactivés</option>
+          <option value="all">{{ t('manager.pages.allStatuses') }}</option>
+          <option value="active">{{ t('manager.pages.active') }}</option>
+          <option value="disabled">{{ t('manager.pages.disabled') }}</option>
         </select>
         <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -168,7 +169,7 @@ const showAdvancedFilters = ref(false);
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
         </svg>
-        {{ showAdvancedFilters ? 'Masquer' : 'Filtres' }}
+        {{ showAdvancedFilters ? t('manager.pages.hide') : t('manager.pages.filters') }}
       </button>
     </div>
 
@@ -177,19 +178,19 @@ const showAdvancedFilters = ref(false);
       <div v-if="showAdvancedFilters" class="cf-advanced">
         <div class="cf-adv-grid">
           <div class="cf-field">
-            <label class="cf-label">Date de publication (depuis)</label>
+            <label class="cf-label">{{ t('manager.pages.publishedFrom') }}</label>
             <input type="date" :value="store.filters.dateFrom || ''" @change="handleDateFromChange" class="cf-input-sm" />
           </div>
           <div class="cf-field">
-            <label class="cf-label">Date de publication (jusqu'à)</label>
+            <label class="cf-label">{{ t('manager.pages.publishedTo') }}</label>
             <input type="date" :value="store.filters.dateTo || ''" @change="handleDateToChange" class="cf-input-sm" />
           </div>
           <div class="cf-field">
-            <label class="cf-label">Inscrits (min)</label>
+            <label class="cf-label">{{ t('manager.pages.enrolledMin') }}</label>
             <input type="number" :value="store.filters.minEnrolled || ''" @change="handleMinEnrolledChange" placeholder="0" min="0" class="cf-input-sm" />
           </div>
           <div class="cf-field">
-            <label class="cf-label">Inscrits (max)</label>
+            <label class="cf-label">{{ t('manager.pages.enrolledMax') }}</label>
             <input type="number" :value="store.filters.maxEnrolled || ''" @change="handleMaxEnrolledChange" placeholder="9999" min="0" class="cf-input-sm" />
           </div>
         </div>
@@ -197,7 +198,7 @@ const showAdvancedFilters = ref(false);
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          Réinitialiser les filtres
+          {{ t('manager.pages.resetFilters') }}
         </button>
       </div>
     </Transition>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useContenuStore } from "~/stores/contenuStore";
 import type { Contenu, ContenuSortField } from "~/types/contenu";
+const { t, locale } = useI18n()
 
 const store = useContenuStore();
 
@@ -33,7 +34,7 @@ onUnmounted(() => {
 // Formatage des dates
 const formatDate = (dateString?: string) => {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("fr-FR", {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -45,15 +46,15 @@ const getTypeBadge = (type: string): { class: string; label: string } => {
   const badges: Record<string, { class: string; label: string }> = {
     course: {
       class: "bg-blue-100 text-blue-700 border-blue-200",
-      label: "Cours",
+      label: t("manager.content.course"),
     },
     exercise: {
       class: "bg-purple-100 text-purple-700 border-purple-200",
-      label: "Exercice",
+      label: t("manager.content.exercise"),
     },
     quiz: {
       class: "bg-orange-100 text-orange-700 border-orange-200",
-      label: "Quiz",
+      label: t("manager.content.quiz"),
     },
   };
   return (
@@ -70,18 +71,18 @@ const getStatusBadge = (contenu: Contenu) => {
     if (contenu.disabledByGestionnaire) {
       return {
         class: "bg-red-100 text-red-700 border-red-200",
-        label: "Désactivé (Gestionnaire)",
+        label: t("manager.content.disabledByManager"),
         tooltip: contenu.disabledReason,
       };
     }
     return {
       class: "bg-gray-100 text-gray-700 border-gray-200",
-      label: "Désactivé",
+      label: t("manager.content.disabled"),
     };
   }
   return {
     class: "bg-green-100 text-green-700 border-green-200",
-    label: "Actif",
+    label: t("manager.content.active"),
   };
 };
 
@@ -167,7 +168,7 @@ const displayedContenus = computed(() => {
           class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"
         ></div>
       </div>
-      <p class="mt-4 text-gray-500 font-medium">Chargement des contenus...</p>
+      <p class="mt-4 text-gray-500 font-medium">{{ t('manager.pages.loadingContent') }}</p>
     </div>
 
     <!-- Error State -->
@@ -186,8 +187,8 @@ const displayedContenus = computed(() => {
         />
       </svg>
       <div>
-        <p class="font-bold">Une erreur est survenue</p>
-        <p class="text-sm opacity-90">{{ store.error }}</p>
+        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
+        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
       </div>
     </div>
 
@@ -210,8 +211,8 @@ const displayedContenus = computed(() => {
           d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
         />
       </svg>
-      <p class="text-lg font-medium">Aucun contenu trouvé</p>
-      <p class="text-sm">Essayez d'ajuster vos filtres de recherche</p>
+      <p class="text-lg font-medium">{{ t('manager.pages.noContent') }}</p>
+      <p class="text-sm">{{ t('manager.pages.adjustFilters') }}</p>
     </div>
 
     <!-- Table -->
@@ -238,7 +239,7 @@ const displayedContenus = computed(() => {
         >
           Publié {{ getSortIcon("publishedAt") }}
         </button>
-        <span class="text-right">Statut</span>
+        <span class="text-right">{{ t('manager.pages.status') }}</span>
       </div>
 
       <!-- Rows -->
@@ -343,7 +344,7 @@ const displayedContenus = computed(() => {
                       d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                     />
                   </svg>
-                  Voir les détails
+                  {{ t("manager.contentTable.viewDetails") }}
                 </button>
 
                 <div class="my-1 border-t border-gray-50"></div>
@@ -368,7 +369,7 @@ const displayedContenus = computed(() => {
                       d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
                     />
                   </svg>
-                  Désactiver
+                  {{ t("manager.contentTable.disable") }}
                 </button>
                 <button
                   v-else
@@ -400,11 +401,11 @@ const displayedContenus = computed(() => {
                       d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  Réactiver
+                  {{ t("manager.contentTable.reactivate") }}
                   <span
                     v-if="contenu.disabledByGestionnaire"
                     class="text-[10px] text-gray-400 ml-1"
-                    >(bloqué)</span
+                    >{{ t('manager.pages.blocked') }}</span
                   >
                 </button>
 
@@ -427,7 +428,7 @@ const displayedContenus = computed(() => {
                       d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                     />
                   </svg>
-                  Supprimer définitivement
+                  {{ t("manager.contentTable.deletePermanently") }}
                 </button>
               </div>
             </div>
@@ -441,13 +442,7 @@ const displayedContenus = computed(() => {
         class="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50"
       >
         <div class="text-sm text-gray-500">
-          Affichage de
-          <span class="font-semibold text-gray-900">{{ startItem }}</span> à
-          <span class="font-semibold text-gray-900">{{ endItem }}</span> sur
-          <span class="font-semibold text-gray-900">{{
-            store.filteredContenus.length
-          }}</span>
-          résultats
+          {{ t("manager.contentTable.pagination", { start: startItem, end: endItem, total: store.filteredContenus.length }) }}
         </div>
 
         <div v-if="totalPages > 1" class="flex items-center gap-2">

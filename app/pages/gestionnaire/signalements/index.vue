@@ -9,6 +9,7 @@ import ModerationDecisionModal from '~/components/gestionnaire/signalements/Mode
 import type { Signalement, ModerationDecision } from '~/types/signalement'
 
 definePageMeta({ layout: 'gestionnaire' })
+const { t } = useI18n()
 
 const store = useSignalementStore()
 const languageStore = useLanguageStore()
@@ -38,20 +39,20 @@ const handleViewFormateur = (id: string) => router.push(`/gestionnaire/formateur
 
 const handleSubmitDecision = async (decision: ModerationDecision) => {
   const result = await store.processSignalement(decision)
-  showToast(result.message, result.success ? 'success' : 'error')
+  showToast(result.success ? t('manager.reports.decisionSaved') : t('manager.pages.actionFailed'), result.success ? 'success' : 'error')
   if (result.success) showDrawer.value = false
 }
 
 const closeDrawer = () => { showDrawer.value = false; selectedSignalementId.value = null }
 const closeModal = () => { showModal.value = false; selectedSignalement.value = null }
 
-const stats = [
-  { label: 'Total',      getValue: () => store.stats.total,     color: 'blue',   icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
-  { label: 'En attente', getValue: () => store.stats.pending,   color: 'orange', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { label: 'Urgents',    getValue: () => store.stats.urgent,    color: 'red',    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
-  { label: 'Traités',    getValue: () => store.stats.processed, color: 'green',  icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { label: 'Rejetés',    getValue: () => store.stats.rejected,  color: 'gray',   icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
-]
+const stats = computed(() => [
+  { label: t('manager.signalementStats.total'),      getValue: () => store.stats.total,     color: 'blue',   icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
+  { label: t('manager.signalementStats.pending'), getValue: () => store.stats.pending,   color: 'orange', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { label: t('manager.signalementStats.urgent'),    getValue: () => store.stats.urgent,    color: 'red',    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
+  { label: t('manager.signalementStats.processed'),    getValue: () => store.stats.processed, color: 'green',  icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { label: t('manager.signalementStats.rejected'),    getValue: () => store.stats.rejected,  color: 'gray',   icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
+])
 </script>
 
 <template>
@@ -59,8 +60,8 @@ const stats = [
 
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Signalements</h1>
-        <p class="page-sub">Modérez les contenus signalés par les utilisateurs de la plateforme</p>
+        <h1 class="page-heading">{{ t('manager.pages.reportsTitle') }}</h1>
+        <p class="page-sub">{{ t('manager.pages.reportsDescription') }}</p>
       </div>
     </div>
 

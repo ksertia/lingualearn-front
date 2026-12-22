@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSignalementStore } from '~/stores/signalementStore'
 import type { Signalement, SignalementSortField } from '~/types/signalement'
+const { t, locale } = useI18n()
 
 const store = useSignalementStore()
 
@@ -46,7 +47,7 @@ onUnmounted(() => {
 // Formatage des dates
 const formatDate = (dateString?: string) => {
   if (!dateString) return '-'
-  return new Date(dateString).toLocaleDateString('fr-FR', {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
@@ -55,7 +56,7 @@ const formatDate = (dateString?: string) => {
 
 const formatDateTime = (dateString?: string) => {
   if (!dateString) return '-'
-  return new Date(dateString).toLocaleDateString('fr-FR', {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -66,14 +67,14 @@ const formatDateTime = (dateString?: string) => {
 
 // Badge helpers with proper null safety
 // const getTypeBadge = (type?: string): { class: string; label: string } => {
-//   if (!type) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Autre' }
+//   if (!type) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.other') }
 //   const badges: Record<string, { class: string; label: string }> = {
-//     course: { class: 'bg-blue-100 text-blue-700 border-blue-200', label: 'Cours' },
-//     lesson: { class: 'bg-indigo-100 text-indigo-700 border-indigo-200', label: 'Leçon' },
-//     quiz: { class: 'bg-orange-100 text-orange-700 border-orange-200', label: 'Quiz' },
-//     formateur: { class: 'bg-purple-100 text-purple-700 border-purple-200', label: 'Formateur' },
-//     module: { class: 'bg-cyan-100 text-cyan-700 border-cyan-200', label: 'Module' },
-//     other: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Autre' }
+//     course: { class: 'bg-blue-100 text-blue-700 border-blue-200', label: t('manager.reports.course') },
+//     lesson: { class: 'bg-indigo-100 text-indigo-700 border-indigo-200', label: t('manager.reports.lesson') },
+//     quiz: { class: 'bg-orange-100 text-orange-700 border-orange-200', label: t('manager.reports.quiz') },
+//     formateur: { class: 'bg-purple-100 text-purple-700 border-purple-200', label: t('manager.reports.trainer') },
+//     module: { class: 'bg-cyan-100 text-cyan-700 border-cyan-200', label: t('manager.reports.module') },
+//     other: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.other') }
 //   }
 //   const badge = badges[type]
 //   if (badge) return badge
@@ -82,12 +83,12 @@ const formatDateTime = (dateString?: string) => {
 
 const getTypeBadge = (type?: string): { class: string; label: string } => {
   const badges = {
-    course: { class: 'bg-blue-100 text-blue-700 border-blue-200', label: 'Cours' },
-    lesson: { class: 'bg-indigo-100 text-indigo-700 border-indigo-200', label: 'Leçon' },
-    quiz: { class: 'bg-orange-100 text-orange-700 border-orange-200', label: 'Quiz' },
-    formateur: { class: 'bg-purple-100 text-purple-700 border-purple-200', label: 'Formateur' },
-    module: { class: 'bg-cyan-100 text-cyan-700 border-cyan-200', label: 'Module' },
-    other: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Autre' }
+    course: { class: 'bg-blue-100 text-blue-700 border-blue-200', label: t('manager.reports.course') },
+    lesson: { class: 'bg-indigo-100 text-indigo-700 border-indigo-200', label: t('manager.reports.lesson') },
+    quiz: { class: 'bg-orange-100 text-orange-700 border-orange-200', label: t('manager.reports.quiz') },
+    formateur: { class: 'bg-purple-100 text-purple-700 border-purple-200', label: t('manager.reports.trainer') },
+    module: { class: 'bg-cyan-100 text-cyan-700 border-cyan-200', label: t('manager.reports.module') },
+    other: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.other') }
   }
 
   if (!type) return badges.other
@@ -96,11 +97,11 @@ const getTypeBadge = (type?: string): { class: string; label: string } => {
 
 
 // const getStatusBadge = (status?: string): { class: string; label: string } => {
-//   if (!status) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Inconnu' }
+//   if (!status) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.unknown') }
 //   const badges: Record<string, { class: string; label: string }> = {
-//     pending: { class: 'bg-red-100 text-red-700 border-red-200', label: 'En attente' },
-//     processed: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Traité' },
-//     rejected: { class: 'bg-emerald-100 text-emerald-700 border-emerald-200', label: 'Rejeté' }
+//     pending: { class: 'bg-red-100 text-red-700 border-red-200', label: t('manager.pages.pending') },
+//     processed: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.processed') },
+//     rejected: { class: 'bg-emerald-100 text-emerald-700 border-emerald-200', label: t('manager.reports.rejected') }
 //   }
 //   const badge = badges[status]
 //   if (badge) return badge
@@ -109,22 +110,22 @@ const getTypeBadge = (type?: string): { class: string; label: string } => {
 
 const getStatusBadge = (status?: string): { class: string; label: string } => {
   const badges = {
-    pending: { class: 'bg-red-100 text-red-700 border-red-200', label: 'En attente' },
-    processed: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Traité' },
-    rejected: { class: 'bg-emerald-100 text-emerald-700 border-emerald-200', label: 'Rejeté' }
+    pending: { class: 'bg-red-100 text-red-700 border-red-200', label: t('manager.pages.pending') },
+    processed: { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.processed') },
+    rejected: { class: 'bg-emerald-100 text-emerald-700 border-emerald-200', label: t('manager.reports.rejected') }
   }
 
-  if (!status) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Inconnu' }
+  if (!status) return { class: 'bg-slate-100 text-slate-700 border-slate-200', label: t('manager.reports.unknown') }
   return badges[status as keyof typeof badges] ?? badges.pending
 }
 
 
 // const getGravityBadge = (gravity?: string): { class: string; label: string; dot: string } => {
-//   if (!gravity) return { class: 'text-slate-500', label: 'Inconnue', dot: 'bg-slate-400' }
+//   if (!gravity) return { class: 'text-slate-500', label: t('manager.reports.unknownSeverity'), dot: 'bg-slate-400' }
 //   const badges: Record<string, { class: string; label: string; dot: string }> = {
-//     urgent: { class: 'text-red-600', label: 'Urgent', dot: 'bg-red-500' },
-//     normal: { class: 'text-orange-600', label: 'Normal', dot: 'bg-orange-500' },
-//     low: { class: 'text-slate-500', label: 'Faible', dot: 'bg-slate-400' }
+//     urgent: { class: 'text-red-600', label: t('manager.reports.urgent'), dot: 'bg-red-500' },
+//     normal: { class: 'text-orange-600', label: t('manager.reports.normal'), dot: 'bg-orange-500' },
+//     low: { class: 'text-slate-500', label: t('manager.reports.low'), dot: 'bg-slate-400' }
 //   }
 //   const badge = badges[gravity]
 //   if (badge) return badge
@@ -134,24 +135,24 @@ const getStatusBadge = (status?: string): { class: string; label: string } => {
 
 const getGravityBadge = (gravity?: string): { class: string; label: string; dot: string } => {
   const badges = {
-    urgent: { class: 'text-red-600', label: 'Urgent', dot: 'bg-red-500' },
-    normal: { class: 'text-orange-600', label: 'Normal', dot: 'bg-orange-500' },
-    low: { class: 'text-slate-500', label: 'Faible', dot: 'bg-slate-400' }
+    urgent: { class: 'text-red-600', label: t('manager.reports.urgent'), dot: 'bg-red-500' },
+    normal: { class: 'text-orange-600', label: t('manager.reports.normal'), dot: 'bg-orange-500' },
+    low: { class: 'text-slate-500', label: t('manager.reports.low'), dot: 'bg-slate-400' }
   }
 
-  if (!gravity) return { class: 'text-slate-500', label: 'Inconnue', dot: 'bg-slate-400' }
+  if (!gravity) return { class: 'text-slate-500', label: t('manager.reports.unknownSeverity'), dot: 'bg-slate-400' }
   return badges[gravity as keyof typeof badges] ?? badges.normal
 }
 
 // const getActionBadge = (action?: string): { class: string; label: string } => {
-//   if (!action) return { class: 'bg-slate-50 text-slate-500', label: 'Aucune' }
+//   if (!action) return { class: 'bg-slate-50 text-slate-500', label: t('manager.reports.none') }
 //   const badges: Record<string, { class: string; label: string }> = {
-//     none: { class: 'bg-slate-50 text-slate-500', label: 'Aucune' },
-//     content_disabled: { class: 'bg-red-50 text-red-600', label: 'Contenu désactivé' },
-//     content_deleted: { class: 'bg-red-100 text-red-700', label: 'Contenu supprimé' },
-//     formator_suspended: { class: 'bg-orange-50 text-orange-600', label: 'Formateur suspendu' },
-//     rejected: { class: 'bg-slate-50 text-slate-500', label: 'Signalement rejeté' },
-//     processed: { class: 'bg-blue-50 text-blue-600', label: 'Signalement traité' }
+//     none: { class: 'bg-slate-50 text-slate-500', label: t('manager.reports.none') },
+//     content_disabled: { class: 'bg-red-50 text-red-600', label: t('manager.reports.contentDisabled') },
+//     content_deleted: { class: 'bg-red-100 text-red-700', label: t('manager.reports.contentDeleted') },
+//     formator_suspended: { class: 'bg-orange-50 text-orange-600', label: t('manager.reports.trainerSuspended') },
+//     rejected: { class: 'bg-slate-50 text-slate-500', label: t('manager.reports.reportRejected') },
+//     processed: { class: 'bg-blue-50 text-blue-600', label: t('manager.reports.reportProcessed') }
 //   }
 //   const badge = badges[action]
 //   if (badge) return badge
@@ -246,7 +247,7 @@ const getReporterName = (s: Signalement) => {
         <div class="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
         <div class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"></div>
       </div>
-      <p class="mt-4 text-slate-500 font-medium">Chargement des signalements...</p>
+      <p class="mt-4 text-slate-500 font-medium">{{ t('manager.pages.loadingReports') }}</p>
     </div>
 
     <!-- Error State -->
@@ -258,8 +259,8 @@ const getReporterName = (s: Signalement) => {
         <path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm-8 56a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm8 104a12 12 0 1 1 12-12a12 12 0 0 1-12 12Z"/>
       </svg>
       <div>
-        <p class="font-bold">Une erreur est survenue</p>
-        <p class="text-sm opacity-90">{{ store.error }}</p>
+        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
+        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
       </div>
     </div>
 
@@ -271,8 +272,8 @@ const getReporterName = (s: Signalement) => {
       <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mb-4 opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
-      <p class="text-lg font-medium">Aucun signalement trouvé</p>
-      <p class="text-sm">Essayez d'ajuster vos filtres de recherche</p>
+      <p class="text-lg font-medium">{{ t('manager.pages.noReports') }}</p>
+      <p class="text-sm">{{ t('manager.pages.adjustFilters') }}</p>
     </div>
 
     <!-- Table -->
@@ -282,16 +283,16 @@ const getReporterName = (s: Signalement) => {
         <button @click="handleSort('createdAt')" class="flex items-center gap-1 hover:text-slate-600 transition-colors text-left">
           Signalement {{ getSortIcon('createdAt') }}
         </button>
-        <span>Type</span>
-        <span>Formateur</span>
+        <span>{{ t('manager.pages.type') }}</span>
+        <span>{{ t('manager.pages.trainer') }}</span>
         <button @click="handleSort('gravity')" class="flex items-center gap-1 hover:text-slate-600 transition-colors text-left">
           Gravité {{ getSortIcon('gravity') }}
         </button>
         <button @click="handleSort('status')" class="flex items-center gap-1 hover:text-slate-600 transition-colors text-left">
           Statut {{ getSortIcon('status') }}
         </button>
-        <span>Signalé par</span>
-        <span class="text-right">Actions</span>
+        <span>{{ t('manager.pages.reportedBy') }}</span>
+        <span class="text-right">{{ t('manager.pages.actions') }}</span>
       </div>
 
       <!-- Rows -->
@@ -377,7 +378,7 @@ const getReporterName = (s: Signalement) => {
               @click="handleProcess(signalement)"
               class="px-3 py-1.5 text-xs font-medium text-white bg-[#000099] hover:bg-[#000088] rounded-lg transition-colors"
             >
-              Traiter
+              {{ t("manager.pages.processReport") }}
             </button>
             <div class="relative">
               <button
@@ -403,7 +404,7 @@ const getReporterName = (s: Signalement) => {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
-                  Voir les détails
+                  {{ t("manager.pages.viewDetails") }}
                 </button>
 
                 <button
@@ -413,7 +414,7 @@ const getReporterName = (s: Signalement) => {
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
-                  Voir le contenu
+                  {{ t("manager.reports.viewContent") }}
                 </button>
 
                 <button
@@ -423,7 +424,7 @@ const getReporterName = (s: Signalement) => {
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  Profil formateur
+                  {{ t("manager.reports.trainerProfile") }}
                 </button>
 
                 <div class="my-1 border-t border-slate-50"></div>
@@ -437,13 +438,13 @@ const getReporterName = (s: Signalement) => {
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    Marquer comme traité
+                    {{ t("manager.reports.markProcessed") }}
                   </button>
                 </template>
 
                 <!-- Action prise (si traité) -->
                 <div v-if="signalement.status !== 'pending'" class="px-4 py-2">
-                  <span class="text-[10px] font-medium text-slate-500 uppercase">Action prise:</span>
+                  <span class="text-[10px] font-medium text-slate-500 uppercase">{{ t('manager.reports.actionTaken') }}:</span>
                   <p class="text-xs" :class="getActionBadge(signalement.moderationAction).class">
                     {{ getActionBadge(signalement.moderationAction).label }}
                   </p>

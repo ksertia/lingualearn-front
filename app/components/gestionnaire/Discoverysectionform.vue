@@ -5,14 +5,14 @@
       <!-- Header -->
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-slate-900">
-          {{ editingId ? 'Éditer la section' : 'Créer une nouvelle section' }}
+          {{ editingId ? t('manager.discovery.editSection') : t('manager.discovery.createSection') }}
         </h2>
         <span
             v-if="formData.type"
             class="px-3 py-1 rounded-full text-xs font-semibold"
             :class="formData.type === 'lesson' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'"
         >
-          {{ formData.type === 'lesson' ? 'Leçon' : 'Exercice' }}
+          {{ formData.type === 'lesson' ? t('manager.pages.lesson') : t('manager.pages.exercise') }}
         </span>
       </div>
 
@@ -22,20 +22,20 @@
         <!-- Titre -->
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-2">
-            Titre *
+            {{ t('manager.discovery.title') }} *
           </label>
           <input
               v-model="formData.title"
               type="text"
               class="w-full rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:border-indigo-500"
-              placeholder="Ex: Introduction au Wolof"
+              :placeholder="t('manager.discovery.titleExample')"
           />
         </div>
 
         <!-- Type -->
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-2">
-            Type *
+            {{ t('manager.discovery.type') }} *
           </label>
           <div class="grid grid-cols-2 gap-3">
             <button
@@ -46,7 +46,7 @@
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
                 @click="formData.type = 'lesson'"
             >
-              Leçon
+              {{ t('manager.pages.lesson') }}
             </button>
             <button
                 type="button"
@@ -56,7 +56,7 @@
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
                 @click="formData.type = 'exercise'"
             >
-              Exercice
+              {{ t('manager.pages.exercise') }}
             </button>
           </div>
         </div>
@@ -64,7 +64,7 @@
         <!-- Langue -->
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-2">
-            Langue *
+            {{ t('manager.pages.language') }} *
           </label>
           <select
               v-model="formData.language"
@@ -72,7 +72,7 @@
               :disabled="languageStore.loading"
           >
             <option value="" disabled>
-              {{ languageStore.loading ? 'Chargement...' : 'Sélectionner une langue' }}
+              {{ languageStore.loading ? t('manager.pages.languagesLoading') : t('manager.pages.selectLanguage') }}
             </option>
             <option
                 v-for="lang in languageStore.visibleLanguages"
@@ -83,7 +83,7 @@
             </option>
           </select>
           <p v-if="!languageStore.loading && !languageStore.visibleLanguages.length" class="text-xs text-red-400 mt-1">
-            Aucune langue disponible
+            {{ t("manager.pages.noLanguages") }}
           </p>
         </div>
 
@@ -93,7 +93,7 @@
       <div class="mt-8 pt-8 border-t border-slate-200">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-bold text-slate-900">
-            Contenus
+            {{ t('manager.discovery.contents') }}
             <span v-if="formData.contents.length" class="ml-2 text-sm font-normal text-slate-400">
               ({{ formData.contents.length }})
             </span>
@@ -103,7 +103,7 @@
               class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"
               @click="addContent"
           >
-            + Ajouter un contenu
+            + {{ t('manager.discovery.addContent') }}
           </button>
         </div>
 
@@ -115,20 +115,20 @@
           <!-- Header contenu -->
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">
-              Contenu {{ cIndex + 1 }}
+              {{ t('manager.discovery.contentNumber', { number: cIndex + 1 }) }}
             </span>
             <button
                 type="button"
                 class="text-red-400 hover:text-red-600 text-xs font-semibold"
                 @click="removeContent(cIndex)"
             >
-              Supprimer
+              {{ t('manager.discovery.delete') }}
             </button>
           </div>
 
           <!-- Ordre -->
           <div class="flex items-center gap-3">
-            <label class="text-xs font-semibold text-slate-500 shrink-0">Ordre</label>
+            <label class="text-xs font-semibold text-slate-500 shrink-0">{{ t('manager.discovery.order') }}</label>
             <input
                 v-model.number="content.order"
                 type="number"
@@ -141,7 +141,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">
-                Type de question *
+                {{ t('manager.discovery.questionType') }} *
               </label>
               <select
                   v-model="content.questionType"
@@ -154,14 +154,14 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">
-                Valeur de la question *
+                {{ t('manager.discovery.questionValue') }} *
               </label>
               <template v-if="content.questionType === 'text'">
                 <textarea
                     v-model="content.questionValue"
                     rows="2"
                     class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
-                    placeholder="Texte de la question"
+                    :placeholder="t('manager.discovery.questionTextPlaceholder')"
                 />
               </template>
               <template v-else>
@@ -170,7 +170,7 @@
                       v-model="content.questionValue"
                       type="text"
                       class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
-                      placeholder="URL ou uploader un fichier"
+                      :placeholder="t('manager.discovery.mediaUrlPlaceholder')"
                   />
                   <button
                       type="button"
@@ -195,13 +195,13 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">
-                Type de réponse
+                {{ t('manager.discovery.answerType') }}
               </label>
               <select
                   v-model="content.answerType"
                   class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
               >
-                <option value="">Aucun</option>
+                <option value="">{{ t('manager.discovery.none') }}</option>
                 <option v-for="mt in mediaTypes" :key="mt.value" :value="mt.value">
                    {{ mt.label }}
                 </option>
@@ -209,14 +209,14 @@
             </div>
             <div v-if="content.answerType">
               <label class="block text-xs font-semibold text-slate-600 mb-1">
-                Valeur de la réponse
+                {{ t('manager.discovery.answerValue') }}
               </label>
               <template v-if="content.answerType === 'text'">
                 <textarea
                     v-model="content.answerValue"
                     rows="2"
                     class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
-                    placeholder="Texte de la réponse"
+                    :placeholder="t('manager.discovery.answerTextPlaceholder')"
                 />
               </template>
               <template v-else>
@@ -225,7 +225,7 @@
                       v-model="content.answerValue"
                       type="text"
                       class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white"
-                      placeholder="URL ou uploader"
+                      :placeholder="t('manager.discovery.mediaUrlShortPlaceholder')"
                   />
                   <button
                       type="button"
@@ -233,7 +233,7 @@
                       :disabled="uploadingMap[`a-${cIndex}`]"
                       @click="triggerUpload(`a-${cIndex}`)"
                   >
-                    {{ uploadingMap[`a-${cIndex}`] ? '...' : 'choisir un contenu' }}
+                    {{ uploadingMap[`a-${cIndex}`] ? '...' : t('manager.discovery.chooseContent') }}
                   </button>
                   <input
                       :ref="el => setUploadRef(el, `a-${cIndex}`)"
@@ -251,15 +251,15 @@
           <div v-if="formData.type === 'exercise'">
             <div class="flex items-center justify-between mb-2">
               <label class="text-xs font-semibold text-slate-600">
-                Options
-                <span class="text-slate-400 font-normal ml-1">(cocher la bonne réponse)</span>
+                {{ t('manager.discovery.options') }}
+                <span class="text-slate-400 font-normal ml-1">{{ t('manager.discovery.markCorrect') }}</span>
               </label>
               <button
                   type="button"
                   class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold"
                   @click="addOption(cIndex)"
               >
-                + Option
+                + {{ t('manager.discovery.addOption') }}
               </button>
             </div>
             <div
@@ -271,19 +271,19 @@
                   v-model="opt.isCorrect"
                   type="checkbox"
                   class="w-4 h-4 rounded accent-indigo-600"
-                  title="Réponse correcte"
+                  :title="t('manager.discovery.correctAnswer')"
               />
               <input
                   v-model="opt.value"
                   type="text"
                   class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm bg-white"
-                  :placeholder="`Option ${oIndex + 1}`"
+                  :placeholder="t('manager.discovery.optionNumber', { number: oIndex + 1 })"
               />
               <input
                   v-model.number="opt.order"
                   type="number"
                   class="w-14 rounded-lg border border-slate-200 px-2 py-1.5 text-sm bg-white"
-                  placeholder="Ord."
+                  :placeholder="t('manager.discovery.orderShort')"
               />
               <button
                   type="button"
@@ -294,13 +294,13 @@
               </button>
             </div>
             <p v-if="!content.options?.length" class="text-xs text-slate-400 italic">
-              Ajoutez des options pour cet exercice
+              {{ t('manager.discovery.addOptionsHint') }}
             </p>
           </div>
         </div>
 
         <p v-if="!formData.contents.length" class="text-sm text-slate-400 italic text-center py-6">
-          Aucun contenu. Cliquez sur "+ Ajouter un contenu" pour commencer.
+          {{ t('manager.discovery.emptyContents') }}
         </p>
       </div>
 
@@ -312,14 +312,14 @@
             :disabled="isSubmitting"
             @click="handleSubmit"
         >
-          {{ isSubmitting ? 'Enregistrement...' : (editingId ? 'Mettre à jour' : 'Créer la section') }}
+          {{ isSubmitting ? t('manager.discovery.saving') : (editingId ? t('manager.discovery.update') : t('manager.discovery.createSection')) }}
         </button>
         <button
             type="button"
             class="flex-1 px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-bold hover:bg-slate-300"
             @click="$emit('cancel')"
         >
-          Annuler
+          {{ t('manager.pages.cancel') }}
         </button>
       </div>
     </div>
@@ -339,6 +339,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
+const { t } = useI18n();
 import { useDiscoveryStore } from "~/stores/discoveryStore";
 import type {
   DiscoverContent,
@@ -367,13 +368,13 @@ const editingId = props.sectionId ?? null;
 
 // ── Constantes UI ─────────────────────────────────────────────────────────────
 
-const mediaTypes = [
-  { value: 'text',  label: 'Texte' },
-  { value: 'audio', label: 'Audio'},
-  { value: 'image', label: 'Image'},
-  { value: 'video', label: 'Vidéo'},
-  { value: 'file',  label: 'Fichier'},
-];
+const mediaTypes = computed(() => [
+  { value: 'text',  label: t('manager.discovery.mediaText') },
+  { value: 'audio', label: t('manager.discovery.mediaAudio')},
+  { value: 'image', label: t('manager.discovery.mediaImage')},
+  { value: 'video', label: t('manager.discovery.mediaVideo')},
+  { value: 'file',  label: t('manager.discovery.mediaFile')},
+]);
 
 // ── État formulaire ────────────────────────────────────────────────────────────
 
@@ -436,13 +437,13 @@ const handleUpload = async (event: Event, cIndex: number, field: 'question' | 'a
         if (field === 'question') content.questionValue = data;
         else content.answerValue = data;
       }
-      showToast('Fichier uploadé avec succès');
+      showToast(t('manager.discovery.uploadSuccess'));
       console.log('Reponse backend', data)
     } else {
-      showToast("Échec de l'upload", 'error');
+      showToast(t('manager.discovery.uploadFailure'), 'error');
     }
   } catch {
-    showToast("Erreur lors de l'upload", 'error');
+    showToast(t('manager.discovery.uploadError'), 'error');
   } finally {
     uploadingMap.value[key] = false;
     target.value = '';
@@ -501,7 +502,7 @@ const loadSectionForEdit = async () => {
     formData.language = section.language;
     formData.contents = JSON.parse(JSON.stringify(section.contents ?? []));
   } else {
-    showToast('Section introuvable', 'error');
+    showToast(t('manager.discovery.sectionNotFound'), 'error');
   }
 };
 
@@ -509,16 +510,16 @@ const loadSectionForEdit = async () => {
 
 const handleSubmit = async () => {
   if (!formData.title.trim()) {
-    showToast('Le titre est obligatoire', 'error');
+    showToast(t('manager.discovery.titleRequired'), 'error');
     return;
   }
   if (!formData.language.trim()) {
-    showToast('La langue est obligatoire', 'error');
+    showToast(t('manager.discovery.languageRequired'), 'error');
     return;
   }
   for (const c of formData.contents) {
     if (!c.questionValue.trim()) {
-      showToast('Tous les contenus doivent avoir une valeur de question', 'error');
+      showToast(t('manager.discovery.questionRequired'), 'error');
       return;
     }
   }
@@ -538,7 +539,7 @@ const handleSubmit = async () => {
     if (editingId) {
       const result = await store.updateAdminSection(editingId, sectionPayload);
       if (!result) {
-        showToast(store.adminError ?? 'Erreur mise à jour', 'error');
+        showToast(t('manager.discovery.updateError'), 'error');
         return;
       }
       sectionId = editingId;
@@ -559,11 +560,11 @@ const handleSubmit = async () => {
           await store.deleteContent(sectionId, ex.id);
         }
       }
-      showToast('Section mise à jour avec succès');
+      showToast(t('manager.discovery.sectionUpdated'));
     } else {
       const result = await store.createAdminSection(sectionPayload);
       if (!result?.id) {
-        showToast(store.adminError ?? 'Erreur création', 'error');
+        showToast(t('manager.discovery.createError'), 'error');
         return;
       }
       sectionId = result.id;
@@ -571,12 +572,12 @@ const handleSubmit = async () => {
       for (const content of formData.contents) {
         await store.addContentToSection(sectionId, buildContentPayload(content));
       }
-      showToast('Section créée avec succès');
+      showToast(t('manager.discovery.sectionCreated'));
     }
 
     emit('saved');
   } catch (err: any) {
-    showToast(err?.message ?? "Erreur lors de l'enregistrement", 'error');
+    showToast(t('manager.discovery.saveError'), 'error');
   } finally {
     isSubmitting.value = false;
   }

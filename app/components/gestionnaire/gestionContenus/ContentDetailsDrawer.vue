@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useContenuStore } from "~/stores/contenuStore";
-
 import type { Contenu } from "~/types/contenu";
+
+const { t, locale } = useI18n();
 
 const props = defineProps<{
   contenuId: string | null;
@@ -47,7 +48,7 @@ onUnmounted(() => {
 const formatDate = (dateString?: string) => {
   if (!dateString) return "-";
 
-  return new Date(dateString).toLocaleDateString("fr-FR", {
+  return new Date(dateString).toLocaleDateString(locale.value, {
     day: "2-digit",
 
     month: "long",
@@ -68,7 +69,7 @@ const getTypeBadge = (type: string) => {
       course: {
         class: "bg-blue-100 text-blue-700 border-blue-200",
 
-        label: "Cours",
+        label: t("manager.content.course"),
 
         icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
       },
@@ -76,7 +77,7 @@ const getTypeBadge = (type: string) => {
       exercise: {
         class: "bg-purple-100 text-purple-700 border-purple-200",
 
-        label: "Exercice",
+        label: t("manager.pages.exercise"),
 
         icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
       },
@@ -84,7 +85,7 @@ const getTypeBadge = (type: string) => {
       quiz: {
         class: "bg-orange-100 text-orange-700 border-orange-200",
 
-        label: "Quiz",
+        label: t("manager.pages.quiz"),
 
         icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z",
       },
@@ -109,7 +110,7 @@ const getStatusBadge = (contenu: Contenu) => {
       return {
         class: "bg-red-100 text-red-700 border-red-200",
 
-        label: "Désactivé par le gestionnaire",
+        label: t("manager.content.disabledByManager"),
 
         icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
       };
@@ -118,7 +119,7 @@ const getStatusBadge = (contenu: Contenu) => {
     return {
       class: "bg-gray-100 text-gray-700 border-gray-200",
 
-      label: "Désactivé",
+      label: t("manager.pages.disabled"),
 
       icon: "M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636",
     };
@@ -127,7 +128,7 @@ const getStatusBadge = (contenu: Contenu) => {
   return {
     class: "bg-green-100 text-green-700 border-green-200",
 
-    label: "Actif",
+    label: t("manager.pages.activeSingular"),
 
     icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   };
@@ -165,7 +166,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
       class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50"
     >
       <div>
-        <h2 class="text-lg font-bold text-gray-900">Détails du module</h2>
+        <h2 class="text-lg font-bold text-gray-900">{{ t("manager.pages.detailsModule") }}</h2>
 
         <p v-if="contenu" class="text-sm text-gray-500 mt-0.5">
           {{ contenu.title }}
@@ -252,7 +253,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           <h3
             class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1"
           >
-            Titre du Module
+            {{ t("manager.pages.moduleTitle") }}
           </h3>
 
           <p class="text-gray-900 font-medium">{{ contenu.title }}</p>
@@ -262,7 +263,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           <h3
             class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1"
           >
-            Description
+            {{ t("manager.pages.description") }}
           </h3>
 
           <p class="text-gray-600">{{ contenu.description }}</p>
@@ -273,7 +274,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
             <h3
               class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1"
             >
-              Type
+              {{ t("manager.pages.type") }}
             </h3>
 
             <span
@@ -288,7 +289,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
             <h3
               class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1"
             >
-              Langue
+              {{ t("manager.pages.language") }}
             </h3>
 
             <span
@@ -305,7 +306,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
       <div class="grid grid-cols-3 gap-3 mb-8">
         <div class="bg-blue-50/50 rounded-2xl p-3 border border-blue-100">
           <p class="text-[10px] font-bold text-blue-600 uppercase mb-1">
-            Inscrits
+            {{ t("manager.pages.subscribers") }}
           </p>
 
           <p class="text-xl font-bold text-[#000099]">
@@ -315,7 +316,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
 
         <div class="bg-purple-50/50 rounded-2xl p-3 border border-purple-100">
           <p class="text-[10px] font-bold text-purple-600 uppercase mb-1">
-            Succès
+            {{ t("manager.content.successRate") }}
           </p>
 
           <p class="text-xl font-bold text-purple-700">
@@ -325,7 +326,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
 
         <div class="bg-orange-50/50 rounded-2xl p-3 border border-orange-100">
           <p class="text-[10px] font-bold text-orange-600 uppercase mb-1">
-            Alertes
+            {{ t("manager.content.alerts") }}
           </p>
 
           <p class="text-xl font-bold text-orange-700">
@@ -353,7 +354,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
             />
           </svg>
 
-          Parcours et Étapes associés
+          {{ t("manager.content.pathsAndSteps") }}
         </h3>
 
         <div
@@ -361,7 +362,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           class="text-center py-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200"
         >
           <p class="text-gray-400 text-sm font-medium">
-            Aucun parcours trouvé pour ce module
+            {{ t("manager.content.noPaths") }}
           </p>
         </div>
 
@@ -386,7 +387,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
 
               <span
                 class="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full uppercase"
-                >Parcours</span
+                >{{ t("manager.content.path") }}</span
               >
             </div>
 
@@ -394,7 +395,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
               <h5
                 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3"
               >
-                Étapes du parcours
+                {{ t("manager.content.pathSteps") }}
               </h5>
 
               <div
@@ -404,7 +405,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
                 "
                 class="text-xs text-gray-400 italic"
               >
-                Aucune étape définie
+                {{ t("manager.content.noSteps") }}
               </div>
 
               <div v-else class="space-y-2">
@@ -469,12 +470,12 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
         <h3
           class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3"
         >
-          Hiérarchie pédagogique
+          {{ t("manager.content.pedagogicalHierarchy") }}
         </h3>
 
         <div class="space-y-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-400 w-20">Langue:</span>
+            <span class="text-xs text-gray-400 w-20">{{ t("manager.pages.language") }}:</span>
 
             <span class="text-sm font-medium text-gray-900">{{
               contenu.language.name
@@ -482,7 +483,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-400 w-20">Niveau:</span>
+            <span class="text-xs text-gray-400 w-20">{{ t("manager.pages.level") }}:</span>
 
             <span class="text-sm font-medium text-gray-900">{{
               contenu.level.name
@@ -498,7 +499,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           <h3
             class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3"
           >
-            Formateur
+            {{ t("manager.pages.trainer") }}
           </h3>
 
           <div class="flex items-center gap-3">
@@ -525,12 +526,12 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
           <h3
             class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3"
           >
-            Dates Clés
+            {{ t("manager.content.keyDates") }}
           </h3>
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] text-gray-400">Créé le</span>
+              <span class="text-[10px] text-gray-400">{{ t("manager.pages.createdAt") }}</span>
 
               <span class="text-[10px] font-medium text-gray-600">{{
                 formatDate(contenu.createdAt)
@@ -538,7 +539,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="text-[10px] text-gray-400">Publié le</span>
+              <span class="text-[10px] text-gray-400">{{ t("manager.pages.publishedAt") }}</span>
 
               <span class="text-[10px] font-medium text-gray-600">{{
                 formatDate(contenu.publishedAt)
@@ -556,7 +557,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
         <h3
           class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3"
         >
-          Statistiques
+          {{ t("manager.content.statistics") }}
         </h3>
 
         <div class="grid grid-cols-2 gap-4">
@@ -581,7 +582,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
                 </svg>
               </div>
 
-              <span class="text-xs text-gray-500">Inscrits</span>
+              <span class="text-xs text-gray-500">{{ t("manager.pages.subscribers") }}</span>
             </div>
 
             <p class="text-2xl font-bold text-gray-900">
@@ -610,7 +611,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
                 </svg>
               </div>
 
-              <span class="text-xs text-gray-500">Taux de completion</span>
+              <span class="text-xs text-gray-500">{{ t("manager.pages.completionRate") }}</span>
             </div>
 
             <p class="text-2xl font-bold text-gray-900">
@@ -639,7 +640,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
                 </svg>
               </div>
 
-              <span class="text-xs text-gray-500">Score moyen</span>
+              <span class="text-xs text-gray-500">{{ t("manager.pages.averageScore") }}</span>
             </div>
 
             <p class="text-2xl font-bold text-gray-900">
@@ -668,7 +669,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
                 </svg>
               </div>
 
-              <span class="text-xs text-gray-500">Signalements</span>
+              <span class="text-xs text-gray-500">{{ t("manager.pages.reports") }}</span>
             </div>
 
             <p class="text-2xl font-bold text-gray-900">
@@ -687,7 +688,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
         <h3
           class="text-sm font-semibold text-red-700 uppercase tracking-wider mb-2"
         >
-          Motif de désactivation
+          {{ t("manager.content.disableReason") }}
         </h3>
 
         <p class="text-red-600">{{ contenu.disabledReason }}</p>
@@ -701,7 +702,7 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
         @click="emit('close')"
         class="w-full px-4 py-3 bg-[#000099] text-white rounded-xl font-medium hover:bg-[#000088] transition-colors"
       >
-        Fermer
+        {{ t("manager.pages.close") }}
       </button>
     </div>
   </div>

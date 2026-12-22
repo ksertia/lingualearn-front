@@ -12,59 +12,59 @@
       <!-- Nav -->
       <nav class="g-nav">
 
-        <NuxtLink to="/gestionnaire/dashboard" class="g-item" :class="{'g-item--on': exact('/gestionnaire/dashboard')}">
+        <NuxtLink :to="localePath('/gestionnaire/dashboard')" class="g-item" :class="{'g-item--on': exact('/gestionnaire/dashboard')}">
           <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
               d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
           </svg>
-          <span class="g-txt">Dashboard</span>
+          <span class="g-txt">{{ t('manager.layout.dashboard') }}</span>
         </NuxtLink>
 
         <div class="g-group">
-          <p class="g-group-label">Contenu</p>
+          <p class="g-group-label">{{ t('manager.layout.content') }}</p>
 
-          <NuxtLink to="/gestionnaire" class="g-item" :class="{'g-item--on': exact('/gestionnaire')}">
+          <NuxtLink :to="localePath('/gestionnaire')" class="g-item" :class="{'g-item--on': exact('/gestionnaire')}">
             <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
             </svg>
-            <span class="g-txt">Langues</span>
+            <span class="g-txt">{{ t('manager.layout.languages') }}</span>
           </NuxtLink>
 
-          <NuxtLink to="/gestionnaire/discovery" class="g-item" :class="{'g-item--on': starts('/gestionnaire/discovery')}">
+          <NuxtLink :to="localePath('/gestionnaire/discovery')" class="g-item" :class="{'g-item--on': starts('/gestionnaire/discovery')}">
             <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
             </svg>
-            <span class="g-txt">Découverte</span>
+            <span class="g-txt">{{ t('manager.layout.discovery') }}</span>
           </NuxtLink>
 
-          <NuxtLink to="/gestionnaire/contenus" class="g-item" :class="{'g-item--on': starts('/gestionnaire/contenus')}">
+          <NuxtLink :to="localePath('/gestionnaire/contenus')" class="g-item" :class="{'g-item--on': starts('/gestionnaire/contenus')}">
             <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
-            <span class="g-txt">Contenus</span>
+            <span class="g-txt">{{ t('manager.layout.contents') }}</span>
           </NuxtLink>
         </div>
 
         <div class="g-group">
-          <p class="g-group-label">Personnes</p>
+          <p class="g-group-label">{{ t('manager.layout.people') }}</p>
 
-          <NuxtLink to="/gestionnaire/formateurs" class="g-item" :class="{'g-item--on': starts('/gestionnaire/formateurs')}">
+          <NuxtLink :to="localePath('/gestionnaire/formateurs')" class="g-item" :class="{'g-item--on': starts('/gestionnaire/formateurs')}">
             <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span class="g-txt">Formateurs</span>
+            <span class="g-txt">{{ t('manager.layout.trainers') }}</span>
           </NuxtLink>
 
-          <NuxtLink to="/gestionnaire/signalements" class="g-item" :class="{'g-item--on': starts('/gestionnaire/signalements')}">
+          <NuxtLink :to="localePath('/gestionnaire/signalements')" class="g-item" :class="{'g-item--on': starts('/gestionnaire/signalements')}">
             <svg class="g-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <span class="g-txt">Signalements</span>
+            <span class="g-txt">{{ t('manager.layout.reports') }}</span>
           </NuxtLink>
         </div>
 
@@ -79,9 +79,9 @@
           </div>
           <div class="g-user-meta">
             <p class="g-user-name">{{ authStore.fullname }}</p>
-            <p class="g-user-role">Gestionnaire</p>
+            <p class="g-user-role">{{ t('manager.layout.manager') }}</p>
           </div>
-          <button class="g-logout" title="Déconnexion" @click="authStore.logout()">
+          <button class="g-logout" :title="t('manager.layout.logout')" @click="authStore.logout()">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-[13px] h-[13px]">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -97,14 +97,14 @@
       <!-- Header -->
       <header class="g-header">
         <div class="g-breadcrumb">
-          <span class="g-bc-root">Gestionnaire</span>
+          <span class="g-bc-root">{{ t('manager.layout.manager') }}</span>
           <svg class="g-bc-sep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
           </svg>
           <span class="g-bc-page">{{ pageTitle }}</span>
         </div>
         <div class="g-header-right">
-          <button class="g-header-btn" title="Signalements" @click="navigateTo('/gestionnaire/signalements')">
+          <button class="g-header-btn" :title="t('manager.layout.reports')" @click="navigateTo(localePath('/gestionnaire/signalements'))">
             <svg class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -125,24 +125,28 @@
 <script setup>
 const authStore = useAuthStore()
 const route = useRoute()
+const { t } = useI18n()
+const localePath = useLocalePath()
 
-const exact  = (p) => route.path === p
-const starts = (p) => route.path.startsWith(p)
+const normalizedPath = () => route.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
+const exact  = (p) => normalizedPath() === p
+const starts = (p) => normalizedPath().startsWith(p)
 
-const pageTitles = {
-  '/gestionnaire/dashboard':    'Dashboard',
-  '/gestionnaire':              'Langues',
-  '/gestionnaire/discovery':    'Découverte',
-  '/gestionnaire/formateurs':   'Formateurs',
-  '/gestionnaire/contenus':     'Contenus',
-  '/gestionnaire/signalements': 'Signalements',
-}
+const pageTitles = computed(() => ({
+  '/gestionnaire/dashboard': t('manager.layout.dashboard'),
+  '/gestionnaire': t('manager.layout.languages'),
+  '/gestionnaire/discovery': t('manager.layout.discovery'),
+  '/gestionnaire/formateurs': t('manager.layout.trainers'),
+  '/gestionnaire/contenus': t('manager.layout.contents'),
+  '/gestionnaire/signalements': t('manager.layout.reports'),
+}))
 
-const pageTitle = computed(() =>
-  pageTitles[route.path] ||
-  Object.entries(pageTitles).find(([k]) => route.path.startsWith(k))?.[1] ||
-  'Gestionnaire'
-)
+const pageTitle = computed(() => {
+  const path = normalizedPath()
+  return pageTitles.value[path] ||
+    Object.entries(pageTitles.value).find(([k]) => path.startsWith(k))?.[1] ||
+    t('manager.layout.manager')
+})
 </script>
 
 <style scoped>

@@ -3,6 +3,7 @@ import { useFormateurStore } from '~/stores/formateurStore'
 import FormateursList from '~/components/gestionnaire/formateurs/FormateursList.vue'
 
 definePageMeta({ layout: 'gestionnaire' })
+const { t } = useI18n()
 
 const store = useFormateurStore()
 const router = useRouter()
@@ -24,20 +25,20 @@ const handleView          = (id: string)                     => router.push(`/ge
 
 const handleSuspend = async (id: string) => {
   const ok = await store.suspendFormateur(id)
-  showToast(ok ? 'Formateur suspendu.' : 'Échec de la suspension.', ok ? 'success' : 'error')
+  showToast(ok ? t('manager.formateurs.suspendSuccess') : t('manager.formateurs.suspendError'), ok ? 'success' : 'error')
 }
 
 const handleReactivate = async (id: string) => {
   const ok = await store.reactivateFormateur(id)
-  showToast(ok ? 'Formateur réactivé.' : 'Échec de la réactivation.', ok ? 'success' : 'error')
+  showToast(ok ? t('manager.formateurs.reactivateSuccess') : t('manager.formateurs.reactivateError'), ok ? 'success' : 'error')
 }
 
-const stats = [
-  { label: 'Total',        getValue: () => store.statsSummary.total,       color: 'blue',   icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { label: 'Actifs',       getValue: () => store.statsSummary.active,      color: 'green',  icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { label: 'Suspendus',    getValue: () => store.statsSummary.suspended,   color: 'red',    icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
-  { label: 'Signalements', getValue: () => store.statsSummary.withReports, color: 'orange', icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
-]
+const stats = computed(() => [
+  { label: t('manager.formateurs.total'),        getValue: () => store.statsSummary.total,       color: 'blue',   icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+  { label: t('manager.formateurs.active'),       getValue: () => store.statsSummary.active,      color: 'green',  icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { label: t('manager.formateurs.suspended'),    getValue: () => store.statsSummary.suspended,   color: 'red',    icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' },
+  { label: t('manager.formateurs.reports'), getValue: () => store.statsSummary.withReports, color: 'orange', icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
+])
 </script>
 
 <template>
@@ -46,8 +47,8 @@ const stats = [
     <!-- Header -->
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Formateurs</h1>
-        <p class="page-sub">Gérez et surveillez l'activité des formateurs de la plateforme</p>
+        <h1 class="page-heading">{{ t('manager.pages.trainersTitle') }}</h1>
+        <p class="page-sub">{{ t('manager.pages.trainersDescription') }}</p>
       </div>
     </div>
 
@@ -76,7 +77,7 @@ const stats = [
           v-model="searchInput"
           @input="handleSearch(searchInput)"
           type="text"
-          placeholder="Rechercher un formateur…"
+          :placeholder="t('manager.formateurs.search')"
           class="search-input"
         />
       </div>
@@ -85,9 +86,9 @@ const stats = [
         @change="handleStatusFilter(statusFilter)"
         class="filter-select"
       >
-        <option value="all">Tous les statuts</option>
-        <option value="active">Actifs</option>
-        <option value="suspended">Suspendus</option>
+        <option value="all">{{ t('manager.formateurs.allStatuses') }}</option>
+        <option value="active">{{ t('manager.formateurs.active') }}</option>
+        <option value="suspended">{{ t('manager.formateurs.suspended') }}</option>
       </select>
     </div>
 

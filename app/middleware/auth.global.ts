@@ -1,4 +1,5 @@
 export default defineNuxtRouteMiddleware(async (to) =>{
+  const localePath = useLocalePath()
   const authStore = useAuthStore()
 
   if (authStore.token && !authStore.user) {
@@ -9,13 +10,13 @@ export default defineNuxtRouteMiddleware(async (to) =>{
   const localizedPath = to.path.replace(/^\/(fr|en)(?=\/|$)/, '') || '/'
 
   if (!authStore.isAuthenticated && !publicPaths.includes(localizedPath)) {
-    return navigateTo(useLocalePath('/connexion'))
+    return navigateTo(localePath('/connexion'))
   }
 
   if (authStore.isAuthenticated && publicPaths.includes(localizedPath)) {
     const destination = authStore.dashboardRoute
     if (destination && !publicPaths.includes(destination)) {
-      return navigateTo(useLocalePath(destination))
+      return navigateTo(localePath(destination))
     }
   }
 })

@@ -2,23 +2,23 @@
   <div class="page-root">
     <div class="page-hero">
       <div>
-        <h1 class="page-heading">Découverte</h1>
-        <p class="page-sub">Explorez l’aperçu pédagogique et le contenu de démonstration des langues.</p>
+        <h1 class="page-heading">{{ t('manager.pages.discoveryTitle') }}</h1>
+        <p class="page-sub">{{ t('manager.pages.discoveryDescription') }}</p>
       </div>
     </div>
 
     <div v-if="store.isLoadingLanguages" class="state-card">
       <div class="spinner"></div>
-      <p>Chargement des langues…</p>
+      <p>{{ t('manager.pages.languagesLoading') }}</p>
     </div>
 
     <template v-else>
-      <div v-if="store.error" class="error-card">{{ store.error }}</div>
+      <div v-if="store.error" class="error-card">{{ t('manager.pages.actionFailed') }}</div>
 
       <div v-if="languages.length" class="layout">
         <aside class="language-panel">
           <div class="panel-heading">
-            <h2>Langues</h2>
+            <h2>{{ t('manager.pages.languages') }}</h2>
             <span>{{ languages.length }}</span>
           </div>
           <button
@@ -40,32 +40,32 @@
         <main class="content-panel">
           <div v-if="!selectedCode" class="placeholder">
             <div class="placeholder-icon">◎</div>
-            <h2>Sélectionnez une langue</h2>
-            <p>Choisissez une langue pour consulter son programme et sa démonstration.</p>
+            <h2>{{ t('manager.pages.selectLanguage') }}</h2>
+            <p>{{ t('manager.pages.selectLanguageHint') }}</p>
           </div>
 
           <div v-else-if="loadingDetail" class="state-card">
             <div class="spinner"></div>
-            <p>Chargement de l’aperçu…</p>
+            <p>{{ t('manager.pages.loadingPreview') }}</p>
           </div>
 
           <template v-else>
             <section v-if="preview" class="language-summary">
               <div class="summary-icon">{{ preview.code?.slice(0, 2) }}</div>
               <div>
-                <span class="eyebrow">Langue</span>
+                <span class="eyebrow">{{ t('manager.pages.language') }}</span>
                 <h2>{{ preview.name || selectedLanguage?.name }}</h2>
-                <p>{{ preview.description || selectedLanguage?.description || 'Aucune description disponible.' }}</p>
+                <p>{{ preview.description || selectedLanguage?.description || t('manager.pages.descriptionUnavailable') }}</p>
               </div>
             </section>
 
             <section class="section-block">
               <div class="section-title">
                 <div>
-                  <span class="eyebrow">Aperçu pédagogique</span>
-                  <h2>Programme de la langue</h2>
+                  <span class="eyebrow">{{ t('manager.pages.pedagogicalPreview') }}</span>
+                  <h2>{{ t('manager.pages.languageProgram') }}</h2>
                 </div>
-                <span class="count">{{ previewLevels.length }} niveau(x)</span>
+                <span class="count">{{ t('manager.pages.levelsCount', { count: previewLevels.length }) }}</span>
               </div>
 
               <div v-if="previewLevels.length" class="levels">
@@ -74,7 +74,7 @@
                     <span class="level-code">{{ level.code || level.index + 1 }}</span>
                     <div>
                       <h3>{{ level.name }}</h3>
-                      <p>{{ level.description || 'Aucune description.' }}</p>
+                      <p>{{ level.description || t('manager.pages.noDescription') }}</p>
                     </div>
                   </div>
                   <div v-if="level.themes?.length" class="themes">
@@ -82,33 +82,33 @@
                       <span class="theme-number">{{ (theme.index ?? 0) + 1 }}</span>
                       <div>
                         <strong>{{ theme.title }}</strong>
-                        <p>{{ theme.description || 'Aucune description.' }}</p>
+                        <p>{{ theme.description || t('manager.pages.noDescription') }}</p>
                       </div>
                     </div>
                   </div>
-                  <p v-else class="muted">Aucun thème dans ce niveau.</p>
+                  <p v-else class="muted">{{ t('manager.pages.noThemes') }}</p>
                 </article>
               </div>
-              <div v-else class="empty-inline">Aucun niveau disponible.</div>
+              <div v-else class="empty-inline">{{ t('manager.pages.noLevels') }}</div>
             </section>
 
             <section class="section-block demo-block">
               <div class="section-title">
                 <div>
-                  <span class="eyebrow">Contenu public</span>
-                  <h2>Démonstration</h2>
+                  <span class="eyebrow">{{ t('manager.pages.publicContent') }}</span>
+                  <h2>{{ t('manager.pages.demonstration') }}</h2>
                 </div>
-                <span v-if="demoSubTheme" class="demo-badge">Démonstration</span>
+                <span v-if="demoSubTheme" class="demo-badge">{{ t('manager.pages.demonstration') }}</span>
               </div>
 
               <template v-if="demoSubTheme">
                 <div class="demo-context">
                   <div>
-                    <span>Sous-thème</span>
+                    <span>{{ t('manager.pages.subTheme') }}</span>
                     <strong>{{ demoSubTheme.title }}</strong>
                   </div>
                   <div v-if="demoSubTheme.description">
-                    <span>Description</span>
+                    <span>{{ t('manager.pages.description') }}</span>
                     <p>{{ demoSubTheme.description }}</p>
                   </div>
                 </div>
@@ -116,7 +116,7 @@
                 <div v-if="demoCourses.length" class="contents">
                   <article v-for="content in demoCourses" :key="content.id" class="content-card">
                     <div class="content-head">
-                      <span class="content-type">Cours</span>
+                      <span class="content-type">{{ t('manager.pages.course') }}</span>
                       <h3>{{ content.title }}</h3>
                     </div>
                     <p v-if="content.summary" class="content-summary">{{ content.summary }}</p>
@@ -130,10 +130,10 @@
                 </div>
 
                 <div v-if="demoExercises.length" class="exercise-section">
-                  <h3>Exercices de démonstration</h3>
+                  <h3>{{ t('manager.pages.demoExercises') }}</h3>
                   <article v-for="exercise in demoExercises" :key="exercise.id" class="exercise-card">
                     <div>
-                      <span class="content-type exercise">Exercice</span>
+                      <span class="content-type exercise">{{ t('manager.pages.exercise') }}</span>
                       <h4>{{ exercise.title }}</h4>
                     </div>
                     <p v-if="exercise.statement" class="exercise-statement">{{ exercise.statement }}</p>
@@ -150,21 +150,21 @@
                       :disabled="!exerciseAnswers[exercise.id]"
                       @click="tryExercise(exercise)"
                     >
-                      Tester la réponse
+                      {{ t('manager.pages.testAnswer') }}
                     </button>
                     <div v-if="attemptResults[exercise.id]" class="attempt-result" :class="attemptResults[exercise.id].isCorrect ? 'correct' : 'incorrect'">
-                      {{ attemptResults[exercise.id].isCorrect ? 'Bonne réponse' : 'Réponse incorrecte' }}
+                      {{ attemptResults[exercise.id].isCorrect ? t('manager.pages.correctAnswer') : t('manager.pages.incorrectAnswer') }}
                       <p v-if="attemptResults[exercise.id].explanation">{{ attemptResults[exercise.id].explanation }}</p>
                     </div>
                   </article>
                 </div>
               </template>
-              <p v-else class="empty-inline">Aucune démonstration disponible pour cette langue.</p>
+              <p v-else class="empty-inline">{{ t('manager.pages.noDemo') }}</p>
             </section>
           </template>
         </main>
       </div>
-      <div v-else class="empty-card">Aucune langue disponible à la découverte.</div>
+      <div v-else class="empty-card">{{ t('manager.pages.noLanguages') }}</div>
     </template>
   </div>
 </template>
@@ -173,6 +173,7 @@
 import { useDiscoveryStore } from "~/stores/discoveryStore";
 
 definePageMeta({ layout: "gestionnaire" });
+const { t } = useI18n()
 
 const store = useDiscoveryStore();
 const selectedCode = ref("");
