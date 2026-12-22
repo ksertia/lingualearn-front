@@ -6,6 +6,7 @@ import ReportsFilters from '~/components/gestionnaire/signalements/ReportsFilter
 import ReportsTable from '~/components/gestionnaire/signalements/ReportsTable.vue'
 import ReportDetailsDrawer from '~/components/gestionnaire/signalements/ReportDetailsDrawer.vue'
 import ModerationDecisionModal from '~/components/gestionnaire/signalements/ModerationDecisionModal.vue'
+import ToastNotice from '~/components/ui/ToastNotice.vue'
 import type { Signalement, ModerationDecision } from '~/types/signalement'
 
 definePageMeta({ layout: 'gestionnaire' })
@@ -25,7 +26,6 @@ const toast = ref<{ show: boolean; message: string; type: 'success' | 'error' }>
 
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   toast.value = { show: true, message, type }
-  setTimeout(() => { toast.value.show = false }, 3000)
 }
 
 onMounted(async () => {
@@ -127,16 +127,7 @@ const stats = computed(() => [
       @submit="handleSubmitDecision"
     />
 
-    <!-- Toast -->
-    <Transition name="toast">
-      <div v-if="toast.show" class="page-toast" :class="toast.type === 'success' ? 'page-toast--ok' : 'page-toast--err'">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path v-if="toast.type === 'success'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          <path v-else stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        {{ toast.message }}
-      </div>
-    </Transition>
+    <ToastNotice v-model:visible="toast.show" :message="toast.message" :type="toast.type" />
 
   </div>
 </template>
@@ -215,14 +206,4 @@ const stats = computed(() => [
 }
 
 /* Toast */
-.page-toast {
-  position: fixed; bottom: 24px; right: 24px; z-index: 60;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-}
-.page-toast--ok  { background: #16A34A; color: white; }
-.page-toast--err { background: #DC2626; color: white; }
-.toast-enter-active, .toast-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(6px); }
 </style>

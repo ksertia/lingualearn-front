@@ -9,6 +9,11 @@
 <script setup lang="ts">
 import SessionExpiredModal from "~/components/session/SessionExpiredModal.vue";
 import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
+
+const { locale } = useI18n()
+useHead(() => ({
+  htmlAttrs: { lang: locale.value },
+}))
 </script>
 
 <style>

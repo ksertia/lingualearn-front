@@ -135,6 +135,11 @@ export const useUserStore = defineStore('user', () => {
     if (result && activeFilterKey === filterKey) applyFilteredUsers(result)
   }
 
+  async function searchUserOptions(search: string, limit = 8): Promise<User[]> {
+    const response = await apiService.getFilterUsers({ search, page: 1, limit })
+    return response.success && response.data ? response.data.users ?? [] : []
+  }
+
   // -----------------------
   // CREATE USER
   // -----------------------
@@ -258,6 +263,7 @@ export const useUserStore = defineStore('user', () => {
     error,
     fetchUsers,
     fetchFilterUsers,
+    searchUserOptions,
     createUser,
     putUser,
     deleteUser

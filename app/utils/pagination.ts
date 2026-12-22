@@ -60,6 +60,7 @@ export function normalizePaginatedListResponse<T>(
   items ??= []
 
   const metadata = records.flatMap(record => [
+    record,
     asRecord(record.pagination),
     asRecord(record.meta),
     asRecord(asRecord(record.meta).pagination),

@@ -14,6 +14,13 @@
     "sloganAction": "Faites-la revivre.",
     "platform": "Plateforme d'apprentissage des langues"
   },
+  "ui": {
+    "pagination": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "label": "Pagination"
+    }
+  },
   "admin": {
     "theme": {
       "darkMode": "Activer le mode sombre",
@@ -433,6 +440,7 @@
       "lastPublication": "Dernière pub.",
       "cancel": "Annuler",
       "suspendTrainer": "Suspendre le formateur",
+      "suspendTrainerMessage": "Voulez-vous suspendre {name} ?",
       "detailsReport": "Détails du signalement",
       "report": "Signalement",
       "reason": "Motif:",

@@ -14,6 +14,13 @@
     "sloganAction": "Bring it back to life.",
     "platform": "Language learning platform"
   },
+  "ui": {
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "label": "Pagination"
+    }
+  },
   "admin": {
     "theme": {
       "darkMode": "Enable dark mode",
@@ -433,6 +440,7 @@
       "lastPublication": "Last publication",
       "cancel": "Cancel",
       "suspendTrainer": "Suspend trainer",
+      "suspendTrainerMessage": "Suspend {name}?",
       "detailsReport": "Report details",
       "report": "Report",
       "reason": "Reason:",

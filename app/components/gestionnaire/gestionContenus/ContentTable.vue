@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useContenuStore } from "~/stores/contenuStore";
+import PaginationControl from "~/components/ui/PaginationControl.vue";
+import StatePanel from "~/components/ui/StatePanel.vue";
 import type { Contenu, ContenuSortField } from "~/types/contenu";
 const { t, locale } = useI18n()
 
@@ -127,17 +129,12 @@ const getSortIcon = (field: ContenuSortField) => {
 };
 
 // Pagination
-const totalPages = computed(() =>
-  Math.ceil(store.filteredContenus.length / store.pagination.limit),
-);
+const totalPages = computed(() => store.pagination.totalPages ?? (store.pagination.hasMore ? store.pagination.page + 1 : store.pagination.page));
 const startItem = computed(
-  () => (store.pagination.page - 1) * store.pagination.limit + 1,
+  () => store.filteredContenus.length ? (store.pagination.page - 1) * store.pagination.limit + 1 : 0,
 );
 const endItem = computed(() =>
-  Math.min(
-    store.pagination.page * store.pagination.limit,
-    store.filteredContenus.length,
-  ),
+  store.filteredContenus.length ? (store.pagination.page - 1) * store.pagination.limit + store.filteredContenus.length : 0,
 );
 
 const handlePageChange = (page: number) => {
@@ -145,9 +142,7 @@ const handlePageChange = (page: number) => {
 };
 
 const displayedContenus = computed(() => {
-  const start = (store.pagination.page - 1) * store.pagination.limit;
-  const end = start + store.pagination.limit;
-  return store.filteredContenus.slice(start, end);
+  return store.filteredContenus;
 });
 </script>
 
@@ -155,65 +150,23 @@ const displayedContenus = computed(() => {
   <div
     class="content-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
   >
-    <!-- Loading State -->
-    <div
+    <StatePanel
       v-if="store.isLoading"
-      class="flex flex-col items-center justify-center py-16 px-6"
-    >
-      <div class="relative w-16 h-16">
-        <div
-          class="absolute inset-0 border-4 border-gray-200 rounded-full"
-        ></div>
-        <div
-          class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"
-        ></div>
-      </div>
-      <p class="mt-4 text-gray-500 font-medium">{{ t('manager.pages.loadingContent') }}</p>
-    </div>
-
-    <!-- Error State -->
-    <div
+      kind="loading"
+      :title="t('manager.pages.loadingContent')"
+    />
+    <StatePanel
       v-else-if="store.error"
-      class="bg-red-50 border border-red-200 m-6 p-6 rounded-2xl flex items-center gap-4 text-red-700"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-8 h-8 flex-shrink-0"
-        viewBox="0 0 256 256"
-      >
-        <path
-          fill="currentColor"
-          d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm-8 56a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm8 104a12 12 0 1 1 12-12a12 12 0 0 1-12 12Z"
-        />
-      </svg>
-      <div>
-        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
-        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
-      </div>
-    </div>
-
-    <!-- Empty State -->
-    <div
+      kind="error"
+      :title="t('manager.pages.errorOccurred')"
+      :message="t('manager.pages.actionFailed')"
+    />
+    <StatePanel
       v-else-if="displayedContenus.length === 0"
-      class="flex flex-col items-center justify-center py-16 mx-6 mb-6 text-gray-400 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-16 h-16 mb-4 opacity-20"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1"
-          d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-        />
-      </svg>
-      <p class="text-lg font-medium">{{ t('manager.pages.noContent') }}</p>
-      <p class="text-sm">{{ t('manager.pages.adjustFilters') }}</p>
-    </div>
+      kind="empty"
+      :title="t('manager.pages.noContent')"
+      :message="t('manager.pages.adjustFilters')"
+    />
 
     <!-- Table -->
     <div v-else>
@@ -437,71 +390,18 @@ const displayedContenus = computed(() => {
       </div>
 
       <!-- Pagination -->
-      <div
-        v-if="store.filteredContenus.length > 0"
-        class="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50"
-      >
+      <div v-if="store.pagination.total !== 0 || store.filteredContenus.length > 0" class="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50">
         <div class="text-sm text-gray-500">
-          {{ t("manager.contentTable.pagination", { start: startItem, end: endItem, total: store.filteredContenus.length }) }}
+          {{ t("manager.contentTable.pagination", { start: startItem, end: endItem, total: store.pagination.total ?? endItem }) }}
         </div>
-
-        <div v-if="totalPages > 1" class="flex items-center gap-2">
-          <button
-            @click="handlePageChange(store.pagination.page - 1)"
-            :disabled="store.pagination.page === 1"
-            class="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
-
-          <button
-            v-for="page in totalPages"
-            :key="page"
-            @click="handlePageChange(page)"
-            class="w-10 h-10 rounded-lg text-sm font-medium transition-colors"
-            :class="
-              store.pagination.page === page
-                ? 'bg-[#000099] text-white'
-                : 'text-gray-600 hover:bg-gray-50 border border-gray-200'
-            "
-          >
-            {{ page }}
-          </button>
-
-          <button
-            @click="handlePageChange(store.pagination.page + 1)"
-            :disabled="store.pagination.page === totalPages"
-            class="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
+        <PaginationControl
+          :page="store.pagination.page"
+          :total-pages="totalPages"
+          :previous-label="t('ui.pagination.previous')"
+          :next-label="t('ui.pagination.next')"
+          :page-label="t('ui.pagination.label')"
+          @page-change="handlePageChange"
+        />
       </div>
     </div>
   </div>

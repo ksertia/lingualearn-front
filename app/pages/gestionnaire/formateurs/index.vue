@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFormateurStore } from '~/stores/formateurStore'
 import FormateursList from '~/components/gestionnaire/formateurs/FormateursList.vue'
+import ToastNotice from '~/components/ui/ToastNotice.vue'
 
 definePageMeta({ layout: 'gestionnaire' })
 const { t } = useI18n()
@@ -11,15 +12,16 @@ const router = useRouter()
 const searchInput  = ref('')
 const statusFilter = ref<'all' | 'active' | 'suspended'>('all')
 const toast = ref<{ show: boolean; text: string; type: 'success' | 'error' }>({ show: false, text: '', type: 'success' })
-let toastTimer: ReturnType<typeof setTimeout> | null = null
+let searchTimer: ReturnType<typeof setTimeout> | null = null
 
 const showToast = (text: string, type: 'success' | 'error' = 'success') => {
-  if (toastTimer) clearTimeout(toastTimer)
   toast.value = { show: true, text, type }
-  toastTimer = setTimeout(() => { toast.value.show = false }, 2800)
 }
 
-const handleSearch        = (v: string)                      => store.setSearch(v)
+const handleSearch = (value: string) => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => store.setSearch(value), 300)
+}
 const handleStatusFilter  = (v: 'all' | 'active' | 'suspended') => store.setStatusFilter(v)
 const handleView          = (id: string)                     => router.push(`/gestionnaire/formateurs/${id}`)
 
@@ -32,6 +34,10 @@ const handleReactivate = async (id: string) => {
   const ok = await store.reactivateFormateur(id)
   showToast(ok ? t('manager.formateurs.reactivateSuccess') : t('manager.formateurs.reactivateError'), ok ? 'success' : 'error')
 }
+
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer)
+})
 
 const stats = computed(() => [
   { label: t('manager.formateurs.total'),        getValue: () => store.statsSummary.total,       color: 'blue',   icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
@@ -63,7 +69,7 @@ const stats = computed(() => [
           </div>
           <span class="sc-lbl">{{ s.label }}</span>
         </div>
-        <div class="sc-val">{{ s.getValue() }}</div>
+        <div class="sc-val">{{ s.getValue() ?? '—' }}</div>
       </div>
     </div>
 
@@ -99,20 +105,7 @@ const stats = computed(() => [
       @reactivate="handleReactivate"
     />
 
-    <!-- Toast -->
-    <Transition name="toast">
-      <div
-        v-if="toast.show"
-        class="page-toast"
-        :class="toast.type === 'success' ? 'page-toast--ok' : 'page-toast--err'"
-      >
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path v-if="toast.type === 'success'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          <path v-else stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        {{ toast.text }}
-      </div>
-    </Transition>
+    <ToastNotice v-model:visible="toast.show" :message="toast.text" :type="toast.type" />
 
   </div>
 </template>
@@ -193,17 +186,4 @@ const stats = computed(() => [
 }
 .filter-select:focus { border-color: #16A34A; }
 
-/* Toast */
-.page-toast {
-  position: fixed; bottom: 24px; right: 24px; z-index: 60;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; border-radius: 10px;
-  font-size: 13px; font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-}
-.page-toast--ok  { background: #16A34A; color: white; }
-.page-toast--err { background: #DC2626; color: white; }
-
-.toast-enter-active, .toast-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(6px); }
 </style>

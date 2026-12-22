@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useLearnerService } from '~/services/learner-service'
+import { useLearnerDemoService } from '~/services/demo/learner-service'
 import type {
   LearnerLanguage,
   LearnerParcours,
@@ -12,7 +12,7 @@ import type {
 } from '~/types/learner'
 
 export const useLearnerStore = defineStore('learner', () => {
-  const service = useLearnerService()
+  const service = useLearnerDemoService()
 
   // ── State ──────────────────────────────────────────────────────────────────
 

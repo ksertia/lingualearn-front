@@ -32,9 +32,7 @@
     <template v-else>
 
       <!-- Toast -->
-      <div v-if="toast.message" class="toast" :class="toast.type === 'success' ? 'toast--ok' : 'toast--err'">
-        {{ toast.message }}
-      </div>
+      <ToastNotice v-model:visible="toast.show" :message="toast.message" :type="toast.type" />
 
       <!-- Create form -->
       <div class="card">
@@ -280,8 +278,8 @@
 import { ref, computed, onMounted, h, defineComponent, type PropType } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useContentStore } from '~/stores/contentStore'
-import { useApiService } from '~/services/api'
-import TrainerPagination from '~/components/Module-formateur/TrainerPagination.vue'
+import TrainerPagination from '~/components/module-formateur/TrainerPagination.vue'
+import ToastNotice from '~/components/ui/ToastNotice.vue'
 import type { Content, ContentType, ContentBlock, BlockType } from '~/types/content'
 const { t } = useI18n()
 
@@ -294,7 +292,6 @@ const router = useRouter()
 const subThemeId = route.params.id as string
 
 const contentStore = useContentStore()
-const apiService = useApiService()
 
 onMounted(async () => {
   await contentStore.fetchBySubTheme(subThemeId, contentStore.getPageForSubTheme(subThemeId))
@@ -327,10 +324,9 @@ const blockTypeLabel = computed<Record<string, string>>(() => ({
   pdf: t('trainerModule.contents.blockTypeLabel.pdf'),
 }))
 
-const toast = ref({ message: '', type: 'success' as 'success' | 'error' })
+const toast = ref({ show: false, message: '', type: 'success' as 'success' | 'error' })
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  toast.value = { message, type }
-  setTimeout(() => (toast.value.message = ''), 3000)
+  toast.value = { show: true, message, type }
 }
 
 /* ================= CRÉATION ================= */
@@ -577,9 +573,7 @@ const acceptFor = (blockType: BlockType) => {
 const uploadFile = async (file: File, mediaType: 'image' | 'video' | 'audio' | 'pdf') => {
   isUploading.value = true
   try {
-    const response: any = await apiService.uploadMedia(mediaType, file)
-    const data = response?.data ?? response
-    return data?.url || data?.mediaUrl || ''
+    return await contentStore.uploadMedia(mediaType, file)
   } catch {
     showToast(t('trainerModule.contents.uploadError'), 'error')
     return ''
@@ -791,16 +785,6 @@ const ContentTypeFields = defineComponent({
 }
 .btn-back:hover { background: #F3F4F6; border-color: #D1D5DB; }
 .back-ico { width: 16px; height: 16px; }
-
-/* Toast */
-.toast {
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-}
-.toast--ok { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
-.toast--err { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
 
 /* Loading */
 .state-center {

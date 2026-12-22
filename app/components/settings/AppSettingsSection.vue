@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useAppSettingsStore } from '~/stores/appSettingsStore'
-import { useApiService } from '~/services/api'
+import { useUserStore } from '~/stores/userStore'
 import type { User } from '~/types/auth'
 
 const emit = defineEmits<{
@@ -10,7 +10,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const settingsStore = useAppSettingsStore()
-const apiService = useApiService()
+const userStore = useUserStore()
 
 const localValues = ref<Record<string, string>>({})
 const isSaving = ref<Record<string, boolean>>({})
@@ -30,8 +30,7 @@ let isSelectingUser = false
 async function performSearch(q: string) {
   isSearching.value = true
   try {
-    const res = await apiService.getFilterUsers({ search: q, limit: 8 })
-    searchResults.value = (res.success && res.data) ? (res.data.users ?? []) : []
+    searchResults.value = await userStore.searchUserOptions(q, 8)
   } catch {
     searchResults.value = []
   } finally {

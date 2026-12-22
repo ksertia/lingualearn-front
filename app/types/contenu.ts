@@ -128,12 +128,12 @@ export interface ContenuDetailResponse {
 // Statistiques globales des contenus
 export interface ContenuStatsSummary {
   total: number
-  active: number
-  disabled: number
-  publishedToday: number
-  publishedThisWeek: number
-  publishedThisMonth: number
-  totalEnrolled: number
+  active: number | null
+  disabled: number | null
+  publishedToday: number | null
+  publishedThisWeek: number | null
+  publishedThisMonth: number | null
+  totalEnrolled: number | null
 }
 
 // Journal d'audit pour les actions du gestionnaire

@@ -1,19 +1,13 @@
 <script setup lang="ts">
 import { useContenuStore } from "~/stores/contenuStore";
 import { useLanguageStore } from "~/stores/languageStore";
-import { useFormateurStore } from "~/stores/formateurStore";
 import { useLevelStore } from "~/stores/levelStore";
+import type { ContenuFilters } from "~/types/contenu";
 const { t } = useI18n()
 
 const store = useContenuStore();
 const languageStore = useLanguageStore();
-const formateurStore = useFormateurStore();
 const levelStore = useLevelStore();
-
-// Émettre les changements de filtres
-const emit = defineEmits<{
-  (e: "filter-change"): void;
-}>();
 
 // Computed pour les options de filtres
 const languages = computed(() => {
@@ -40,64 +34,45 @@ const levels = computed(() => {
   return Array.from(uniqueLevels.values());
 });
 
-const formateurs = computed(() => {
-  // Ne plus utiliser le filtrage par formateur
-  return [];
-});
-
 // Handlers
 const handleLanguageChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
-  store.filters.languageId = value;
-  store.filters.levelId = undefined; // Reset niveau si la langue change
-  emit("filter-change");
+  store.setFilter('languageId', value || undefined);
+  store.setFilter('levelId', undefined);
 };
 
 const handleLevelChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
-  store.filters.levelId = value;
-  emit("filter-change");
-};
-
-const handleFormateurChange = (event: Event) => {
-  const value = (event.target as HTMLSelectElement).value;
-  store.filters.formateurId = value;
-  emit("filter-change");
+  store.setFilter('levelId', value || undefined);
 };
 
 const handleStatusChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
-  store.filters.status = value as any;
-  emit("filter-change");
+  store.setFilter('status', value as ContenuFilters['status']);
 };
 
 const handleDateFromChange = (event: Event) => {
   const value = (event.target as HTMLInputElement).value;
-  store.filters.dateFrom = value;
-  emit("filter-change");
+  store.setFilter('dateFrom', value || undefined);
 };
 
 const handleDateToChange = (event: Event) => {
   const value = (event.target as HTMLInputElement).value;
-  store.filters.dateTo = value;
-  emit("filter-change");
+  store.setFilter('dateTo', value || undefined);
 };
 
 const handleMinEnrolledChange = (event: Event) => {
   const value = parseInt((event.target as HTMLInputElement).value);
-  store.filters.minEnrolled = isNaN(value) ? undefined : value;
-  emit("filter-change");
+  store.setFilter('minEnrolled', isNaN(value) ? undefined : value);
 };
 
 const handleMaxEnrolledChange = (event: Event) => {
   const value = parseInt((event.target as HTMLInputElement).value);
-  store.filters.maxEnrolled = isNaN(value) ? undefined : value;
-  emit("filter-change");
+  store.setFilter('maxEnrolled', isNaN(value) ? undefined : value);
 };
 
 const handleReset = () => {
-  store.filters = { status: "all" };
-  emit("filter-change");
+  store.resetFilters();
 };
 
 // État pour afficher/masquer les filtres avancés
@@ -114,7 +89,7 @@ const showAdvancedFilters = ref(false);
         </svg>
         <input
           :value="store.filters.search"
-          @input="store.filters.search = ($event.target as HTMLInputElement).value"
+          @input="store.setFilter('search', ($event.target as HTMLInputElement).value || undefined)"
           type="text"
           :placeholder="t('manager.pages.searchContent')"
           class="cf-input"

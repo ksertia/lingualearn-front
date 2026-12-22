@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { useFormateurStore } from "~/stores/formateurStore";
+import PaginationControl from "~/components/ui/PaginationControl.vue";
+import ConfirmDialog from "~/components/ui/ConfirmDialog.vue";
+import StatePanel from "~/components/ui/StatePanel.vue";
+import type { User } from '~/types/user';
 const { t, locale } = useI18n()
 
 const store = useFormateurStore();
@@ -35,7 +39,7 @@ const formatDateTime = (dateString?: string | Date) => {
 };
 
 const openMenuId = ref<string | null>(null);
-const formateurToSuspend = ref<any | null>(null);
+const formateurToSuspend = ref<User | null>(null);
 
 const toggleMenu = (id: string) => {
   openMenuId.value = openMenuId.value === id ? null : id;
@@ -69,7 +73,7 @@ const getInitials = (firstName?: string, lastName?: string) => {
   return `${f}${l}`.toUpperCase() || '?'
 };
 
-const getStatusBadge = (formateur: any) => {
+const getStatusBadge = (formateur: User) => {
   if (!formateur.isActive) {
     return {
       class: "bg-red-100 text-red-700 border-red-200",
@@ -88,12 +92,12 @@ const getStatusBadge = (formateur: any) => {
   };
 };
 
-const handleSuspend = (formateur: any) => {
+const handleSuspend = (formateur: User) => {
   formateurToSuspend.value = formateur;
   openMenuId.value = null;
 };
 
-const handleReactivate = (formateur: any) => {
+const handleReactivate = (formateur: User) => {
   store.reactivateFormateur(formateur.id);
   openMenuId.value = null;
 };
@@ -104,66 +108,33 @@ const handleViewDetail = (id: string) => {
     emit('view', id);
   });
 };
+
+const confirmSuspend = () => {
+  if (!formateurToSuspend.value) return
+  emit('suspend', formateurToSuspend.value.id)
+  formateurToSuspend.value = null
+}
 </script>
 
 <template>
   <div class="formateurs-list">
-    <div
+    <StatePanel
       v-if="store.isLoading"
-      class="flex flex-col items-center justify-center py-16"
-    >
-      <div class="relative w-16 h-16">
-        <div
-          class="absolute inset-0 border-4 border-gray-200 rounded-full"
-        ></div>
-        <div
-          class="absolute inset-0 border-4 border-[#000099] rounded-full border-t-transparent animate-spin"
-        ></div>
-      </div>
-      <p class="mt-4 text-gray-500 font-medium">{{ t('manager.pages.loadingTrainers') }}</p>
-    </div>
-
-    <div
+      kind="loading"
+      :title="t('manager.pages.loadingTrainers')"
+    />
+    <StatePanel
       v-else-if="store.error"
-      class="bg-red-50 border border-red-200 p-6 rounded-2xl flex items-center gap-4 text-red-700"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-8 h-8 flex-shrink-0"
-        viewBox="0 0 256 256"
-      >
-        <path
-          fill="currentColor"
-          d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm-8 56a8 8 0 0 1 16 0v56a8 8 0 0 1-16 0Zm8 104a12 12 0 1 1 12-12a12 12 0 0 1-12 12Z"
-        />
-      </svg>
-      <div>
-        <p class="font-bold">{{ t('manager.pages.errorOccurred') }}</p>
-        <p class="text-sm opacity-90">{{ t('manager.pages.actionFailed') }}</p>
-      </div>
-    </div>
-
-    <div
+      kind="error"
+      :title="t('manager.pages.errorOccurred')"
+      :message="t('manager.pages.actionFailed')"
+    />
+    <StatePanel
       v-else-if="displayedFormateurs.length === 0"
-      class="flex flex-col items-center justify-center py-16 text-gray-400 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-16 h-16 mb-4 opacity-20"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1"
-          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-        />
-      </svg>
-      <p class="text-lg font-medium">{{ t('manager.pages.noTrainers') }}</p>
-      <p class="text-sm">{{ t('manager.pages.adjustFilters') }}</p>
-    </div>
+      kind="empty"
+      :title="t('manager.pages.noTrainers')"
+      :message="t('manager.pages.adjustFilters')"
+    />
 
     <div v-else class="overflow-x-auto -mx-8 px-8">
       <div class="min-w-[900px]">
@@ -424,25 +395,26 @@ const handleViewDetail = (id: string) => {
         </div>
       </div>
     </div>
+    <PaginationControl
+      v-if="!props.limit"
+      :page="store.pagination.page"
+      :total-pages="store.pagination.totalPages"
+      :previous-label="t('ui.pagination.previous')"
+      :next-label="t('ui.pagination.next')"
+      :page-label="t('ui.pagination.label')"
+      @page-change="store.setPage"
+    />
   </div>
 
-  <div v-if="formateurToSuspend" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-      <h3 class="text-lg font-semibold text-slate-900 mb-2">{{ t('manager.pages.suspendTrainer') }}</h3>
-      <p class="text-sm text-slate-600 mb-6">
-        Voulez-vous suspendre {{ formateurToSuspend.firstName }} {{ formateurToSuspend.lastName }} ?
-      </p>
-      <div class="flex justify-end gap-3">
-        <button class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600" @click="formateurToSuspend = null">{{ t('manager.pages.cancel') }}</button>
-        <button
-          class="px-4 py-2 rounded-lg bg-red-600 text-white"
-          @click="store.suspendFormateur(formateurToSuspend.id); formateurToSuspend = null"
-        >
-          {{ t("manager.pages.suspend") }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <ConfirmDialog
+    :open="Boolean(formateurToSuspend)"
+    :title="t('manager.pages.suspendTrainer')"
+    :message="t('manager.pages.suspendTrainerMessage', { name: `${formateurToSuspend?.firstName ?? ''} ${formateurToSuspend?.lastName ?? ''}`.trim() })"
+    :confirm-label="t('manager.pages.suspend')"
+    :cancel-label="t('manager.pages.cancel')"
+    @cancel="formateurToSuspend = null"
+    @confirm="confirmSuspend"
+  />
 </template>
 
 <style scoped>

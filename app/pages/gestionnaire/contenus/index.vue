@@ -3,6 +3,8 @@ import { useContenuStore } from '~/stores/contenuStore'
 import ContentFilters from '~/components/gestionnaire/gestionContenus/ContentFilters.vue'
 import ContentTable from '~/components/gestionnaire/gestionContenus/ContentTable.vue'
 import ContentDetailsDrawer from '~/components/gestionnaire/gestionContenus/ContentDetailsDrawer.vue'
+import ConfirmDialog from '~/components/ui/ConfirmDialog.vue'
+import ToastNotice from '~/components/ui/ToastNotice.vue'
 import type { Contenu } from '~/types/contenu'
 
 definePageMeta({ layout: 'gestionnaire' })
@@ -17,7 +19,6 @@ const toast = ref<{ show: boolean; message: string; type: 'success' | 'error' }>
 
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   toast.value = { show: true, message, type }
-  setTimeout(() => { toast.value.show = false }, 3000)
 }
 
 onMounted(async () => {
@@ -77,7 +78,7 @@ const stats = computed(() => [
           </div>
           <span class="sc-lbl">{{ s.label }}</span>
         </div>
-        <div class="sc-val">{{ s.getValue() }}</div>
+        <div class="sc-val">{{ s.getValue() ?? '—' }}</div>
       </div>
     </div>
 
@@ -92,30 +93,16 @@ const stats = computed(() => [
     <!-- Drawer -->
     <ContentDetailsDrawer :contenu-id="selectedContenuId" @close="closeDrawer" />
 
-    <!-- Confirm delete modal -->
-    <Teleport to="body">
-      <div v-if="contenuToDeleteId" class="modal-overlay" @click.self="contenuToDeleteId = null">
-        <div class="modal-box">
-          <h3 class="modal-title">{{ t('manager.contentPage.deleteTitle') }}</h3>
-          <p class="modal-msg">{{ t('manager.contentPage.deleteWarning') }}</p>
-          <div class="modal-actions">
-            <button class="btn-cancel" @click="contenuToDeleteId = null">{{ t('manager.contentPage.cancel') }}</button>
-            <button class="btn-danger" @click="confirmDelete">{{ t('manager.contentPage.delete') }}</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
-    <!-- Toast -->
-    <Transition name="toast">
-      <div v-if="toast.show" class="page-toast" :class="toast.type === 'success' ? 'page-toast--ok' : 'page-toast--err'">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path v-if="toast.type === 'success'" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          <path v-else stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        {{ toast.message }}
-      </div>
-    </Transition>
+    <ConfirmDialog
+      :open="Boolean(contenuToDeleteId)"
+      :title="t('manager.contentPage.deleteTitle')"
+      :message="t('manager.contentPage.deleteWarning')"
+      :confirm-label="t('manager.contentPage.delete')"
+      :cancel-label="t('manager.contentPage.cancel')"
+      @cancel="contenuToDeleteId = null"
+      @confirm="confirmDelete"
+    />
+    <ToastNotice v-model:visible="toast.show" :message="toast.message" :type="toast.type" />
 
   </div>
 </template>
@@ -165,33 +152,4 @@ const stats = computed(() => [
   overflow: hidden;
 }
 
-/* Modal */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 60;
-  background: rgba(0,0,0,0.35); backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
-}
-.modal-box {
-  background: white; border-radius: 14px; padding: 28px; max-width: 400px; width: 100%;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(17,24,39,0.06);
-}
-.modal-title { font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 8px; }
-.modal-msg   { font-size: 13px; color: #6B7280; line-height: 1.6; margin-bottom: 20px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.btn-cancel { height: 34px; padding: 0 14px; font-size: 13px; font-weight: 500; color: #6B7280; background: none; border: none; border-radius: 7px; cursor: pointer; transition: background 0.12s; }
-.btn-cancel:hover { background: #F3F4F6; }
-.btn-danger { height: 34px; padding: 0 18px; font-size: 13px; font-weight: 500; color: white; background: #DC2626; border: none; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
-.btn-danger:hover { background: #B91C1C; }
-
-/* Toast */
-.page-toast {
-  position: fixed; bottom: 24px; right: 24px; z-index: 60;
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-}
-.page-toast--ok  { background: #16A34A; color: white; }
-.page-toast--err { background: #DC2626; color: white; }
-.toast-enter-active, .toast-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(6px); }
 </style>

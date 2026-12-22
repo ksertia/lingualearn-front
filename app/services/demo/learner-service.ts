@@ -1,8 +1,6 @@
 /**
- * Learner Service — couche de données mockées.
- * Toutes les méthodes retournent des Promises simulant des appels API.
- * Pour connecter une vraie API, remplacer le corps de chaque méthode
- * par un appel à useApiService() en conservant la même signature.
+ * Adaptateur de démonstration apprenant : les données sont mockées et les
+ * mutations ne sont pas persistées dans l'API.
  */
 
 import {
@@ -35,7 +33,7 @@ function delay(ms = MOCK_DELAY): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-export const useLearnerService = () => {
+export const useLearnerDemoService = () => {
   // ── Langues ────────────────────────────────────────────────────────────────
 
   async function getMyLanguages(): Promise<LearnerLanguage[]> {

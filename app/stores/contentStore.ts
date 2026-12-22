@@ -152,6 +152,16 @@ export const useContentStore = defineStore('content', () => {
     }
   }
 
+  async function uploadMedia(mediaType: 'image' | 'video' | 'audio' | 'pdf', file: File): Promise<string> {
+    const response = await apiService.uploadMedia(mediaType, file) as {
+      data?: { url?: string; mediaUrl?: string }
+      url?: string
+      mediaUrl?: string
+    }
+    const data = response?.data ?? response
+    return data.url || data.mediaUrl || ''
+  }
+
   async function createContent(data: ContentCreateRequest) {
     isLoading.value = true
     error.value = null
@@ -313,6 +323,7 @@ export const useContentStore = defineStore('content', () => {
     getPageForSubTheme,
     fetchBySubTheme,
     fetchContentById,
+    uploadMedia,
     createContent,
     updateContent,
     deleteContent,

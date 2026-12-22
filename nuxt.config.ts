@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from '@tailwindcss/vite'
 
+const apiProxyTarget = process.env.API_PROXY_TARGET?.replace(/\/+$/, '')
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
@@ -33,11 +35,13 @@ export default defineNuxtConfig({
   },
   // Le navigateur appelle l'API en same-origin (HTTPS) ; le serveur Nuxt relaie vers le backend HTTP.
   // Évite l'erreur "Mixed Content". Cible modifiable via API_PROXY_TARGET.
-  routeRules: {
-    '/api/v1/**': {
-      proxy: `${process.env.API_PROXY_TARGET}/api/v1/**`,
-    },
-  },
+  routeRules: apiProxyTarget
+    ? {
+        '/api/v1/**': {
+          proxy: `${apiProxyTarget}/api/v1/**`,
+        },
+      }
+    : {},
   runtimeConfig: {
     public: {
       // Relatif par défaut. Ne pas définir NUXT_PUBLIC_API_BASE avec une URL http:// en prod.
@@ -55,9 +59,6 @@ export default defineNuxtConfig({
     // },
     head: {
       title: 'TiBi - Plateforme de gestion de contenu de langues tranditionnelles africaines',
-      htmlAttrs: {
-        lang: 'fr'
-      },
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

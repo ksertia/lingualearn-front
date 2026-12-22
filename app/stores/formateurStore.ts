@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useApiService } from '~/services/api'
+import { setBoundedCacheEntry } from '~/utils/cache'
 import type { User } from '~/types/user'
 import type { ApiResponse } from '~/types/learning'
 
@@ -24,33 +25,18 @@ export const useFormateurStore = defineStore('formateur', () => {
   const error = ref<string | null>(null)
   const errorDetail = ref<string | null>(null)
   const totalFromApi = ref(0)
+  const page = ref(1)
+  const pageSize = 20
   const USERS_CACHE_TTL_MS = 30_000
-  let usersFetchedAt = 0
-  let usersLoaded = false
-  let usersRequest: Promise<void> | null = null
+  const usersCache = new Map<string, { users: User[]; total: number; fetchedAt: number }>()
+  const usersRequests = new Map<string, Promise<void>>()
+  let activeUsersKey: string | null = null
 
   const search = ref('')
   const statusFilter = ref<'all' | 'active' | 'suspended'>('all')
 
   const users = computed(() => {
     let result = allUsers.value
-
-    const term = search.value.trim().toLowerCase()
-    if (term) {
-      result = result.filter(u => {
-        const firstName = (u.profile?.firstName ?? '').toLowerCase()
-        const lastName = (u.profile?.lastName ?? '').toLowerCase()
-        const email = (u.email ?? '').toLowerCase()
-        const username = (u.username ?? '').toLowerCase()
-        return (
-          firstName.includes(term) ||
-          lastName.includes(term) ||
-          email.includes(term) ||
-          username.includes(term)
-        )
-      })
-    }
-
     if (statusFilter.value === 'active') {
       result = result.filter(u => u.isActive)
     } else if (statusFilter.value === 'suspended') {
@@ -62,57 +48,95 @@ export const useFormateurStore = defineStore('formateur', () => {
 
   const statsSummary = computed(() => ({
     total: totalFromApi.value,
-    active: allUsers.value.filter(u => u.isActive).length,
-    suspended: allUsers.value.filter(u => !u.isActive).length,
-    withReports: allUsers.value.filter(u => (u as any).reports?.length > 0).length
+    active: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => u.isActive).length : null,
+    suspended: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => !u.isActive).length : null,
+    withReports: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => (u as any).reports?.length > 0).length : null,
   }))
 
   const pagination = computed(() => ({
-    page: 1,
-    limit: allUsers.value.length,
-    total: totalFromApi.value
+    page: page.value,
+    limit: pageSize,
+    total: totalFromApi.value,
+    totalPages: Math.ceil(totalFromApi.value / pageSize),
   }))
 
   function setSearch(value: string) {
-    search.value = value
+    const normalizedValue = value.trim()
+    if (search.value === normalizedValue) return
+    search.value = normalizedValue
+    page.value = 1
+    return fetchFormateurUsers({ force: true })
   }
 
   function setStatusFilter(value: 'all' | 'active' | 'suspended') {
     statusFilter.value = value
+    return fetchFormateurUsers({ page: 1 })
   }
 
-  function fetchFormateurUsers(options: { force?: boolean } = {}): Promise<void> {
-    if (usersRequest) return usersRequest
-    if (!options.force && usersLoaded && Date.now() - usersFetchedAt < USERS_CACHE_TTL_MS) {
+  async function fetchFormateurUsers(options: { force?: boolean; page?: number } = {}): Promise<void> {
+    const requestedPage = Math.max(1, Math.floor(options.page ?? page.value))
+    page.value = requestedPage
+    const normalizedSearch = search.value.trim()
+    const key = JSON.stringify([requestedPage, normalizedSearch])
+    activeUsersKey = key
+
+    const pendingRequest = usersRequests.get(key)
+    if (pendingRequest) return pendingRequest
+
+    const cached = usersCache.get(key)
+    if (!options.force && cached && Date.now() - cached.fetchedAt < USERS_CACHE_TTL_MS) {
+      allUsers.value = cached.users
+      totalFromApi.value = cached.total
       return Promise.resolve()
     }
 
     const request = (async () => {
-      isLoading.value = true
-      error.value = null
+      if (activeUsersKey === key) {
+        isLoading.value = true
+        error.value = null
+      }
 
       try {
         const response: ApiResponse<UsersListResponse> =
-          await apiService.getFilterUsers({ accountType: 'teacher' })
+          await apiService.getFilterUsers({
+            accountType: 'teacher',
+            page: requestedPage,
+            limit: pageSize,
+            ...(normalizedSearch ? { search: normalizedSearch } : {}),
+          })
 
         if (response.success && response.data) {
-          allUsers.value = response.data.users ?? []
-          totalFromApi.value = response.data.pagination?.total ?? allUsers.value.length
-          usersLoaded = true
-          usersFetchedAt = Date.now()
+          const result = {
+            users: response.data.users ?? [],
+            total: response.data.pagination?.total ?? response.data.users?.length ?? 0,
+            fetchedAt: Date.now(),
+          }
+          setBoundedCacheEntry(usersCache, key, result, 30)
+          if (activeUsersKey === key) {
+            allUsers.value = result.users
+            totalFromApi.value = result.total
+          }
         } else {
-          error.value = 'Impossible de charger les formateurs'
+          if (activeUsersKey === key) error.value = 'Impossible de charger les formateurs'
         }
       } catch (err: any) {
-        error.value = err?.data?.message || err?.message || 'Erreur réseau'
+        if (activeUsersKey === key) {
+          error.value = err?.data?.message || err?.message || 'Erreur réseau'
+        }
       } finally {
-        isLoading.value = false
-        usersRequest = null
+        usersRequests.delete(key)
+        if (activeUsersKey === key) isLoading.value = false
       }
     })()
 
-    usersRequest = request
+    usersRequests.set(key, request)
     return request
+  }
+
+  function setPage(nextPage: number) {
+    const targetPage = Math.min(Math.max(1, Math.floor(nextPage)), pagination.value.totalPages || 1)
+    if (targetPage === page.value) return Promise.resolve()
+    return fetchFormateurUsers({ page: targetPage })
   }
 
   async function fetchFormateurDetail(id: string) {
@@ -146,6 +170,7 @@ export const useFormateurStore = defineStore('formateur', () => {
       }
       const user = allUsers.value.find(u => u.id === id)
       if (user) user.isActive = false
+      usersCache.clear()
       return true
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Erreur'
@@ -161,6 +186,7 @@ export const useFormateurStore = defineStore('formateur', () => {
       }
       const user = allUsers.value.find(u => u.id === id)
       if (user) user.isActive = true
+      usersCache.clear()
       return true
     } catch (err: any) {
       error.value = err?.data?.message || err?.message || 'Erreur'
@@ -179,8 +205,10 @@ export const useFormateurStore = defineStore('formateur', () => {
     errorDetail,
     search,
     statusFilter,
+    page,
     setSearch,
     setStatusFilter,
+    setPage,
     fetchFormateurUsers,
     fetchFormateurDetail,
     suspendFormateur,

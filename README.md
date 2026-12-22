@@ -27,13 +27,13 @@ Application frontend Nuxt 4 / Vue 3 de la plateforme TiBi LinguaLearn. Elle four
 npm install
 ```
 
-Créer éventuellement un fichier `.env` à la racine :
+Pour utiliser le proxy same-origin, configurer la cible API dans un fichier `.env` local :
 
 ```dotenv
 PORT=3200
 NUXT_PUBLIC_API_BASE=/api/v1
 NUXT_PUBLIC_DISCOVER_API_BASE=https://api.tibi.sahelys.com/api
-API_PROXY_TARGET=http://213.32.120.11:4001
+API_PROXY_TARGET=http://<api-host>:<port>
 API_SECRET=change-me
 ```
 
@@ -60,8 +60,9 @@ npm run preview
 | `npm run build` | Génère le build de production |
 | `npm run generate` | Génère le site statique |
 | `npm run preview` | Prévisualise le build |
-
-Il n'y a actuellement aucun script npm dédié aux tests. Les dépendances de test sont présentes et peuvent être utilisées avec Vitest.
+| `npm run test` | Exécute les tests Vitest existants |
+| `npm run test:watch` | Lance Vitest en mode surveillance |
+| `npm run typecheck` | Vérifie les types Vue et TypeScript |
 
 ## Architecture
 
@@ -70,7 +71,8 @@ app/
 ├── components/       Composants réutilisables par domaine
 ├── layouts/          Gabarits admin, gestionnaire, formateur, apprenant...
 ├── pages/            Routes basées sur les fichiers
-├── services/         Accès API centralisé
+├── services/api/     Transport HTTP et endpoints par domaine
+├── services/demo/   Adaptateurs de données de démonstration
 ├── stores/           Stores Pinia
 ├── types/            Contrats TypeScript
 └── assets/css/       Styles globaux
@@ -78,14 +80,18 @@ app/
 
 ### Couche API
 
-`app/services/api.ts` contient le client central. Il :
+`app/services/api/core.ts` contient le transport HTTP commun. Les endpoints sont répartis par domaine dans `app/services/api/` (utilisateurs, curriculum, contenus, apprentissage, découverte et plateforme). `app/services/api.ts` conserve une façade compatible pour les stores existants. Le client :
 
 - utilise une instance `$fetch.create` avec URL de base runtime ;
 - ajoute automatiquement le JWT dans l'en-tête `Authorization: Bearer ...` ;
 - lit le token du store ou du cookie `token` ;
 - affiche éventuellement la modale de session expirée sur 401/403, hors certains endpoints temps réel.
 
-Le proxy Nuxt redirige `/api/v1/**` vers `API_PROXY_TARGET` (par défaut `http://213.32.120.11:4001`). Cela évite les appels Mixed Content depuis un frontend HTTPS.
+Le proxy Nuxt redirige `/api/v1/**` vers `API_PROXY_TARGET`. Aucune cible n'est définie par défaut : la variable doit être configurée pour activer le proxy. Cela évite les appels Mixed Content depuis un frontend HTTPS.
+
+Les stores apprenant et signalements utilisent encore des adaptateurs en mémoire sous `app/services/demo/`. Ils servent aux écrans de démonstration et ne sauvegardent pas les changements dans l'API.
+
+La liste gestionnaire des contenus envoie `page`, `limit`, recherche, filtres et tri à `GET /v1/contents`. Le backend doit appliquer ces paramètres et renvoyer ses métadonnées de pagination pour que la recherche porte sur tout le catalogue.
 
 Documentation API backend : https://api.tibi.sahelys.com/api-docs/
 
@@ -223,10 +229,11 @@ Commandes de validation disponibles :
 
 ```bash
 npm run build
-npx vue-tsc --noEmit
+npm run typecheck
+npm run test
 ```
 
-Il n'existe pas encore de script npm `test` dans `package.json`; si des tests sont ajoutés, prévoir au minimum :
+Le script `test` lance les tests Vitest existants. Pour renforcer la couverture, prévoir au minimum :
 
 - tests unitaires des stores et extracteurs de réponses ;
 - tests des services API mockés ;
