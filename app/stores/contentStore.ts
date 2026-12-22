@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useApiService } from '~/services/api'
+import { setBoundedCacheEntry } from '~/utils/cache'
 import type {
   Content,
   ContentCreateRequest,
@@ -18,8 +19,37 @@ export const useContentStore = defineStore('content', () => {
   const CACHE_TTL_MS = 60_000
   const cache = new Map<string, { items: Content[]; fetchedAt: number }>()
   const requests = new Map<string, Promise<Content[]>>()
+  let activeSubThemeId: string | null = null
+
+  const cacheItems = (subThemeId: string, items: Content[]) => {
+    setBoundedCacheEntry(cache, subThemeId, { items, fetchedAt: Date.now() }, 100)
+  }
+
+  const patchContent = (contentId: string, patch: (content: Content) => Content) => {
+    contents.value = contents.value.map(content => content.id === contentId ? patch(content) : content)
+    for (const entry of cache.values()) {
+      const index = entry.items.findIndex(content => content.id === contentId)
+      if (index !== -1) {
+        const items = [...entry.items]
+        items[index] = patch(items[index])
+        entry.items = items
+        entry.fetchedAt = Date.now()
+      }
+    }
+  }
+
+  const removeContent = (contentId: string) => {
+    contents.value = contents.value.filter(content => content.id !== contentId)
+    for (const entry of cache.values()) {
+      if (entry.items.some(content => content.id === contentId)) {
+        entry.items = entry.items.filter(content => content.id !== contentId)
+        entry.fetchedAt = Date.now()
+      }
+    }
+  }
 
   async function fetchBySubTheme(subThemeId: string, force = false): Promise<Content[]> {
+    activeSubThemeId = subThemeId
     const pendingRequest = requests.get(subThemeId)
     if (pendingRequest) return pendingRequest
 
@@ -37,16 +67,18 @@ export const useContentStore = defineStore('content', () => {
         const response: any = await apiService.getContentsBySubTheme(subThemeId)
         const data = response?.data ?? (Array.isArray(response) ? response : [])
         const items = Array.isArray(data) ? data : []
-        contents.value = items
-        cache.set(subThemeId, { items, fetchedAt: Date.now() })
+        if (activeSubThemeId === subThemeId) contents.value = items
+        cacheItems(subThemeId, items)
         return items
       } catch {
-        error.value = 'trainerModule.contents.loadError'
-        contents.value = []
+        if (activeSubThemeId === subThemeId) {
+          error.value = 'trainerModule.contents.loadError'
+          contents.value = []
+        }
         return []
       } finally {
-        isLoading.value = false
         requests.delete(subThemeId)
+        isLoading.value = requests.size > 0
       }
     })()
     requests.set(subThemeId, request)
@@ -58,11 +90,7 @@ export const useContentStore = defineStore('content', () => {
       const response: any = await apiService.getContent(id)
       const data = response?.data ?? response
       if (!data) return null
-      const index = contents.value.findIndex(c => c.id === id)
-      if (index !== -1) {
-        contents.value[index] = data
-        cache.clear()
-      }
+      patchContent(id, content => ({ ...content, ...data }))
       return data as Content
     } catch {
       error.value = 'trainerModule.contents.loadBlockError'
@@ -79,8 +107,12 @@ export const useContentStore = defineStore('content', () => {
       if (!created) {
         throw new Error(response?.message || 'trainerModule.contents.createError')
       }
-      contents.value.push(created)
-      cache.clear()
+      const subThemeId = created.subThemeId ?? data.subThemeId
+      const cachedItems = cache.get(subThemeId)?.items
+      const currentItems = activeSubThemeId === subThemeId ? contents.value : []
+      const items = [...(cachedItems ?? currentItems), created]
+      if (activeSubThemeId === subThemeId) contents.value = items
+      cacheItems(subThemeId, items)
       return created as Content
     } catch (err: any) {
       error.value = 'trainerModule.contents.createError'
@@ -99,11 +131,7 @@ export const useContentStore = defineStore('content', () => {
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.contents.updateError')
       }
-      const index = contents.value.findIndex(c => c.id === id)
-      if (index !== -1) {
-        contents.value[index] = { ...contents.value[index], ...updated }
-      }
-      cache.clear()
+      patchContent(id, content => ({ ...content, ...updated }))
       return updated as Content
     } catch (err: any) {
       error.value = 'trainerModule.contents.updateError'
@@ -122,8 +150,7 @@ export const useContentStore = defineStore('content', () => {
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.contents.deleteError')
       }
-      contents.value = contents.value.filter(c => c.id !== id)
-      cache.clear()
+      removeContent(id)
       return true
     } catch {
       error.value = 'trainerModule.contents.deleteError'
@@ -137,11 +164,10 @@ export const useContentStore = defineStore('content', () => {
     try {
       const response: any = await apiService.createContentBlock(contentId, data)
       const block = response?.data ?? response
-      const content = contents.value.find(c => c.id === contentId)
-      if (content) {
-        content.blocks = [...(content.blocks ?? []), block]
-      }
-      cache.clear()
+      patchContent(contentId, content => ({
+        ...content,
+        blocks: [...(content.blocks ?? []), block],
+      }))
       return block
     } catch (err: any) {
       error.value = 'trainerModule.contents.blockSaveError'
@@ -153,11 +179,10 @@ export const useContentStore = defineStore('content', () => {
     try {
       const response: any = await apiService.updateContentBlock(contentId, blockId, data)
       const block = response?.data ?? response
-      const content = contents.value.find(c => c.id === contentId)
-      if (content?.blocks) {
-        content.blocks = content.blocks.map(b => b.id === blockId ? { ...b, ...block } : b)
-      }
-      cache.clear()
+      patchContent(contentId, content => ({
+        ...content,
+        blocks: content.blocks?.map(item => item.id === blockId ? { ...item, ...block } : item),
+      }))
       return block
     } catch (err: any) {
       error.value = 'trainerModule.contents.blockSaveError'
@@ -168,11 +193,10 @@ export const useContentStore = defineStore('content', () => {
   async function deleteBlock(contentId: string, blockId: string) {
     try {
       const response: any = await apiService.deleteContentBlock(contentId, blockId)
-      const content = contents.value.find(c => c.id === contentId)
-      if (content?.blocks) {
-        content.blocks = content.blocks.filter(b => b.id !== blockId)
-      }
-      cache.clear()
+      patchContent(contentId, content => ({
+        ...content,
+        blocks: content.blocks?.filter(block => block.id !== blockId),
+      }))
       return response
     } catch (err: any) {
       error.value = 'trainerModule.contents.blockSaveError'
@@ -183,15 +207,17 @@ export const useContentStore = defineStore('content', () => {
   async function reorderBlocks(contentId: string, orderedIds: string[]) {
     try {
       const response: any = await apiService.reorderContentBlocks(contentId, orderedIds)
-      const content = contents.value.find(c => c.id === contentId)
-      if (content?.blocks) {
-        const byId = new Map(content.blocks.map(b => [b.id, b]))
-        content.blocks = orderedIds.map((id, idx) => {
-          const b = byId.get(id)
-          return b ? { ...b, index: idx } : b
-        }).filter(Boolean) as typeof content.blocks
-      }
-      cache.clear()
+      patchContent(contentId, content => {
+        if (!content.blocks) return content
+        const byId = new Map(content.blocks.map(block => [block.id, block]))
+        return {
+          ...content,
+          blocks: orderedIds.flatMap((id, index) => {
+            const block = byId.get(id)
+            return block ? [{ ...block, index }] : []
+          }),
+        }
+      })
       return response
     } catch (err: any) {
       console.warn('Endpoint reorder non disponible, les blocs ont été ordonnés localement:', err?.message)

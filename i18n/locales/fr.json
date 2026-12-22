@@ -857,7 +857,6 @@
       "selectHint": "Sélectionnez un niveau pour gérer ses thèmes.",
       "loading": "Chargement des niveaux…",
       "fallback": "Niveau",
-      "themeCount": "Thèmes : {count}",
       "manageThemes": "Gérer les thèmes",
       "emptyTitle": "Aucun niveau disponible",
       "emptyDescription": "Les niveaux apparaîtront ici dès qu'ils seront ajoutés à cette langue."

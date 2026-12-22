@@ -5,6 +5,7 @@ import type { User } from '~/types/auth'
 import type { CreateUserPayload, UpdateUserPayload, UserFilter } from '~/types/user'
 import type { ApiResponse } from '~/types/learning'
 import { useDashboardStore } from '~/stores/dashboardStore'
+import { setBoundedCacheEntry } from '~/utils/cache'
 
 interface UsersListResponse {
   users: User[]
@@ -116,7 +117,7 @@ export const useUserStore = defineStore('user', () => {
           users: response.data.users ?? [],
           pagination: response.data.pagination ?? pagination.value,
         }
-        filteredUsersCache.set(filterKey, { ...result, fetchedAt: Date.now() })
+        setBoundedCacheEntry(filteredUsersCache, filterKey, { ...result, fetchedAt: Date.now() }, 30)
         return result
       } catch (err: any) {
         if (activeFilterKey === filterKey) {

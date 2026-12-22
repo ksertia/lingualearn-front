@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useApiService } from '~/services/api'
+import { setBoundedCacheEntry } from '~/utils/cache'
 import type { SubTheme, SubThemeCreateRequest, SubThemeUpdateRequest } from '~/types/theme'
 
 export const useSubThemeStore = defineStore('subTheme', () => {
@@ -12,8 +13,14 @@ export const useSubThemeStore = defineStore('subTheme', () => {
   const CACHE_TTL_MS = 60_000
   const cache = new Map<string, { items: SubTheme[]; fetchedAt: number }>()
   const requests = new Map<string, Promise<SubTheme[]>>()
+  let activeThemeId: string | null = null
+
+  const cacheItems = (themeId: string, items: SubTheme[]) => {
+    setBoundedCacheEntry(cache, themeId, { items, fetchedAt: Date.now() }, 100)
+  }
 
   async function fetchByTheme(themeId: string, force = false): Promise<SubTheme[]> {
+    activeThemeId = themeId
     const pendingRequest = requests.get(themeId)
     if (pendingRequest) return pendingRequest
 
@@ -31,16 +38,18 @@ export const useSubThemeStore = defineStore('subTheme', () => {
         const response: any = await apiService.getSubThemesByTheme(themeId)
         const data = response?.data ?? (Array.isArray(response) ? response : [])
         const items = Array.isArray(data) ? data : []
-        subThemes.value = items
-        cache.set(themeId, { items, fetchedAt: Date.now() })
+        if (activeThemeId === themeId) subThemes.value = items
+        cacheItems(themeId, items)
         return items
       } catch {
-        error.value = 'trainerModule.subThemes.loadError'
-        subThemes.value = []
+        if (activeThemeId === themeId) {
+          error.value = 'trainerModule.subThemes.loadError'
+          subThemes.value = []
+        }
         return []
       } finally {
-        isLoading.value = false
         requests.delete(themeId)
+        isLoading.value = requests.size > 0
       }
     })()
     requests.set(themeId, request)
@@ -56,8 +65,11 @@ export const useSubThemeStore = defineStore('subTheme', () => {
       if (!created) {
         throw new Error(response?.message || 'trainerModule.subThemes.createError')
       }
-      subThemes.value.push(created)
-      cache.clear()
+      const cachedItems = cache.get(data.themeId)?.items
+      const currentItems = activeThemeId === data.themeId ? subThemes.value : []
+      const items = [...(cachedItems ?? currentItems), created]
+      if (activeThemeId === data.themeId) subThemes.value = items
+      cacheItems(data.themeId, items)
       return created as SubTheme
     } catch (err: any) {
       error.value = 'trainerModule.subThemes.createError'
@@ -76,11 +88,16 @@ export const useSubThemeStore = defineStore('subTheme', () => {
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.subThemes.updateError')
       }
-      const index = subThemes.value.findIndex(s => s.id === id)
-      if (index !== -1) {
-        subThemes.value[index] = updated
+      subThemes.value = subThemes.value.map(subTheme => subTheme.id === id ? { ...subTheme, ...updated } : subTheme)
+      for (const entry of cache.values()) {
+        const index = entry.items.findIndex(subTheme => subTheme.id === id)
+        if (index !== -1) {
+          const items = [...entry.items]
+          items[index] = { ...items[index], ...updated }
+          entry.items = items
+          entry.fetchedAt = Date.now()
+        }
       }
-      cache.clear()
       return updated as SubTheme
     } catch (err: any) {
       error.value = 'trainerModule.subThemes.updateError'
@@ -99,8 +116,13 @@ export const useSubThemeStore = defineStore('subTheme', () => {
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.subThemes.deleteError')
       }
-      subThemes.value = subThemes.value.filter(s => s.id !== id)
-      cache.clear()
+      subThemes.value = subThemes.value.filter(subTheme => subTheme.id !== id)
+      for (const entry of cache.values()) {
+        if (entry.items.some(subTheme => subTheme.id === id)) {
+          entry.items = entry.items.filter(subTheme => subTheme.id !== id)
+          entry.fetchedAt = Date.now()
+        }
+      }
       return true
     } catch {
       error.value = 'trainerModule.subThemes.deleteError'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useLanguageStore } from '~/stores/languageStore'
 import { useProgressionStore } from '~/stores/progressionStore'
@@ -44,17 +44,41 @@ const fetchLearners = async () => {
   })
 }
 
+let fetchTimer: ReturnType<typeof setTimeout> | undefined
+let skipPageFetchAfterFilterChange = false
+
+const scheduleLearnerFetch = (delay = 300) => {
+  if (fetchTimer) clearTimeout(fetchTimer)
+  fetchTimer = setTimeout(() => {
+    fetchTimer = undefined
+    void fetchLearners()
+  }, delay)
+}
+
 onMounted(async () => {
   await Promise.all([fetchLearners(), langStore.fetchLanguages(), levelStore.fetchLevels(),])
   if (langStore.languages.length) languageId.value = langStore.languages[0]?.id ?? ''
 })
 
 watch([search, country, language, level, limit], () => {
-  page.value = 1
-  fetchLearners()
+  if (page.value !== 1) {
+    skipPageFetchAfterFilterChange = true
+    page.value = 1
+  }
+  scheduleLearnerFetch()
 })
 
-watch(page, fetchLearners)
+watch(page, () => {
+  if (skipPageFetchAfterFilterChange) {
+    skipPageFetchAfterFilterChange = false
+    return
+  }
+  scheduleLearnerFetch(0)
+})
+
+onBeforeUnmount(() => {
+  if (fetchTimer) clearTimeout(fetchTimer)
+})
 
 const learners = computed(() => userStore.users)
 const totalPages = computed(() => Math.ceil(userStore.pagination.total / userStore.pagination.limit))
@@ -174,8 +198,7 @@ const chartOptions = {
         <div class="cf-sel-wrap" style="min-width: 130px;">
           <select v-model="limit" class="cf-select">
             <option :value="12">{{ t('trainerModule.learners.perPage', { count: 12 }) }}</option>
-            <option :value="24">{{ t('trainerModule.learners.perPage', { count: 24 }) }}</option>
-            <option :value="48">{{ t('trainerModule.learners.perPage', { count: 48 }) }}</option>
+            <option :value="20">{{ t('trainerModule.learners.perPage', { count: 20 }) }}</option>
           </select>
           <svg class="cf-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />

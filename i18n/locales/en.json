@@ -857,7 +857,6 @@
       "selectHint": "Select a level to manage its themes.",
       "loading": "Loading levels…",
       "fallback": "Level",
-      "themeCount": "Themes: {count}",
       "manageThemes": "Manage themes",
       "emptyTitle": "No levels available",
       "emptyDescription": "Levels will appear here once they have been added to this language."

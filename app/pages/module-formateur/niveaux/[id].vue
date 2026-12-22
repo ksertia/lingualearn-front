@@ -28,7 +28,6 @@
         </div>
         <p class="level-desc">{{ level.description || t('trainerModule.common.noDescription') }}</p>
         <div class="level-footer">
-          <span class="theme-count">{{ t('trainerModule.levels.themeCount', { count: themeCounts[level.id] ?? 0 }) }}</span>
           <button class="btn-primary" type="button" @click="goToThemes(level.id)">
             {{ t('trainerModule.levels.manageThemes') }}
             <svg class="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,11 +47,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLanguageStore } from '~/stores/languageStore'
 import { useLevelStore } from '~/stores/levelStore'
-import { useThemeStore } from '~/stores/themeStore'
 
 definePageMeta({
   layout: 'formateur',
@@ -63,10 +61,8 @@ const { t } = useI18n()
 const router = useRouter()
 const languageStore = useLanguageStore()
 const levelStore = useLevelStore()
-const themeStore = useThemeStore()
 const localePath = useLocalePath()
 const languageId = route.params.id as string
-const themeCounts = ref<Record<string, number>>({})
 
 const languageName = computed(() =>
   languageStore.languages.find(language => language.id === languageId)?.name || '',
@@ -83,15 +79,10 @@ const goToThemes = (levelId: string) => {
 }
 
 onMounted(async () => {
-  await languageStore.fetchLanguages()
-  await levelStore.fetchLevelsByLanguage(languageId)
-
-  const themesByLevel = await Promise.all(
-    levels.value.map(level => themeStore.fetchByLevel(level.id)),
-  )
-  levels.value.forEach((level, index) => {
-    themeCounts.value[level.id] = themesByLevel[index]?.length ?? 0
-  })
+  await Promise.all([
+    languageStore.fetchLanguages(),
+    levelStore.fetchLevelsByLanguage(languageId),
+  ])
 })
 </script>
 
@@ -235,13 +226,8 @@ onMounted(async () => {
 .level-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-}
-
-.theme-count {
-  font-size: 12px;
-  color: #9CA3AF;
 }
 
 .btn-primary {
