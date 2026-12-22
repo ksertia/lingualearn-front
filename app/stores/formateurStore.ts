@@ -24,6 +24,10 @@ export const useFormateurStore = defineStore('formateur', () => {
   const error = ref<string | null>(null)
   const errorDetail = ref<string | null>(null)
   const totalFromApi = ref(0)
+  const USERS_CACHE_TTL_MS = 30_000
+  let usersFetchedAt = 0
+  let usersLoaded = false
+  let usersRequest: Promise<void> | null = null
 
   const search = ref('')
   const statusFilter = ref<'all' | 'active' | 'suspended'>('all')
@@ -77,26 +81,38 @@ export const useFormateurStore = defineStore('formateur', () => {
     statusFilter.value = value
   }
 
-  async function fetchFormateurUsers() {
-    isLoading.value = true
-    error.value = null
-
-    try {
-      
-      const response: ApiResponse<UsersListResponse> =
-        await apiService.getFilterUsers({ accountType: 'teacher' })
-
-      if (response.success && response.data) {
-        allUsers.value = response.data.users ?? []
-        totalFromApi.value = response.data.pagination?.total ?? allUsers.value.length
-      } else {
-        error.value = 'Impossible de charger les formateurs'
-      }
-    } catch (err: any) {
-      error.value = err?.data?.message || err?.message || 'Erreur réseau'
-    } finally {
-      isLoading.value = false
+  function fetchFormateurUsers(options: { force?: boolean } = {}): Promise<void> {
+    if (usersRequest) return usersRequest
+    if (!options.force && usersLoaded && Date.now() - usersFetchedAt < USERS_CACHE_TTL_MS) {
+      return Promise.resolve()
     }
+
+    const request = (async () => {
+      isLoading.value = true
+      error.value = null
+
+      try {
+        const response: ApiResponse<UsersListResponse> =
+          await apiService.getFilterUsers({ accountType: 'teacher' })
+
+        if (response.success && response.data) {
+          allUsers.value = response.data.users ?? []
+          totalFromApi.value = response.data.pagination?.total ?? allUsers.value.length
+          usersLoaded = true
+          usersFetchedAt = Date.now()
+        } else {
+          error.value = 'Impossible de charger les formateurs'
+        }
+      } catch (err: any) {
+        error.value = err?.data?.message || err?.message || 'Erreur réseau'
+      } finally {
+        isLoading.value = false
+        usersRequest = null
+      }
+    })()
+
+    usersRequest = request
+    return request
   }
 
   async function fetchFormateurDetail(id: string) {

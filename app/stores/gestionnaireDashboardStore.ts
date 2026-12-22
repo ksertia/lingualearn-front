@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useApiService } from "~/services/api";
 import { useLanguageStore } from "./languageStore";
+import { useLevelStore } from "./levelStore";
 import type {
   GestionnaireDashboardData,
   LanguageContent,
@@ -89,6 +90,7 @@ export const useGestionnaireDashboardStore = defineStore(
   () => {
     const apiService = useApiService();
     const languageStore = useLanguageStore();
+    const levelStore = useLevelStore();
 
     const stats = ref<GestionnaireDashboardData | null>(null);
     const isLoading = ref(false);
@@ -184,14 +186,12 @@ export const useGestionnaireDashboardStore = defineStore(
         let subThemesTotal = 0;
         let contentsTotal = 0;
         try {
-          const [levelsResponse, themesResponse, subThemesResponse, contentsResponse] =
+          const [themesResponse, subThemesResponse, contentsResponse] =
             await Promise.all([
-              apiService.getLevels(),
               apiService.getThemes(undefined, { page: 1, limit: 20 }),
               apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
               apiService.getContents(undefined, { page: 1, limit: 20 }),
             ]);
-          levelsTotal = extractListTotal(levelsResponse, ["levels", "items"]);
           themesTotal = extractListTotal(themesResponse, ["themes", "items"]);
           subThemesTotal = extractListTotal(subThemesResponse, ["subThemes", "sub_themes", "items"]);
           contentsTotal = extractListTotal(contentsResponse, ["contents", "items"]);
@@ -200,12 +200,8 @@ export const useGestionnaireDashboardStore = defineStore(
         }
 
         try {
-          await languageStore.fetchLanguages();
-          for (const lang of languageStore.languages) {
-            if (!lang.levelsLoaded) {
-              await languageStore.loadLevelsForLanguage(lang.id);
-            }
-          }
+          await Promise.all([languageStore.fetchLanguages(), levelStore.fetchLevels()]);
+          levelsTotal = levelStore.levels.length;
         } catch (err) {
           console.warn("Langues/niveaux indisponibles:", err);
         }
@@ -214,10 +210,18 @@ export const useGestionnaireDashboardStore = defineStore(
         const activeLanguagesReal = languageStore.languages.filter(
           (l: any) => l.isActive,
         ).length;
+        const levelsByLanguage = new Map<string, any[]>();
+        for (const level of levelStore.levels) {
+          const languageId = String(level.languageId ?? "");
+          const levels = levelsByLanguage.get(languageId) ?? [];
+          levels.push(level);
+          levelsByLanguage.set(languageId, levels);
+        }
         const contentsByLanguage: LanguageContent[] = [];
         for (const lang of languageStore.languages) {
           let themeCount = 0;
-          await Promise.all((lang.levels ?? []).map(async (level: any) => {
+          const languageLevels = levelsByLanguage.get(String(lang.id)) ?? [];
+          await Promise.all(languageLevels.map(async (level: any) => {
             try {
               const response: any = await apiService.getThemesByLevel(level.id);
               const data = response?.data ?? response;

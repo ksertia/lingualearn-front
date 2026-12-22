@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useContenuStore } from '~/stores/contenuStore'
-import { useLanguageStore } from '~/stores/languageStore'
-import { useFormateurStore } from '~/stores/formateurStore'
 import ContentFilters from '~/components/gestionnaire/gestionContenus/ContentFilters.vue'
 import ContentTable from '~/components/gestionnaire/gestionContenus/ContentTable.vue'
 import ContentDetailsDrawer from '~/components/gestionnaire/gestionContenus/ContentDetailsDrawer.vue'
@@ -11,8 +9,6 @@ definePageMeta({ layout: 'gestionnaire' })
 const { t } = useI18n()
 
 const store = useContenuStore()
-const languageStore = useLanguageStore()
-const formateurStore = useFormateurStore()
 
 const showDrawer = ref(false)
 const selectedContenuId = ref<string | null>(null)
@@ -25,7 +21,7 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
 }
 
 onMounted(async () => {
-  await Promise.all([store.fetchContenus(), languageStore.fetchLanguages(), formateurStore.fetchFormateurUsers()])
+  await store.fetchContenus()
 })
 
 const handleView = (id: string) => { selectedContenuId.value = id; showDrawer.value = true }

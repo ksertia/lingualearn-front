@@ -11,6 +11,10 @@ export const useLevelStore = defineStore("level", () => {
   const levels = ref<Level[]>([]);
   const loading = ref(false);
   const error = ref<string | null>(null);
+  const LEVELS_CACHE_TTL_MS = 60_000;
+  let allLevelsFetchedAt = 0;
+  let allLevelsLoaded = false;
+  let allLevelsRequest: Promise<void> | null = null;
 
   // ----------------------
   // ACTIONS
@@ -19,39 +23,53 @@ export const useLevelStore = defineStore("level", () => {
   /**
    * Charger tous les niveaux
    */
-  const fetchLevels = async () => {
-    loading.value = true;
-    error.value = null;
-
-    try {
-      const res = await api.getLevels();
-      const data: any = (res as any)?.data ?? res
-      const normalizedLevels = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.levels)
-          ? data.levels
-          : Array.isArray(data?.items)
-            ? data.items
-            : Array.isArray((res as any)?.levels)
-              ? (res as any).levels
-              : null
-
-      if (normalizedLevels) {
-        levels.value = normalizedLevels
-      } else {
-        throw new Error((res as any)?.message || "Réponse API invalide");
-      }
-    } catch (e) {
-      error.value = e instanceof Error ? e.message : "Erreur chargement niveaux";
-    } finally {
-      loading.value = false;
+  const fetchLevels = (force = false): Promise<void> => {
+    if (allLevelsRequest) return allLevelsRequest;
+    if (!force && allLevelsLoaded && Date.now() - allLevelsFetchedAt < LEVELS_CACHE_TTL_MS) {
+      return Promise.resolve();
     }
+
+    const request = (async () => {
+      loading.value = true;
+      error.value = null;
+
+      try {
+        const res = await api.getLevels();
+        const data: any = (res as any)?.data ?? res
+        const normalizedLevels = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.levels)
+            ? data.levels
+            : Array.isArray(data?.items)
+              ? data.items
+              : Array.isArray((res as any)?.levels)
+                ? (res as any).levels
+                : null
+
+        if (normalizedLevels) {
+          levels.value = normalizedLevels
+          allLevelsLoaded = true;
+          allLevelsFetchedAt = Date.now();
+        } else {
+          throw new Error((res as any)?.message || "Réponse API invalide");
+        }
+      } catch (e) {
+        error.value = e instanceof Error ? e.message : "Erreur chargement niveaux";
+      } finally {
+        loading.value = false;
+        allLevelsRequest = null;
+      }
+    })();
+
+    allLevelsRequest = request;
+    return request;
   };
 
   /**
    * Charger les niveaux pour une langue spécifique
    */
   const fetchLevelsByLanguage = async (languageId: string) => {
+    allLevelsLoaded = false;
     loading.value = true;
     error.value = null;
 

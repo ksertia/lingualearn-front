@@ -21,7 +21,7 @@ const languages = computed(() => {
 })
 
 const formateurs = computed(() => {
-  return formateurStore.formateurs.map(f => ({
+  return formateurStore.users.map(f => ({
     value: f.id,
     label: `${f.firstName} ${f.lastName}`
   }))

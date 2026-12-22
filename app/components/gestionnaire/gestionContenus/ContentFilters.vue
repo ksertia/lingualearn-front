@@ -50,62 +50,53 @@ const handleLanguageChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
   store.filters.languageId = value;
   store.filters.levelId = undefined; // Reset niveau si la langue change
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleLevelChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
   store.filters.levelId = value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleFormateurChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
   store.filters.formateurId = value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleStatusChange = (event: Event) => {
   const value = (event.target as HTMLSelectElement).value;
   store.filters.status = value as any;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleDateFromChange = (event: Event) => {
   const value = (event.target as HTMLInputElement).value;
   store.filters.dateFrom = value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleDateToChange = (event: Event) => {
   const value = (event.target as HTMLInputElement).value;
   store.filters.dateTo = value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleMinEnrolledChange = (event: Event) => {
   const value = parseInt((event.target as HTMLInputElement).value);
   store.filters.minEnrolled = isNaN(value) ? undefined : value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleMaxEnrolledChange = (event: Event) => {
   const value = parseInt((event.target as HTMLInputElement).value);
   store.filters.maxEnrolled = isNaN(value) ? undefined : value;
-  store.fetchContenus();
   emit("filter-change");
 };
 
 const handleReset = () => {
   store.filters = { status: "all" };
-  store.fetchContenus();
   emit("filter-change");
 };
 

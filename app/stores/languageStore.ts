@@ -23,6 +23,11 @@ export const useLanguageStore = defineStore("language", () => {
   const selectedLanguageId = ref<string | null>(null);
   const loading = ref(false);
   const error = ref<string | null>(null);
+  const LANGUAGES_CACHE_TTL_MS = 60_000;
+  let languagesFetchedAt = 0;
+  let languagesLoaded = false;
+  let languagesRequest: Promise<void> | null = null;
+  const levelRequests = new Map<string, Promise<void>>();
 
   // State pour le polling
   const pollingIntervals = ref<Map<string, number>>(new Map());
@@ -74,48 +79,70 @@ export const useLanguageStore = defineStore("language", () => {
   // -----------------------------
 
   // 1️⃣ Charger toutes les langues
-  const fetchLanguages = async () => {
-    loading.value = true;
-    error.value = null;
-
-    try {
-      const res = await api.getLanguages();
-      if (!res.success || !res.data) throw new Error(res.message);
-
-      languages.value = res.data.map((l: LanguageWithLevels) => ({
-        ...l,
-        levels: [],
-        levelsLoaded: false,
-      }));
-    } catch (e) {
-      error.value =
-        e instanceof Error ? e.message : "Erreur chargement langues";
-    } finally {
-      loading.value = false;
+  const fetchLanguages = (force = false): Promise<void> => {
+    if (languagesRequest) return languagesRequest;
+    if (!force && languagesLoaded && Date.now() - languagesFetchedAt < LANGUAGES_CACHE_TTL_MS) {
+      return Promise.resolve();
     }
+
+    const request = (async () => {
+      loading.value = true;
+      error.value = null;
+
+      try {
+        const res = await api.getLanguages();
+        if (!res.success || !res.data) throw new Error(res.message);
+
+        languages.value = res.data.map((l: LanguageWithLevels) => ({
+          ...l,
+          levels: [],
+          levelsLoaded: false,
+        }));
+        languagesLoaded = true;
+        languagesFetchedAt = Date.now();
+      } catch (e) {
+        error.value =
+          e instanceof Error ? e.message : "Erreur chargement langues";
+      } finally {
+        loading.value = false;
+        languagesRequest = null;
+      }
+    })();
+
+    languagesRequest = request;
+    return request;
   };
 
   // 2️⃣ Charger les niveaux d'une langue
-  const loadLevelsForLanguage = async (languageId: string) => {
+  const loadLevelsForLanguage = async (languageId: string): Promise<void> => {
     const lang = languages.value.find((l) => l.id === languageId);
     if (!lang) return;
+    if (lang.levelsLoaded) return;
+    const pendingRequest = levelRequests.get(languageId);
+    if (pendingRequest) return pendingRequest;
 
-    loading.value = true;
-    try {
-      const res = await api.getLevelsByLanguage(languageId);
-      const levels = normalizeLevelsResponse(res).filter(
-        (l) => l.languageId === languageId,
-      );
+    const request = (async () => {
+      loading.value = true;
+      try {
+        const res = await api.getLevelsByLanguage(languageId);
+        const levels = normalizeLevelsResponse(res).filter(
+          (l) => l.languageId === languageId,
+        );
 
-      lang.levels = levels;
-      lang.levelsLoaded = true;
-    } catch (e) {
-      console.error("Erreur chargement niveaux :", e);
-      lang.levels = [];
-      lang.levelsLoaded = false;
-    } finally {
-      loading.value = false;
-    }
+        lang.levels = levels;
+        lang.levelsLoaded = true;
+      } catch (e) {
+        console.error("Erreur chargement niveaux :", e);
+        lang.levels = [];
+        lang.levelsLoaded = false;
+      } finally {
+        loading.value = false;
+        levelRequests.delete(languageId);
+      }
+    })();
+
+    levelRequests.set(languageId, request);
+    return request;
   };
 
   // 3️⃣ Ajouter une langue

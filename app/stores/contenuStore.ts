@@ -1,15 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useModuleStore } from './moduleStore'
 import { useLevelStore } from './levelStore'
 import { useLanguageStore } from './languageStore'
 import { useApiService } from '~/services/api'
 import type { Contenu, ContenuFilters, ContenuSortField, ContenuSortOrder, ContenuStatsSummary } from '~/types/contenu'
-import type { module as ModuleType } from '~/types/modules'
 import type { LearningPath, Step } from '~/types/learning'
 
 export const useContenuStore = defineStore('contenu', () => {
-  const moduleStore = useModuleStore()
   const levelStore = useLevelStore()
   const languageStore = useLanguageStore()
   const apiService = useApiService()
@@ -17,6 +14,10 @@ export const useContenuStore = defineStore('contenu', () => {
   const contenus = ref<Contenu[]>([])
   const isLoading = ref(false)
   const error = ref<string | null>(null)
+  const CONTENTS_CACHE_TTL_MS = 30_000
+  let contenusFetchedAt = 0
+  let contenusLoaded = false
+  let fetchContenusRequest: Promise<void> | null = null
 
   // Détails du module sélectionné (parcours et étapes)
   const selectedModuleDetails = ref<{
@@ -155,151 +156,11 @@ export const useContenuStore = defineStore('contenu', () => {
     }
   })
 
-  // Action: Récupérer les modules (contenus) par langue via les niveaux
-  async function fetchContenusLegacy() {
-    isLoading.value = true
-    error.value = null
-
-    try {
-      // 1. Récupérer les langues et niveaux
-      await Promise.all([
-        levelStore.fetchLevels(),
-        languageStore.fetchLanguages()
-      ])
-      
-      const allModules: ModuleType[] = []
-      
-      // 2. Préparer toutes les requêtes de modules en parallèle
-      const moduleRequests: Promise<{ languageId: string; levelId: string; modules: ModuleType[] }>[] = []
-      
-      for (const language of languageStore.languages) {
-        const languageId = String(language.id || (language as any)._id || '')
-        
-        // Récupérer les niveaux de cette langue
-        const languageLevels = levelStore.levels.filter(level => level.languageId === languageId)
-        
-        // Préparer les requêtes pour chaque niveau
-        for (const level of languageLevels) {
-          const levelId = String(level.id || (level as any)._id || '')
-          
-          moduleRequests.push(
-            apiService.getModulesByLevel(languageId, levelId)
-              .then(response => {
-                const responseData = response?.data as any || {}
-                const modules = responseData.modules || []
-                return {
-                  languageId,
-                  levelId,
-                  modules: Array.isArray(modules) ? modules : []
-                }
-              })
-              .catch(e => {
-                console.error(`Erreur récupération modules pour niveau ${levelId}:`, e)
-                return { languageId, levelId, modules: [] }
-              })
-          )
-        }
-      }
-      
-      // 3. Exécuter toutes les requêtes en parallèle
-      const results = await Promise.all(moduleRequests)
-      
-      // 4. Agréger tous les modules
-      results.forEach(result => {
-        allModules.push(...result.modules)
-      })
-      
-      console.log('Total modules récupérés:', allModules.length)
-      
-      // 5. Filtrer les modules qui ont des parcours associés (en parallèle)
-      const checkResults = await Promise.all(
-        allModules.map(async (mod) => {
-          const moduleId = String(mod.id || (mod as any)._id || '');
-          const modLevelId = String(mod.levelId || (mod as any)._levelId || '');
-          
-          if (!moduleId || !modLevelId) return { mod, hasPaths: false };
-          
-          // Trouver le niveau et la langue pour utiliser les endpoints hiérarchiques
-          const level = levelStore.levels.find(l => 
-            String(l.id || (l as any)._id || '').trim() === modLevelId.trim()
-          );
-          
-          const language = level ? languageStore.languages.find(lang => 
-            String(lang.id || (lang as any)._id || '').trim() === String(level.languageId || (level as any)._languageId || '').trim()
-          ) : null;
-          
-          if (!level || !language) return { mod, hasPaths: false };
-          
-          try {
-            // Utilisation des endpoints hiérarchiques
-            const response: any = await apiService.getLearningPathsByModule(
-              String(language.id || (language as any)._id || ''),
-              modLevelId,
-              moduleId
-            );
-            const pathsData = response?.data || (Array.isArray(response) ? response : [])
-            return { mod, hasPaths: pathsData.length > 0 };
-          } catch (e) {
-            return { mod, hasPaths: false };
-          }
-        })
-      )
-
-      const validModules = checkResults.filter(r => r.hasPaths).map(r => r.mod)
-      console.log('Modules valides (avec parcours):', validModules.length)
-      
-      // TEMPORAIRE: Afficher tous les modules même sans parcours pour débogage
-      const allValidModules = checkResults.map(r => r.mod)
-      console.log('TOUS les modules (même sans parcours):', allValidModules.length)
-      
-      // 6. Mapping avec les données synchronisées
-      contenus.value = allValidModules.map((mod: ModuleType) => {
-        const modLevelId = String(mod.levelId || (mod as any)._levelId || '');
-        const level = levelStore.levels.find(l => 
-          String(l.id || (l as any)._id || '').trim() === modLevelId.trim()
-        )
-        
-        const language = level ? languageStore.languages.find(lang => 
-          String(lang.id || (lang as any)._id || '').trim() === String(level.languageId || (level as any)._languageId || '').trim()
-        ) : null
-
-        return {
-          id: String(mod.id || (mod as any)._id || ''),
-          title: mod.title,
-          description: mod.description,
-          type: 'course',
-          status: mod.isActive ? 'active' : 'disabled',
-          language: { 
-            id: String(language?.id || (language as any)?._id || ''), 
-            name: language?.name || 'Inconnue', 
-            code: language?.code || 'FR' 
-          },
-          level: { 
-            id: modLevelId, 
-            name: level?.name || `Niveau ${modLevelId}`, 
-            code: level?.code || '' 
-          },
-          module: { id: String(mod.id || (mod as any)._id || ''), title: mod.title },
-          auteur: { id: 'system', firstName: 'Admin', lastName: 'System', email: '' },
-          createdAt: new Date().toISOString(),
-          publishedAt: new Date().toISOString(),
-          stats: { enrolledCount: 0, completionRate: 0, averageScore: 0, reportsCount: 0 }
-        }
-      })
-
-      pagination.value.total = contenus.value.length
-      pagination.value.totalPages = Math.ceil(contenus.value.length / pagination.value.limit)
-
-    } catch (err: any) {
-      error.value = err.message || 'Erreur lors de la récupération des contenus'
-    } finally {
-      isLoading.value = false
+  function fetchContenus(options: { force?: boolean } = {}): Promise<void> {
+    if (fetchContenusRequest) return fetchContenusRequest
+    if (!options.force && contenusLoaded && Date.now() - contenusFetchedAt < CONTENTS_CACHE_TTL_MS) {
+      return Promise.resolve()
     }
-  }
-
-  async function fetchContenus() {
-    isLoading.value = true
-    error.value = null
 
     const extractArray = (response: any, keys: string[]): any[] => {
       const data = response?.data ?? response
@@ -312,155 +173,81 @@ export const useContenuStore = defineStore('contenu', () => {
       return []
     }
 
-    try {
-      const [contentsResponse, subThemesResponse, themesResponse, languagesResponse] = await Promise.all([
-        apiService.getContents(undefined, { page: 1, limit: 20 }),
-        apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
-        apiService.getThemes(undefined, { page: 1, limit: 20 }),
-        apiService.getLanguages(),
-      ])
+    const request = (async () => {
+      isLoading.value = true
+      error.value = null
 
-      const [levelsResponse] = await Promise.all([apiService.getLevels()])
-      const contents = extractArray(contentsResponse, ['contents', 'items'])
-      const subThemes = extractArray(subThemesResponse, ['subThemes', 'sub_themes', 'items'])
-      const themes = extractArray(themesResponse, ['themes', 'items'])
-      const languages = extractArray(languagesResponse, ['languages', 'items'])
-      const levels = extractArray(levelsResponse, ['levels', 'items'])
+      try {
+        const [contentsResponse, subThemesResponse, themesResponse] = await Promise.all([
+          apiService.getContents(undefined, { page: 1, limit: 20 }),
+          apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
+          apiService.getThemes(undefined, { page: 1, limit: 20 }),
+          languageStore.fetchLanguages(),
+          levelStore.fetchLevels(),
+        ])
 
-      const subThemeById = new Map(subThemes.map((item: any) => [String(item.id), item]))
-      const themeById = new Map(themes.map((item: any) => [String(item.id), item]))
-      const levelById = new Map(levels.map((item: any) => [String(item.id), item]))
-      const languageById = new Map(languages.map((item: any) => [String(item.id), item]))
+        const contents = extractArray(contentsResponse, ['contents', 'items'])
+        const subThemes = extractArray(subThemesResponse, ['subThemes', 'sub_themes', 'items'])
+        const themes = extractArray(themesResponse, ['themes', 'items'])
+        const languages = languageStore.languages
+        const levels = levelStore.levels
 
-      contenus.value = contents.map((content: any) => {
-        const subThemeId = String(content.subThemeId || content.subTheme?.id || '')
-        const subTheme = subThemeById.get(subThemeId)
-        const themeId = String(content.themeId || subTheme?.themeId || '')
-        const theme = themeById.get(themeId)
-        const levelId = String(content.levelId || theme?.levelId || '')
-        const level = levelById.get(levelId)
-        const languageId = String(content.languageId || level?.languageId || '')
-        const language = languageById.get(languageId)
+        const subThemeById = new Map(subThemes.map((item: any) => [String(item.id), item]))
+        const themeById = new Map(themes.map((item: any) => [String(item.id), item]))
+        const levelById = new Map(levels.map((item: any) => [String(item.id), item]))
+        const languageById = new Map(languages.map((item: any) => [String(item.id), item]))
 
-        return {
-          id: String(content.id),
-          title: content.title || subTheme?.title || 'Contenu sans titre',
-          description: content.summary || content.description || subTheme?.description || '',
-          type: content.contentType === 'exercise' ? 'exercise' : 'course',
-          status: content.isActive === false ? 'disabled' : 'active',
-          language: {
-            id: languageId,
-            name: language?.name || 'Inconnue',
-            code: language?.code || '',
-          },
-          level: {
-            id: levelId,
-            name: level?.name || 'Inconnu',
-            code: level?.code || '',
-          },
-          module: {
-            id: themeId,
-            title: theme?.title || subTheme?.title || 'Thème',
-          },
-          auteur: { id: 'system', firstName: 'Admin', lastName: 'System', email: '' },
-          createdAt: content.createdAt || new Date().toISOString(),
-          publishedAt: content.updatedAt || content.createdAt || new Date().toISOString(),
-          stats: { enrolledCount: 0, completionRate: 0, averageScore: 0, reportsCount: 0 },
-        } as Contenu
-      })
+        contenus.value = contents.map((content: any) => {
+          const subThemeId = String(content.subThemeId || content.subTheme?.id || '')
+          const subTheme = subThemeById.get(subThemeId)
+          const themeId = String(content.themeId || subTheme?.themeId || '')
+          const theme = themeById.get(themeId)
+          const levelId = String(content.levelId || theme?.levelId || '')
+          const level = levelById.get(levelId)
+          const languageId = String(content.languageId || level?.languageId || '')
+          const language = languageById.get(languageId)
 
-      pagination.value.total = contenus.value.length
-      pagination.value.totalPages = Math.ceil(contenus.value.length / pagination.value.limit)
-    } catch (err: any) {
-      error.value = err?.data?.message || err?.message || 'Erreur lors de la récupération des contenus'
-    } finally {
-      isLoading.value = false
-    }
-  }
+          return {
+            id: String(content.id),
+            title: content.title || subTheme?.title || 'Contenu sans titre',
+            description: content.summary || content.description || subTheme?.description || '',
+            type: content.contentType === 'exercise' ? 'exercise' : 'course',
+            status: content.isActive === false ? 'disabled' : 'active',
+            language: {
+              id: languageId,
+              name: language?.name || 'Inconnue',
+              code: language?.code || '',
+            },
+            level: {
+              id: levelId,
+              name: level?.name || 'Inconnu',
+              code: level?.code || '',
+            },
+            module: {
+              id: themeId,
+              title: theme?.title || subTheme?.title || 'Thème',
+            },
+            auteur: { id: 'system', firstName: 'Admin', lastName: 'System', email: '' },
+            createdAt: content.createdAt || new Date().toISOString(),
+            publishedAt: content.updatedAt || content.createdAt || new Date().toISOString(),
+            stats: { enrolledCount: 0, completionRate: 0, averageScore: 0, reportsCount: 0 },
+          } as Contenu
+        })
 
-  // Action: Récupérer les détails d'un module (parcours + étapes)
-  async function fetchModuleDetailsLegacy(moduleId: string) {
-    isLoading.value = true
-    error.value = null
-    const targetModuleId = String(moduleId).trim();
-    // Reset avant chargement pour éviter les flashs de données précédentes
-    selectedModuleDetails.value = { parcours: [], steps: {} }
-
-    try {
-      // 1. Trouver le module et sa hiérarchie (langue -> niveau -> module)
-      const module = contenus.value.find(c => c.id === targetModuleId);
-      console.log('Module trouvé pour détails:', module)
-      
-      if (!module) {
-        throw new Error('Module non trouvé');
+        pagination.value.total = contenus.value.length
+        pagination.value.totalPages = Math.ceil(contenus.value.length / pagination.value.limit)
+        contenusLoaded = true
+        contenusFetchedAt = Date.now()
+      } catch (err: any) {
+        error.value = err?.data?.message || err?.message || 'Erreur lors de la récupération des contenus'
+      } finally {
+        isLoading.value = false
+        fetchContenusRequest = null
       }
-      
-      const languageId = module.language.id;
-      const levelId = module.level.id;
-      
-      console.log('Récupération parcours pour:', { languageId, levelId, moduleId: targetModuleId })
-      
-      // 2. Récupérer les parcours associés au module avec l'endpoint hiérarchique
-      const response: any = await apiService.getLearningPathsByModule(languageId, levelId, targetModuleId)
-      
-      console.log('Réponse parcours API:', response)
-      
-      const rawPaths = response?.data?.paths || (Array.isArray(response?.data) ? response?.data : [])
-      console.log('Parcours bruts extraits:', rawPaths)
-      
-      if (rawPaths && rawPaths.length > 0) {
-        console.log(`Traitement de ${rawPaths.length} parcours...`)
-        
-        // 3. Pour chaque parcours, récupérer ses étapes avec l'endpoint hiérarchique
-        const pathCheckResults = await Promise.all(rawPaths.map(async (path: any) => {
-          const pathId = String(path.id || path._id || '').trim();
-          console.log(`Traitement parcours ${pathId}:`, path)
-          
-          if (!pathId) return null;
-          
-          try {
-            const stepsRes: any = await apiService.getStepsByPath(languageId, levelId, targetModuleId, pathId)
-            console.log(`Réponse étapes pour parcours ${pathId}:`, stepsRes)
-            
-            const stepsData = stepsRes?.data?.steps || (Array.isArray(stepsRes?.data) ? stepsRes?.data : [])
-            console.log(`Étapes brutes pour parcours ${pathId}:`, stepsData)
-            
-            if (stepsData && stepsData.length > 0) {
-              return {
-                path: { ...path, id: pathId },
-                steps: stepsData.map((s: any) => ({
-                  ...s,
-                  id: String(s.id || s._id || '').trim()
-                }))
-              };
-            }
-            console.log(`Aucune étape trouvée pour parcours ${pathId}`)
-            return null;
-          } catch (stepErr) {
-            console.error(`Error fetching steps for path ${pathId}:`, stepErr)
-            return null;
-          }
-        }))
+    })()
 
-        const validResults = pathCheckResults.filter((r): r is NonNullable<typeof r> => r !== null);
-        console.log('Résultats valides (parcours avec étapes):', validResults)
-        
-        // 4. Mettre à jour le store avec les parcours filtrés et leurs étapes
-        selectedModuleDetails.value.parcours = validResults.map(r => r.path);
-        validResults.forEach(r => {
-          selectedModuleDetails.value.steps[r.path.id] = r.steps;
-        });
-        
-        console.log('Détails finaux du module:', selectedModuleDetails.value)
-      } else {
-        console.log('Aucun parcours trouvé pour ce module')
-      }
-    } catch (err: any) {
-      error.value = "Erreur lors de la récupération des détails du module"
-      console.error('fetchModuleDetails error:', err)
-    } finally {
-      isLoading.value = false
-    }
+    fetchContenusRequest = request
+    return request
   }
 
   async function fetchModuleDetails(contentId: string) {
