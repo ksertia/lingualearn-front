@@ -2,6 +2,8 @@ import type { StatTotalResponse, UsersTotalParams } from '~/types/dashboard'
 import type { ProgressionResponse, CompleteProgressionResponse, ProgressionStatsResponse } from '~/types/progression'
 import type { Notification, NotificationsListResponse, CreateNotificationPayload } from '~/types/notification'
 import type { Message, Conversation, MessagesListResponse, SendMessagePayload } from '~/types/message'
+import type { ApiResponse } from '~/types/api'
+import type { CreatePlanPayload, SubscriptionPlanApi, SubscriptionPlansResponse, UpdatePlanPayload } from '~/types/settings'
 import { DiscoveryApi } from './discovery-api'
 
 export class PlatformApi extends DiscoveryApi {
@@ -86,29 +88,29 @@ export class PlatformApi extends DiscoveryApi {
 
   /* ===================== SUBSCRIPTION PLANS ===================== */
 
-  async getSubscriptionPlans(): Promise<any> {
+  async getSubscriptionPlans(): Promise<SubscriptionPlansResponse | SubscriptionPlanApi[]> {
     return await this.api("/v1/subscription-plans");
   }
 
-  async getSubscriptionPlan(id: string): Promise<any> {
+  async getSubscriptionPlan(id: string): Promise<ApiResponse<SubscriptionPlanApi>> {
     return await this.api(`/v1/subscription-plans/${id}`);
   }
 
-  async createSubscriptionPlan(data: any): Promise<any> {
+  async createSubscriptionPlan(data: CreatePlanPayload): Promise<ApiResponse<SubscriptionPlanApi>> {
     return await this.api("/v1/subscription-plans", {
       method: "POST",
       body: data,
     });
   }
 
-  async updateSubscriptionPlan(id: string, data: any): Promise<any> {
+  async updateSubscriptionPlan(id: string, data: UpdatePlanPayload): Promise<ApiResponse<SubscriptionPlanApi>> {
     return await this.api(`/v1/subscription-plans/${id}`, {
       method: "PUT",
       body: data,
     });
   }
 
-  async deleteSubscriptionPlan(id: string): Promise<any> {
+  async deleteSubscriptionPlan(id: string): Promise<ApiResponse<void>> {
     return await this.api(`/v1/subscription-plans/${id}`, {
       method: "DELETE",
     });
@@ -117,7 +119,7 @@ export class PlatformApi extends DiscoveryApi {
   /* ===================== NOTIFICATIONS ===================== */
 
   async createNotification(payload: CreateNotificationPayload): Promise<{ success: boolean; data?: Notification }> {
-    const body: Record<string, any> = {
+    const body: Record<string, unknown> = {
       userId: payload.userId,
       title: payload.title,
       message: payload.message,
@@ -163,7 +165,7 @@ export class PlatformApi extends DiscoveryApi {
   /* ===================== MESSAGES ===================== */
 
   async sendMessage(payload: SendMessagePayload): Promise<{ success: boolean; data?: Message }> {
-    const body: Record<string, any> = {
+    const body: Record<string, unknown> = {
       senderId: payload.senderId,
       recipientId: payload.recipientId,
       content: payload.content,
@@ -207,22 +209,22 @@ export class PlatformApi extends DiscoveryApi {
 
   /* ===== APP SETTINGS ===== */
 
-  async getAdminSettings(): Promise<any> {
+  async getAdminSettings(): Promise<ApiResponse<Record<string, string | number | boolean | null>>> {
     return await this.api('/v1/admin/settings')
   }
 
-  async getAdminSetting(key: string): Promise<any> {
+  async getAdminSetting(key: string): Promise<ApiResponse<{ value: string | number | boolean | null }>> {
     return await this.api(`/v1/admin/settings/${key}`)
   }
 
-  async updateAdminSetting(key: string, value: string): Promise<any> {
+  async updateAdminSetting(key: string, value: string): Promise<ApiResponse<{ value: string | number | boolean | null }>> {
     return await this.api(`/v1/admin/settings/${key}`, {
       method: 'PATCH',
       body: { value },
     })
   }
 
-  async updateUserTrial(userId: string, expiresAt: string): Promise<any> {
+  async updateUserTrial(userId: string, expiresAt: string): Promise<ApiResponse<void>> {
     return await this.api(`/v1/admin/users/${userId}/trial`, {
       method: 'PATCH',
       body: { expiresAt },

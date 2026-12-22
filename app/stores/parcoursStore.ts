@@ -20,24 +20,11 @@ export const useParcoursStore = defineStore('parcours', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.getLearningPaths(moduleId)
-      let data;
-      if (response && response.data) {
-        data = response.data;
-      } else if (Array.isArray(response)) {
-        data = response;
-      } else {
-        data = [];
-      }
-
-      // Si moduleId est fourni, on s'assure de ne garder que ceux-là (fallback si l'API ne filtre pas)
-      if (moduleId && data.length > 0) {
-        // Vérifier si un des éléments a la propriété moduleId
-        if (data[0].moduleId) {
-          data = data.filter((p: any) => p.moduleId === moduleId);
-        }
-      }
-      allParcours.value = data;
+      const response = await apiService.getLearningPaths(moduleId)
+      const paths = response.data ?? []
+      allParcours.value = moduleId && paths.some(path => path.moduleId)
+        ? paths.filter(path => path.moduleId === moduleId)
+        : paths
     } catch (err: any) {
       console.error("Erreur fetchAll:", err)
       error.value = "Impossible de charger les parcours"
@@ -62,8 +49,8 @@ export const useParcoursStore = defineStore('parcours', () => {
     error.value = null
     try {
       // Envoi du payload exact attendu par le backend
-      const response: any = await apiService.createLearningPath(pathData)
-      const created = response.data || response
+      const response = await apiService.createLearningPath(pathData)
+      const created = response.data
 
       if (created) {
         allParcours.value.push(created)
@@ -85,8 +72,8 @@ export const useParcoursStore = defineStore('parcours', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.deleteLearningPath(id)
-      const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && object.keys(response).length === 0)
+      const response = await apiService.deleteLearningPath(id)
+      const isSuccess = response.success !== false
 
       if (isSuccess) {
         allParcours.value = allParcours.value.filter(p => p.id !== id)
@@ -106,9 +93,7 @@ export const useParcoursStore = defineStore('parcours', () => {
 
   /* ================= UTILITAIRES ================= */
   const getByModule = (moduleId: string) => {
-    // Note: LearningPath type might not have moduleId strictly typed in some definitions, but it should be there.
-    // Casting to any to avoid strict TS if type is missing moduleId property.
-    return allParcours.value.filter((p: any) => p.moduleId === moduleId)
+    return allParcours.value.filter((path) => path.moduleId === moduleId)
   }
 
   return {

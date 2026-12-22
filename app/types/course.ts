@@ -48,7 +48,7 @@ export interface courseCreate {
     description?: string;
     contentType: 'audio' | 'video' | 'text' | 'pdf' | 'image';
     content: string;
-    attachments: any[];
+    attachments: unknown[];
     isActive: boolean;
 }
 

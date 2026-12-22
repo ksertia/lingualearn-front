@@ -232,7 +232,7 @@ import { useLearnerStore } from '~/stores/learnerStore'
 import type { PathNode } from '~/types/learner'
 import type { DailyChestState } from '~/types/mascot'
 import { getMascotMessage } from '~/data/mascot-data'
-import { mockDailyQuests, mockDailyChest } from '~/data/learner-mock'
+import { mockDailyQuests, mockDailyChest } from '~/data/demo/learner-mock'
 
 definePageMeta({ layout: 'learner' })
 

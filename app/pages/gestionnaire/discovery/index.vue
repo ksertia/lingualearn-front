@@ -171,30 +171,38 @@
 
 <script setup lang="ts">
 import { useDiscoveryStore } from "~/stores/discoveryStore";
+import type {
+  DiscoveryDemoAttemptResult,
+  DiscoveryDemoBlock,
+  DiscoveryDemoContent,
+  DiscoveryDemoResponse,
+  DiscoveryLanguage,
+  DiscoveryLanguagePreview,
+} from '~/types/discovery'
 
 definePageMeta({ layout: "gestionnaire" });
 const { t } = useI18n()
 
 const store = useDiscoveryStore();
 const selectedCode = ref("");
-const selectedLanguage = ref<any>(null);
-const preview = ref<any>(null);
-const demo = ref<any>(null);
+const selectedLanguage = ref<DiscoveryLanguage | null>(null);
+const preview = ref<DiscoveryLanguagePreview | null>(null);
+const demo = ref<DiscoveryDemoResponse | null>(null);
 const loadingDetail = ref(false);
 const exerciseAnswers = ref<Record<string, string>>({});
-const attemptResults = ref<Record<string, any>>({});
+const attemptResults = ref<Record<string, DiscoveryDemoAttemptResult>>({});
 
 const languages = computed(() => store.languages);
 const previewLevels = computed(() => preview.value?.levels || []);
 const demoSubTheme = computed(() => demo.value?.subTheme || null);
 const demoContents = computed(() => Array.isArray(demo.value?.contents) ? demo.value.contents : []);
-const demoCourses = computed(() => demoContents.value.filter((content: any) => content.contentType === "course"));
-const demoExercises = computed(() => demoContents.value.filter((content: any) => content.contentType === "exercise"));
+const demoCourses = computed(() => demoContents.value.filter((content) => content.contentType === "course"));
+const demoExercises = computed(() => demoContents.value.filter((content) => content.contentType === "exercise"));
 
-const sortedBlocks = (blocks: any[] = []) =>
+const sortedBlocks = (blocks: DiscoveryDemoBlock[] = []) =>
   [...blocks].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 
-const selectLanguage = async (language: any) => {
+const selectLanguage = async (language: DiscoveryLanguage) => {
   selectedCode.value = language.code;
   selectedLanguage.value = language;
   preview.value = null;
@@ -212,7 +220,7 @@ const selectLanguage = async (language: any) => {
   loadingDetail.value = false;
 };
 
-const tryExercise = async (exercise: any) => {
+const tryExercise = async (exercise: DiscoveryDemoContent) => {
   const answer = exerciseAnswers.value[exercise.id];
   if (!exercise.id || !answer) return;
   const result = await store.tryDemo(exercise.id, answer);

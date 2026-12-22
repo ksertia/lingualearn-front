@@ -2,7 +2,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { useApiService } from '~/services/api';
-import type { Step, CreateStepRequest, LearningPath } from '~/types/learning';
+import type { Step, CreateStepRequest } from '~/types/learning';
 
 export const useStepStore = defineStore('step', () => {
     const apiService = useApiService();
@@ -15,10 +15,10 @@ export const useStepStore = defineStore('step', () => {
         error.value = null;
         steps.value = []; 
         try {
-            const response: any = await apiService.getSteps(pathId || '');
-            const data = response.data || (Array.isArray(response) ? response : null);
+            const response = await apiService.getSteps(pathId || '');
+            const data = response.data;
             if (data) {
-                steps.value = data.filter((s: any) =>
+                steps.value = data.filter((s) =>
                     s.pathId === pathId ||
                     s.learningPathId === pathId ||
                     s.parcoursId === pathId
@@ -37,8 +37,8 @@ export const useStepStore = defineStore('step', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.createStep(data);
-            const stepData = response.data || (response.id ? response : null);
+            const response = await apiService.createStep(data);
+            const stepData = response.data;
             if (stepData) {
                 steps.value.push(stepData);
                 return true;
@@ -54,38 +54,13 @@ export const useStepStore = defineStore('step', () => {
         }
     }
 
-    // async function updateStep(id: string, data: Partial<Step>) {
-    //     isLoading.value = true;
-    //     error.value = null;
-    //     try {
-    //         const response: any = await apiService.updateStep(id, data);
-    //         const stepData = response.data || (response.id ? response : null);
-    //         if (stepData) {
-    //             const index = steps.value.findIndex(s => s.id === id);
-    //             if (index !== -1) {
-    //                 steps.value[index] = stepData;
-    //             }
-    //             return true;
-    //         } else {
-    //             error.value = response.message || "Échec de la mise à jour de l'étape";
-    //             return false;
-    //         }
-    //     } catch (err: any) {
-    //         error.value = err.data?.message || "Erreur lors de la mise à jour de l'étape";
-    //         return false;
-    //     } finally {
-    //         isLoading.value = false;
-    //     }
-    // }
-
-    //Nouvelle version de updateStep
-    async function updateStep(id: string, data: Partial<Step>) {
+    async function updateStep(id: string, data: Partial<CreateStepRequest>) {
     isLoading.value = true;
     error.value = null;
 
     try {
-        const response: any = await apiService.updateStep(id, data);
-        const stepData = response.data || (response.id ? response : null);
+        const response = await apiService.updateStep(id, data);
+        const stepData = response.data;
 
         if (!stepData) {
             throw new Error(response.message || "Échec de la mise à jour");
@@ -110,8 +85,8 @@ export const useStepStore = defineStore('step', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.deleteStep(id);
-            if (response.success || response === true || !response || Object.keys(response).length === 0) {
+            const response = await apiService.deleteStep(id);
+            if (response.success !== false) {
                 steps.value = steps.value.filter(s => s.id !== id);
                 return true;
             } else {

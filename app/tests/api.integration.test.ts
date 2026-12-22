@@ -1,98 +1,62 @@
-// tests/api.integration.test.ts
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest'
-import { rest } from 'msw'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { useApiService } from '../services/api'
 
-// Mock HTTP requests avec MSW
+const apiRoot = 'http://localhost:3000/api/v1'
+
 const server = setupServer(
-    rest.get('http://localhost:3000/api/v1/step-quizzes', (req, res, ctx) => {
-        const stepId = req.url.searchParams.get('stepId')
+  http.get(`${apiRoot}/step-quizzes`, ({ request }) => {
+    const stepId = new URL(request.url).searchParams.get('stepId')
 
-        if (stepId === 'invalid-step') {
-            return res(ctx.status(404), ctx.json({ message: 'Not Found' }))
-        }
+    if (stepId === 'invalid-step') {
+      return HttpResponse.json({ message: 'Not Found' }, { status: 404 })
+    }
+    if (stepId === 'error-step') {
+      return HttpResponse.json({ message: 'Internal Server Error' }, { status: 500 })
+    }
 
-        if (stepId === 'error-step') {
-            return res(ctx.status(500), ctx.json({ message: 'Internal Server Error' }))
-        }
-
-        return res(ctx.json({
-            data: {
-                quizzes: [
-                    { id: '1', title: 'Quiz 1', questions: [] },
-                    { id: '2', title: 'Quiz 2', questions: [] }
-                ]
-            }
-        }))
+    return HttpResponse.json({
+      success: true,
+      data: [{ id: '1', stepId: 'step-123', title: 'Quiz 1', questions: [] }],
     })
+  }),
+  http.get(`${apiRoot}/step-quizzes/:stepId`, () =>
+    HttpResponse.json({ message: 'Not Found' }, { status: 404 }),
+  ),
 )
 
-describe('API Service Integration Tests', () => {
-    beforeAll(() => {
-        server.listen()
-    })
+describe('API service integration', () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+  afterEach(() => server.resetHandlers())
+  afterAll(() => server.close())
 
-    afterEach(() => {
-        server.resetHandlers()
-    })
+  it('does not share a mutable API client singleton', () => {
+    expect(useApiService()).not.toBe(useApiService())
+  })
 
-    afterAll(() => {
-        server.close()
-    })
+  it('fetches quizzes using the configured API base and query', async () => {
+    const result = await useApiService().getStepQuizzes('step-123')
+    const data = Array.isArray(result) ? result : 'data' in result ? result.data : result
 
-    describe('getStepQuizzes', () => {
-        it('devrait récupérer les quiz d\'une étape avec succès', async () => {
-            const apiService = useApiService()
+    expect(data).toEqual([
+      { id: '1', stepId: 'step-123', title: 'Quiz 1', questions: [] },
+    ])
+  })
 
-            const result = await apiService.getStepQuizzes('step-123')
+  it('falls back to the step-specific endpoint and keeps its 404 visible', async () => {
+    await expect(useApiService().getStepQuizzes('invalid-step')).rejects.toThrow()
+  })
 
-            expect(result).toEqual({
-                data: {
-                    quizzes: [
-                        { id: '1', title: 'Quiz 1', questions: [] },
-                        { id: '2', title: 'Quiz 2', questions: [] }
-                    ]
-                }
-            })
-        })
+  it('surfaces server errors without changing their meaning', async () => {
+    await expect(useApiService().getStepQuizzes('error-step')).rejects.toThrow()
+  })
 
-        it('devrait gérer les erreurs 404 (pas de quiz)', async () => {
-            const apiService = useApiService()
+  it('surfaces network errors', async () => {
+    server.use(
+      http.get(`${apiRoot}/step-quizzes`, () => HttpResponse.error()),
+    )
 
-            await expect(apiService.getStepQuizzes('invalid-step')).rejects.toThrow()
-        })
-
-        it('devrait gérer les erreurs serveur (500)', async () => {
-            const apiService = useApiService()
-
-            await expect(apiService.getStepQuizzes('error-step')).rejects.toThrow()
-        })
-
-        it('devrait gérer les erreurs réseau', async () => {
-            // Pour simuler une erreur réseau, on peut arrêter le serveur ou changer le handler
-            server.use(
-                rest.get('http://localhost:3000/api/v1/step-quizzes', (req, res, ctx) => {
-                    return res.networkError('Network Error')
-                })
-            )
-
-            const apiService = useApiService()
-
-            await expect(apiService.getStepQuizzes('step-123')).rejects.toThrow('Network Error')
-        })
-
-        it('devrait passer les paramètres correctement', async () => {
-            const apiService = useApiService()
-
-            await apiService.getStepQuizzes('step-456')
-
-            // MSW vérifie automatiquement que la requête est faite avec les bons paramètres
-            // Si le test passe, c'est que l'URL et les params sont corrects
-        })
-    })
-
-    // Vous pouvez ajouter d'autres méthodes de l'API ici
-    // describe('createQuiz', () => { ... })
-    // describe('updateQuiz', () => { ... })
+    await expect(useApiService().getStepQuizzes('step-123')).rejects.toThrow()
+  })
 })

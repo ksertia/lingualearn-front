@@ -42,8 +42,8 @@ function randomBetween(min: number, max: number) {
 
 function buildPieces() {
   pieces.value = Array.from({ length: props.count }, (_, i) => {
-    const color = COLORS[i % COLORS.length]
-    const shape = SHAPES[i % SHAPES.length]
+    const color = COLORS[i % COLORS.length] ?? '#1A7A1A'
+    const shape = SHAPES[i % SHAPES.length] ?? 'square'
     const size = 6 + (i % 5) * 2
     const left = (i * 1.7 + 3) % 100
     const delay = (i * 47) % 800

@@ -79,7 +79,7 @@ export class UsersApi extends ApiCore {
     });
   }
 
-  async getUserById(id: string): Promise<ApiResponse<User>> {
+  async getUserById(id: string): Promise<ApiResponse<User | { user: User }>> {
     return await this.api(`/v1/users/${id}`);
   }
 

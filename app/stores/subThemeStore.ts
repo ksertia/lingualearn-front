@@ -114,8 +114,8 @@ export const useSubThemeStore = defineStore('subTheme', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.createSubTheme(data)
-      const created = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.createSubTheme(data)
+      const created = response.data
       if (!created) {
         throw new Error(response?.message || 'trainerModule.subThemes.createError')
       }
@@ -147,8 +147,8 @@ export const useSubThemeStore = defineStore('subTheme', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.updateSubTheme(id, data)
-      const updated = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.updateSubTheme(id, data)
+      const updated = response.data
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.subThemes.updateError')
       }
@@ -171,8 +171,8 @@ export const useSubThemeStore = defineStore('subTheme', () => {
     try {
       const parentId = subThemes.value.find(subTheme => subTheme.id === id)?.themeId
         ?? [...cache.values()].find(entry => entry.items.some(subTheme => subTheme.id === id))?.parentId
-      const response: any = await apiService.deleteSubTheme(id)
-      const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && Object.keys(response).length === 0)
+      const response = await apiService.deleteSubTheme(id)
+      const isSuccess = response.success !== false
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.subThemes.deleteError')
       }

@@ -66,7 +66,9 @@ export const useContentStore = defineStore('content', () => {
       const index = entry.items.findIndex(content => content.id === contentId)
       if (index !== -1) {
         const items = [...entry.items]
-        items[index] = patch(items[index])
+        const content = items[index]
+        if (!content) continue
+        items[index] = patch(content)
         entry.items = items
         entry.fetchedAt = Date.now()
       }
@@ -141,11 +143,11 @@ export const useContentStore = defineStore('content', () => {
 
   async function fetchContentById(id: string): Promise<Content | null> {
     try {
-      const response: any = await apiService.getContent(id)
-      const data = response?.data ?? response
+      const response = await apiService.getContent(id)
+      const data = response.data
       if (!data) return null
       patchContent(id, content => ({ ...content, ...data }))
-      return data as Content
+      return data
     } catch {
       error.value = 'trainerModule.contents.loadBlockError'
       return null
@@ -153,21 +155,19 @@ export const useContentStore = defineStore('content', () => {
   }
 
   async function uploadMedia(mediaType: 'image' | 'video' | 'audio' | 'pdf', file: File): Promise<string> {
-    const response = await apiService.uploadMedia(mediaType, file) as {
-      data?: { url?: string; mediaUrl?: string }
-      url?: string
-      mediaUrl?: string
-    }
-    const data = response?.data ?? response
-    return data.url || data.mediaUrl || ''
+    const response = await apiService.uploadMedia(mediaType, file)
+    if (typeof response === 'string') return response
+    const data = response.data
+    if (typeof data === 'string') return data
+    return data?.url || data?.mediaUrl || data?.path || response.url || response.mediaUrl || response.path || ''
   }
 
   async function createContent(data: ContentCreateRequest) {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.createContent(data)
-      const created = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.createContent(data)
+      const created = response.data
       if (!created) {
         throw new Error(response?.message || 'trainerModule.contents.createError')
       }
@@ -201,8 +201,8 @@ export const useContentStore = defineStore('content', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.updateContent(id, data)
-      const updated = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.updateContent(id, data)
+      const updated = response.data
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.contents.updateError')
       }
@@ -225,8 +225,8 @@ export const useContentStore = defineStore('content', () => {
     try {
       const parentId = contents.value.find(content => content.id === id)?.subThemeId
         ?? [...cache.values()].find(entry => entry.items.some(content => content.id === id))?.parentId
-      const response: any = await apiService.deleteContent(id)
-      const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && Object.keys(response).length === 0)
+      const response = await apiService.deleteContent(id)
+      const isSuccess = response.success !== false
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.contents.deleteError')
       }
@@ -252,8 +252,9 @@ export const useContentStore = defineStore('content', () => {
 
   async function createBlock(contentId: string, data: BlockCreateRequest) {
     try {
-      const response: any = await apiService.createContentBlock(contentId, data)
-      const block = response?.data ?? response
+      const response = await apiService.createContentBlock(contentId, data)
+      const block = response.data
+      if (!block) throw new Error(response.message || 'trainerModule.contents.blockSaveError')
       patchContent(contentId, content => ({
         ...content,
         blocks: [...(content.blocks ?? []), block],
@@ -267,8 +268,9 @@ export const useContentStore = defineStore('content', () => {
 
   async function updateBlock(contentId: string, blockId: string, data: BlockUpdateRequest) {
     try {
-      const response: any = await apiService.updateContentBlock(contentId, blockId, data)
-      const block = response?.data ?? response
+      const response = await apiService.updateContentBlock(contentId, blockId, data)
+      const block = response.data
+      if (!block) throw new Error(response.message || 'trainerModule.contents.blockSaveError')
       patchContent(contentId, content => ({
         ...content,
         blocks: content.blocks?.map(item => item.id === blockId ? { ...item, ...block } : item),
@@ -282,7 +284,7 @@ export const useContentStore = defineStore('content', () => {
 
   async function deleteBlock(contentId: string, blockId: string) {
     try {
-      const response: any = await apiService.deleteContentBlock(contentId, blockId)
+      const response = await apiService.deleteContentBlock(contentId, blockId)
       patchContent(contentId, content => ({
         ...content,
         blocks: content.blocks?.filter(block => block.id !== blockId),
@@ -296,7 +298,7 @@ export const useContentStore = defineStore('content', () => {
 
   async function reorderBlocks(contentId: string, orderedIds: string[]) {
     try {
-      const response: any = await apiService.reorderContentBlocks(contentId, orderedIds)
+      const response = await apiService.reorderContentBlocks(contentId, orderedIds)
       patchContent(contentId, content => {
         if (!content.blocks) return content
         const byId = new Map(content.blocks.map(block => [block.id, block]))

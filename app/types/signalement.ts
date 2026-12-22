@@ -1,7 +1,7 @@
 // Types pour la Gestion des Signalements (Gestionnaire)
 
 // Types de contenus pouvant être signalés
-export type SignalementType = 'course' | 'lesson' | 'quiz' | 'formateur' | 'module' | 'other'
+export type SignalementType = 'course' | 'lesson' | 'quiz' | 'exercise' | 'formateur' | 'module' | 'other'
 
 // Statut du signalement
 export type SignalementStatus = 'pending' | 'processed' | 'rejected'

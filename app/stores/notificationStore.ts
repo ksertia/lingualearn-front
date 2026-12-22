@@ -3,34 +3,6 @@ import { ref } from 'vue'
 import { useApiService } from '~/services/api'
 import type { Notification, CreateNotificationPayload } from '~/types/notification'
 
-// Defensive extractors — handle every envelope the API might return
-function extractNotifications(res: any): Notification[] {
-  if (!res) return []
-  if (Array.isArray(res)) return res
-  if (Array.isArray(res.notifications)) return res.notifications
-  if (Array.isArray(res.data)) return res.data
-  if (res.data && Array.isArray(res.data.notifications)) return res.data.notifications
-  if (res.data && Array.isArray(res.data.data)) return res.data.data
-  return []
-}
-
-function extractUnreadCount(res: any): number {
-  return (
-    res?.unreadCount ??
-    res?.data?.unreadCount ??
-    res?.data?.unread_count ??
-    res?.unread_count ??
-    0
-  )
-}
-
-function extractPagination(res: any) {
-  return res?.pagination
-    ?? res?.data?.pagination
-    ?? res?.data?.data?.pagination
-    ?? null
-}
-
 export const useNotificationStore = defineStore('notification', () => {
   const apiService = useApiService()
 
@@ -60,13 +32,11 @@ export const useNotificationStore = defineStore('notification', () => {
     selectedUserId.value = userId
     notificationsInFlight = (async () => {
       try {
-      const response = await apiService.getUserNotifications(userId, { page, limit }) as any
-      const notifs = extractNotifications(response)
-      const count  = extractUnreadCount(response)
-      const pag    = extractPagination(response)
-      notifications.value = notifs
-      unreadCount.value   = count
-      if (pag) pagination.value = pag
+      const response = await apiService.getUserNotifications(userId, { page, limit })
+      const result = response.data
+      notifications.value = result?.notifications ?? []
+      unreadCount.value = result?.unreadCount ?? 0
+      if (result?.pagination) pagination.value = result.pagination
       notificationsCacheUserId = userId
       notificationsLoadedAt = Date.now()
       } catch (err: any) {
@@ -90,9 +60,9 @@ export const useNotificationStore = defineStore('notification', () => {
   // so the badge does not disappear while the panel is closed
   async function pollForNew(userId: string) {
     try {
-      const response = await apiService.getUserNotifications(userId, { page: 1, limit: 20 }) as any
-      const count  = extractUnreadCount(response)
-      const notifs = extractNotifications(response)
+      const response = await apiService.getUserNotifications(userId, { page: 1, limit: 20 })
+      const count = response.data?.unreadCount ?? 0
+      const notifs = response.data?.notifications ?? []
       if (count > unreadCount.value) {
         unreadCount.value = count
         notifications.value = notifs
@@ -104,9 +74,8 @@ export const useNotificationStore = defineStore('notification', () => {
     isSending.value = true
     error.value = null
     try {
-      const response = await apiService.createNotification(payload) as any
-      const ok = response?.success === true || response?.id || response?.data?.id
-      if (ok) {
+      const response = await apiService.createNotification(payload)
+      if (response.success) {
         if (selectedUserId.value === payload.userId) {
           invalidateNotifications(payload.userId)
           await fetchUserNotifications(payload.userId, pagination.value.page, 20, { force: true })
@@ -160,13 +129,13 @@ export const useNotificationStore = defineStore('notification', () => {
 
   async function deleteAllNotifications(userId: string) {
     try {
-      const response = await apiService.deleteUserNotifications(userId) as any
+      const response = await apiService.deleteUserNotifications(userId)
       notifications.value = []
       unreadCount.value = 0
       pagination.value = { page: 1, limit: pagination.value.limit, total: 0 }
       return {
-        success: response?.success !== false,
-        deleted: response?.deleted ?? response?.data?.deleted,
+        success: response.success,
+        deleted: response.deleted,
       }
     } catch (err: any) {
       throw new Error(err?.data?.message || err?.message || 'Erreur de suppression')

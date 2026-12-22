@@ -1,30 +1,7 @@
 
 
-/* =====================================================
-   RÉPONSES API GÉNÉRIQUES
-===================================================== */
-
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: {
-    code: string;
-    message: string;
-    details?: Record<string, unknown>;
-  };
-  meta?: {
-    timestamp: string;
-    path: string;
-  };
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
-  pages: number;
-}
+export type { ApiResponse, PaginatedResponse } from './api'
+import type { PaginatedResponse } from './api'
 
 /* =====================================================
    LANGUES (TYPES API – BACKEND)

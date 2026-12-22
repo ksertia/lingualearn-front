@@ -12,6 +12,7 @@ const emit = defineEmits<{
   (e: "disable", contenu: Contenu): void;
   (e: "enable", id: string): void;
   (e: "delete", id: string): void;
+  (e: "stats", id: string): void;
 }>();
 
 // Menu contextuel
@@ -245,7 +246,7 @@ const displayedContenus = computed(() => {
 
             <div class="relative">
               <button
-                @click.stop="toggleMenu(contenu.id, $event)"
+                @click.stop="toggleMenu(contenu.id)"
                 class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-900 transition-all duration-300"
                 :class="{
                   'bg-gray-100 text-gray-900': openMenuId === contenu.id,

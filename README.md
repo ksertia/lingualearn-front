@@ -31,13 +31,12 @@ Pour utiliser le proxy same-origin, configurer la cible API dans un fichier `.en
 
 ```dotenv
 PORT=3200
-NUXT_PUBLIC_API_BASE=/api/v1
-NUXT_PUBLIC_DISCOVER_API_BASE=https://api.tibi.sahelys.com/api
-API_PROXY_TARGET=http://<api-host>:<port>
-API_SECRET=change-me
+NUXT_PUBLIC_API_BASE=/api
+NUXT_PUBLIC_DISCOVER_API_BASE=
+API_PROXY_TARGET=http://api-host:port
 ```
 
-`NUXT_PUBLIC_API_BASE=/api/v1` est cohérent avec le proxy same-origin configuré dans `nuxt.config.ts`. Une URL absolue HTTP peut provoquer des problèmes Mixed Content lorsqu'elle est utilisée depuis une application HTTPS.
+Les services ajoutent le préfixe `/v1` à `NUXT_PUBLIC_API_BASE`; la valeur locale `/api` produit donc des appels `/api/v1/...`. Le proxy same-origin n'est activé que lorsque `API_PROXY_TARGET` est renseigné. Une URL absolue HTTP peut provoquer des problèmes Mixed Content depuis une application HTTPS.
 
 ## Démarrage
 
@@ -63,6 +62,7 @@ npm run preview
 | `npm run test` | Exécute les tests Vitest existants |
 | `npm run test:watch` | Lance Vitest en mode surveillance |
 | `npm run typecheck` | Vérifie les types Vue et TypeScript |
+| `npm run check` | Exécute le contrôle TypeScript, les tests et le build |
 
 ## Architecture
 
@@ -80,16 +80,18 @@ app/
 
 ### Couche API
 
-`app/services/api/core.ts` contient le transport HTTP commun. Les endpoints sont répartis par domaine dans `app/services/api/` (utilisateurs, curriculum, contenus, apprentissage, découverte et plateforme). `app/services/api.ts` conserve une façade compatible pour les stores existants. Le client :
+`app/services/api/core.ts` contient le transport HTTP commun. Les endpoints sont répartis par domaine dans `app/services/api/` (utilisateurs, curriculum, contenus, apprentissage, découverte et plateforme). `app/services/api.ts` conserve une façade compatible pour les stores existants et crée un client par contexte Nuxt pour éviter de partager un token mutable entre requêtes SSR. Le client :
 
 - utilise une instance `$fetch.create` avec URL de base runtime ;
 - ajoute automatiquement le JWT dans l'en-tête `Authorization: Bearer ...` ;
 - lit le token du store ou du cookie `token` ;
-- affiche éventuellement la modale de session expirée sur 401/403, hors certains endpoints temps réel.
+- affiche éventuellement la modale de session expirée sur 401, hors certains endpoints temps réel.
 
 Le proxy Nuxt redirige `/api/v1/**` vers `API_PROXY_TARGET`. Aucune cible n'est définie par défaut : la variable doit être configurée pour activer le proxy. Cela évite les appels Mixed Content depuis un frontend HTTPS.
 
-Les stores apprenant et signalements utilisent encore des adaptateurs en mémoire sous `app/services/demo/`. Ils servent aux écrans de démonstration et ne sauvegardent pas les changements dans l'API.
+Les données d'exemple vivent sous `app/data/demo/`; les stores apprenant et signalements utilisent des adaptateurs en mémoire sous `app/services/demo/`. Leurs écrans affichent une mention « données de démonstration » et les mutations ne sont pas envoyées à l'API.
+
+Les briques UI partagées sont regroupées sous `app/components/ui/` (états, pagination, confirmations, notifications et indication de démonstration). Les panneaux complexes sont découpés en composants de rendu dédiés, par exemple `ContentDetailsDrawer` et `ContentPathsSteps`.
 
 La liste gestionnaire des contenus envoie `page`, `limit`, recherche, filtres et tri à `GET /v1/contents`. Le backend doit appliquer ces paramètres et renvoyer ses métadonnées de pagination pour que la recherche porte sur tout le catalogue.
 
@@ -231,14 +233,10 @@ Commandes de validation disponibles :
 npm run build
 npm run typecheck
 npm run test
+npm run check
 ```
 
-Le script `test` lance les tests Vitest existants. Pour renforcer la couverture, prévoir au minimum :
-
-- tests unitaires des stores et extracteurs de réponses ;
-- tests des services API mockés ;
-- tests des composants critiques ;
-- test de build en CI.
+GitHub Actions lance `npm run check` sur les pushes et les pull requests. Les tests Vitest sont regroupés dans `app/tests`.
 
 ## Structure des pages
 

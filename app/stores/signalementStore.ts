@@ -197,7 +197,7 @@ export const useSignalementStore = defineStore('signalement', () => {
     } catch (err: any) {
       error.value = err.message || 'Erreur lors du traitement'
       console.error('Erreur processSignalement:', err)
-      return { success: false, message: error.value }
+      return { success: false, message: error.value ?? 'Erreur lors du traitement' }
     } finally {
       isLoading.value = false
     }

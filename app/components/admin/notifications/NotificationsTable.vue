@@ -24,7 +24,7 @@ const filteredUsers = computed(() => {
       !q ||
       u.profile.firstName.toLowerCase().includes(q) ||
       u.profile.lastName.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q)
+      (u.email ?? '').toLowerCase().includes(q)
     )
     .slice(0, 100)
 })
@@ -127,7 +127,7 @@ onMounted(() => {
       <select v-model="selectedUserId" @change="loadNotifications" class="user-select">
         <option value="">{{ t('admin.notificationTable.selectUser') }}</option>
         <option v-for="u in filteredUsers" :key="u.id" :value="u.id">
-          {{ u.profile.firstName }} {{ u.profile.lastName }} · {{ u.email }}
+          {{ u.profile.firstName }} {{ u.profile.lastName }} · {{ u.email || '—' }}
         </option>
       </select>
       <button

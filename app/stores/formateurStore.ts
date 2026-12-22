@@ -50,7 +50,7 @@ export const useFormateurStore = defineStore('formateur', () => {
     total: totalFromApi.value,
     active: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => u.isActive).length : null,
     suspended: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => !u.isActive).length : null,
-    withReports: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => (u as any).reports?.length > 0).length : null,
+    withReports: pagination.value.totalPages <= 1 ? allUsers.value.filter(u => (u.reports?.length ?? 0) > 0).length : null,
   }))
 
   const pagination = computed(() => ({
@@ -145,13 +145,10 @@ export const useFormateurStore = defineStore('formateur', () => {
     currentFormateur.value = null
 
     try {
-      const response: any = await apiService.getUserById(id)
-
-      if (response.success && response.data) {
-        currentFormateur.value = response.data?.user ?? response.data
-      } else if (!response.success && response.id) {
-        
-        currentFormateur.value = response
+      const response = await apiService.getUserById(id)
+      const userData = response.data
+      if (userData) {
+        currentFormateur.value = 'user' in userData ? userData.user : userData
       } else {
         errorDetail.value = 'Impossible de charger les détails du formateur'
       }

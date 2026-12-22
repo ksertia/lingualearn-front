@@ -173,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import type { UpdateUserPayload } from '~/types/user'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '~/stores/userStore'
@@ -282,7 +283,7 @@ const toggleStatusInPopup = () => {
 const saveEdit = async () => {
   if (!editingUser.value) return
   const { id, accountType, isActive, email, profile, username, phone } = editingUser.value
-  const payload: any = { firstName: profile.firstName, lastName: profile.lastName, email, username, phone, accountType, isActive, profile: { ...profile } }
+  const payload: UpdateUserPayload = { firstName: profile.firstName, lastName: profile.lastName, email, username, phone, accountType, isActive, profile: { ...profile } }
   if (editingUser.value.password) payload.password = editingUser.value.password
   try {
     await userStore.putUser(id, payload)

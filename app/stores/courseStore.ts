@@ -20,66 +20,27 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getCourses(stepId);
-            const payload = response?.data ?? response;
-            let items: Course[] | null = null;
-
-            if (Array.isArray(payload)) {
-                items = payload as Course[];
-            } else if (Array.isArray(payload?.items)) {
-                items = payload.items as Course[];
-            } else if (Array.isArray(payload?.courses)) {
-                items = payload.courses as Course[];
-            } else if (Array.isArray(payload?.data)) {
-                items = payload.data as Course[];
-            } else if (Array.isArray(payload?.results)) {
-                items = payload.results as Course[];
-            }
-
-            if (items) {
-                courses.value = items;
+            const response = await apiService.getCourses(stepId);
+            if (response.data) {
+                courses.value = response.data;
             } else {
                 courses.value = [];
-                error.value = response?.message || '�chec du chargement des cours';
-                console.warn('fetchCourses: r�ponse inattendue', response);
+                error.value = response.message || 'Échec du chargement des cours';
             }
         } catch (err: any) {
-            error.value = 'Erreur lors de la r�cup�ration des cours';
+            error.value = 'Erreur lors de la récupération des cours';
             console.error('fetchCourses error:', err);
         } finally {
             isLoading.value = false;
         }
     }
-    // async function createCourse(data: CreateCourseRequest): Promise<Course | null> {
-    //     isLoading.value = true;
-    //     error.value = null;
-    //     try {
-    //         const response: any = await apiService.createCourse(data);
-    //         const courseData = response.data || (response.id ? response : null);
-    //         if (courseData) {
-    //             courses.value.push(courseData);
-    //             return courseData as Course;
-    //         } else {
-    //             error.value = response.message || 'Échec de la création du cours';
-    //             return null;
-    //         }
-    //     } catch (err: any) {
-    //         error.value = err.data?.message || 'Erreur lors de la création du cours';
-    //         return null;
-    //     } finally {
-    //         isLoading.value = false;
-    //     }
-    // }
-
-    //Nouvelle version de createCourse 
-
     async function createCourse(data: CreateCourseRequest): Promise<Course> {
     isLoading.value = true;
     error.value = null;
 
     try {
-        const response: any = await apiService.createCourse(data);
-        const courseData = response.data || (response.id ? response : null);
+        const response = await apiService.createCourse(data);
+        const courseData = response.data;
 
         if (!courseData) {
             throw new Error(response.message || 'Échec de la création');
@@ -100,8 +61,8 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getCourse(id);
-            const courseData = response?.data ?? response;
+            const response = await apiService.getCourse(id);
+            const courseData = response.data;
             if (courseData) {
                 const existingIndex = courses.value.findIndex(c => c.id === id);
                 if (existingIndex !== -1) {
@@ -109,7 +70,7 @@ export const useCourseStore = defineStore('course', () => {
                 } else {
                     courses.value.push(courseData);
                 }
-                return courseData as Course;
+                return courseData;
             }
             return null;
         } catch (err: any) {
@@ -124,10 +85,8 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getCoursesByStep(stepId);
-            const payload = response?.data ?? response;
-            const items = Array.isArray(payload) ? payload : (payload?.items ?? payload?.lessons ?? payload?.data ?? []);
-            courses.value = Array.isArray(items) ? items as Course[] : [];
+            const response = await apiService.getCoursesByStep(stepId);
+            courses.value = response.data ?? [];
             return courses.value;
         } catch (err: any) {
             error.value = err.data?.message || 'Erreur lors de la récupération des leçons de l\'étape';
@@ -141,10 +100,8 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getCoursesByUser(userId);
-            const payload = response?.data ?? response;
-            const items = Array.isArray(payload) ? payload : (payload?.items ?? payload?.lessons ?? payload?.data ?? []);
-            courses.value = Array.isArray(items) ? items as Course[] : [];
+            const response = await apiService.getCoursesByUser(userId);
+            courses.value = response.data ?? [];
             return courses.value;
         } catch (err: any) {
             error.value = err.data?.message || 'Erreur lors de la récupération des leçons utilisateur';
@@ -158,8 +115,8 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.updateCourse(id, data);
-            const courseData = response.data || (response.id ? response : null);
+            const response = await apiService.updateCourse(id, data);
+            const courseData = response.data;
             if (courseData) {
                 const index = courses.value.findIndex(c => c.id === id);
                 if (index !== -1) {
@@ -182,8 +139,8 @@ export const useCourseStore = defineStore('course', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.deleteCourse(id);
-            if (response.success || response === true || !response || Object.keys(response).length === 0) {
+            const response = await apiService.deleteCourse(id);
+            if (response.success !== false) {
                 courses.value = courses.value.filter(c => c.id !== id);
                 return true;
             } else {
@@ -200,8 +157,9 @@ export const useCourseStore = defineStore('course', () => {
 
     async function createBlock(courseId: string, data: LessonBlockCreateRequest) {
         try {
-            const response: any = await apiService.createCourseBlock(courseId, data);
-            const blockData = response?.data ?? response;
+            const response = await apiService.createCourseBlock(courseId, data);
+            const blockData = response.data;
+            if (!blockData) throw new Error(response.message || "Échec de l'ajout du bloc");
             const course = courses.value.find((item) => item.id === courseId);
             if (course) {
                 course.blocks = [...(course.blocks ?? []), blockData];
@@ -216,14 +174,7 @@ export const useCourseStore = defineStore('course', () => {
     async function reorderBlocks(courseId: string, orderedIds: string[]) {
         try {
             const payload: LessonBlockReorderRequest = { orderedIds };
-            const response: any = await apiService.reorderCourseBlocks(courseId, payload);
-            const updatedCourse = response?.data ?? response;
-            if (updatedCourse) {
-                const index = courses.value.findIndex((item) => item.id === courseId);
-                if (index !== -1) {
-                    courses.value[index] = { ...courses.value[index], ...updatedCourse };
-                }
-            }
+            const response = await apiService.reorderCourseBlocks(courseId, payload);
             return response;
         } catch (err: any) {
             // L'endpoint reorder peut ne pas exister sur le backend
@@ -235,8 +186,9 @@ export const useCourseStore = defineStore('course', () => {
 
     async function updateBlock(courseId: string, blockId: string, data: LessonBlockUpdateRequest) {
         try {
-            const response: any = await apiService.updateCourseBlock(courseId, blockId, data);
-            const blockData = response?.data ?? response;
+            const response = await apiService.updateCourseBlock(courseId, blockId, data);
+            const blockData = response.data;
+            if (!blockData) throw new Error(response.message || 'Échec de la mise à jour du bloc');
             const course = courses.value.find((item) => item.id === courseId);
             if (course?.blocks) {
                 course.blocks = course.blocks.map((block) => block.id === blockId ? { ...block, ...blockData } : block);
@@ -250,7 +202,7 @@ export const useCourseStore = defineStore('course', () => {
 
     async function deleteBlock(courseId: string, blockId: string) {
         try {
-            const response: any = await apiService.deleteCourseBlock(courseId, blockId);
+            const response = await apiService.deleteCourseBlock(courseId, blockId);
             const course = courses.value.find((item) => item.id === courseId);
             if (course?.blocks) {
                 course.blocks = course.blocks.filter((block) => block.id !== blockId);

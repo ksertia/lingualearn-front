@@ -2,9 +2,6 @@ import { PlatformApi } from './api/platform-api'
 
 class ApiService extends PlatformApi {}
 
-let instance: ApiService | undefined
-
-export const useApiService = (): ApiService => {
-  if (!instance) instance = new ApiService()
-  return instance
-}
+// Keep mutable auth headers scoped to the current Nuxt app/request. A module
+// singleton can carry one SSR request's access token into another request.
+export const useApiService = (): ApiService => new ApiService()

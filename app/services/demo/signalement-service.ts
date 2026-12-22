@@ -1,12 +1,19 @@
-import { signalementDemoData } from '~/data/signalement-demo'
+import { signalementDemoData } from '~/data/demo/signalement-demo'
 import type { ModerationDecision, ModerationResult, Signalement } from '~/types/signalement'
 
 const DEMO_DELAY_MS = 300
 const wait = (duration = DEMO_DELAY_MS) => new Promise<void>(resolve => setTimeout(resolve, duration))
-const records: Signalement[] = signalementDemoData.map(item => ({ ...item }))
 
 /** In-memory demo adapter. Replace it when the backend report API is available. */
 export const useSignalementDemoService = () => {
+  // Keep mutations scoped to the Pinia instance/request. Never share demo state
+  // through a module-level array during SSR or between users.
+  const records: Signalement[] = signalementDemoData.map(item => ({
+    ...item,
+    contenu: { ...item.contenu },
+    reportedBy: { ...item.reportedBy },
+  }))
+
   async function list(): Promise<Signalement[]> {
     await wait()
     return [...records]
@@ -32,7 +39,7 @@ export const useSignalementDemoService = () => {
     const messages: Record<string, string> = {
       content_disabled: 'Contenu désactivé avec succès',
       content_deleted: 'Contenu supprimé définitivement',
-      formator_suspended: 'Formateur suspendu avec succès',
+      formateur_suspended: 'Formateur suspendu avec succès',
       rejected: 'Signalement rejeté',
       processed: 'Signalement marqué comme traité',
     }

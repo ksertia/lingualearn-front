@@ -3,57 +3,17 @@ import { ref } from "vue";
 import { useApiService } from "~/services/api";
 import type {
   DiscoveryLanguage,
-  SubmitExercisePayload,
+  DiscoveryLanguageQuery,
+  DiscoveryLanguagePreview,
+  DiscoveryDemoResponse,
+  DiscoveryDemoAttemptResult,
   DiscoverSection,
   DiscoverContent,
   CreateDiscoverSectionRequest,
   UpdateDiscoverSectionRequest,
   CreateDiscoverContentRequest,
   UpdateDiscoverContentRequest,
-  // Legacy
-  DiscoverLesson,
-  CreateDiscoverLessonRequest,
-  UpdateDiscoverLessonRequest,
 } from "~/types/discovery";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const extractPayload = (response: any) => {
-  if (!response) return null;
-  if (response.data !== undefined) return response.data;
-  if (response.result !== undefined) return response.result;
-  return response;
-};
-
-const extractArray = (payload: any): any[] => {
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload;
-  const candidates = [
-    payload.items,
-    payload.results,
-    payload.languages,
-    payload.exercises,
-    payload.sections,
-    payload.contents,
-    payload.data,
-  ];
-  for (const candidate of candidates) {
-    if (Array.isArray(candidate)) return candidate;
-  }
-  return [];
-};
-
-const extractSessionId = (payload: any): string | null => {
-  if (!payload) return null;
-  const candidates = [
-    payload.sessionId,
-    payload.id,
-    payload.session?.id,
-    payload.data?.sessionId,
-    payload.data?.id,
-  ];
-  return candidates.find((value) => typeof value === "string") || null;
-};
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 
@@ -62,14 +22,10 @@ export const useDiscoveryStore = defineStore("discovery", () => {
 
   // ── États apprenant ──────────────────────────────────────────────────────────
   const languages = ref<DiscoveryLanguage[]>([]);
-  const sessionId = ref<string | null>(null);
   const selectedLanguageId = ref<string | null>(null);
   const selectedLanguageCode = ref<string | null>(null);
-  const score = ref<any>(null);
 
   const isLoadingLanguages = ref(false);
-  const isCreatingSession = ref(false);
-  const isLoadingScore = ref(false);
   const error = ref<string | null>(null);
 
   // ── États sections (nouveau modèle) ─────────────────────────────────────────
@@ -86,23 +42,15 @@ export const useDiscoveryStore = defineStore("discovery", () => {
 
   const adminError = ref<string | null>(null);
 
-  const adminLessons = ref<DiscoverLesson[]>([]);
-  const currentAdminLesson = ref<DiscoverLesson | null>(null);
-  const isLoadingAdminLessons = ref(false);
-  const isCreatingAdminLesson = ref(false);
-  const isUpdatingAdminLesson = ref(false);
-  const isDeletingAdminLesson = ref(false);
-  const isPublishingAdminLesson = ref(false);
   const isUploadingAdminMedia = ref(false);
 
 
-  const fetchLanguages = async (payload: Record<string, any> = {}): Promise<DiscoveryLanguage[]> => {
+  const fetchLanguages = async (payload: DiscoveryLanguageQuery = {}): Promise<DiscoveryLanguage[]> => {
     isLoadingLanguages.value = true;
     error.value = null;
     try {
       const response = await api.discoverLanguages(payload);
-      const data = extractPayload(response);
-      languages.value = extractArray(data) as DiscoveryLanguage[];
+      languages.value = response.data ?? [];
       return languages.value;
     } catch {
       error.value = "Erreur lors du chargement des langues";
@@ -113,70 +61,35 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     }
   };
 
-  const fetchLanguagePreview = async (code: string): Promise<any> => {
+  const fetchLanguagePreview = async (code: string): Promise<DiscoveryLanguagePreview | null> => {
     try {
       const response = await api.getDiscoverLanguagePreview(code);
-      return extractPayload(response);
+      return response.data ?? null
     } catch {
       error.value = "Erreur lors du chargement de l'aperçu";
       return null;
     }
   };
 
-  const fetchLanguageDemo = async (code: string): Promise<any> => {
+  const fetchLanguageDemo = async (code: string): Promise<DiscoveryDemoResponse | null> => {
     try {
       const response = await api.getDiscoverLanguageDemo(code);
-      return extractPayload(response);
+      return response.data ?? null
     } catch {
       error.value = "Erreur lors du chargement de la démonstration";
       return null;
     }
   };
 
-  const tryDemo = async (contentId: string, answer: string | any[]) => {
+  const tryDemo = async (contentId: string, answer: string | unknown[]): Promise<DiscoveryDemoAttemptResult | null> => {
     try {
       const response = await api.tryDiscoverDemo(contentId, answer);
-      return extractPayload(response);
+      return response.data ?? null
     } catch {
       error.value = "Erreur lors de la tentative de démonstration";
       return null;
     }
   };
-
-  const createSession = async (payload: Record<string, any> = {}) => {
-    isCreatingSession.value = true;
-    error.value = null;
-    try {
-      const response = await api.createDiscoverSession(payload);
-      const data = extractPayload(response);
-      sessionId.value = extractSessionId(data);
-      return sessionId.value;
-    } catch {
-      error.value = "Erreur lors de la création de la session";
-      sessionId.value = null;
-      return null;
-    } finally {
-      isCreatingSession.value = false;
-    }
-  };
-
-  const fetchScore = async (sessionIdParam?: string) => {
-    if (!sessionIdParam && !sessionId.value) return null;
-    isLoadingScore.value = true;
-    error.value = null;
-    try {
-      const response = await api.getDiscoverSessionScore(sessionIdParam || sessionId.value || "");
-      score.value = extractPayload(response);
-      return score.value;
-    } catch {
-      error.value = "Erreur lors du chargement du score";
-      score.value = null;
-      return null;
-    } finally {
-      isLoadingScore.value = false;
-    }
-  };
-
 
   /**
    * Récupère toutes les sections avec leurs contenus
@@ -187,8 +100,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.getDiscoverSections();
-      const data = extractPayload(response);
-      adminSections.value = extractArray(data) as DiscoverSection[];
+      adminSections.value = response.data ?? [];
       return adminSections.value;
     } catch {
       adminError.value = "Erreur lors du chargement des sections";
@@ -208,8 +120,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.createDiscoverSection(payload);
-      const data = extractPayload(response);
-      const newSection = data as DiscoverSection;
+      const newSection = response.data;
       if (newSection) {
         if (!newSection.contents) newSection.contents = [];
         adminSections.value.push(newSection);
@@ -232,8 +143,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.updateDiscoverSection(sectionId, payload);
-      const data = extractPayload(response);
-      const updated = data as DiscoverSection;
+      const updated = response.data;
       if (updated) {
         const idx = adminSections.value.findIndex(s => s.id === sectionId);
         if (idx !== -1) {
@@ -289,8 +199,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.addDiscoverContent(sectionId, payload);
-      const data = extractPayload(response);
-      const newContent = data as DiscoverContent;
+      const newContent = response.data;
       if (newContent) {
         const section = adminSections.value.find(s => s.id === sectionId);
         if (section) {
@@ -319,8 +228,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.updateDiscoverContent(contentId, payload);
-      const data = extractPayload(response);
-      const updated = data as DiscoverContent;
+      const updated = response.data;
       if (updated) {
         // Mettre à jour dans la section correspondante
         for (const section of adminSections.value) {
@@ -369,8 +277,11 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     adminError.value = null;
     try {
       const response = await api.uploadDiscoverMedia(file);
-      const data = extractPayload(response);
-      return data?.url || data?.mediaUrl || null;
+      if (typeof response === 'string') return response
+      const data = response.data
+      if (typeof data === 'string') return data
+      const url = data?.url ?? data?.mediaUrl ?? data?.path ?? response.url ?? response.mediaUrl ?? response.path
+      return typeof url === 'string' ? url : null
     } catch {
       adminError.value = "Erreur lors de l'upload du média";
       return null;
@@ -385,123 +296,17 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     currentAdminSection.value = section;
   };
 
-  // ── Legacy : actions lessons ──────────────────────────────────────────────
-
-  /** @deprecated Utiliser fetchAdminSections */
-  const fetchAdminLessons = async (): Promise<DiscoverLesson[]> => {
-    isLoadingAdminLessons.value = true;
-    adminError.value = null;
-    try {
-      const response = await api.getDiscoverLessons();
-      const lessons = response?.data;
-      adminLessons.value = Array.isArray(lessons) ? lessons : [];
-      return adminLessons.value;
-    } catch {
-      adminError.value = "Erreur lors du chargement des leçons admin";
-      adminLessons.value = [];
-      return [];
-    } finally {
-      isLoadingAdminLessons.value = false;
-    }
-  };
-
-  /** @deprecated */
-  const createAdminLesson = async (payload: CreateDiscoverLessonRequest): Promise<DiscoverLesson | null> => {
-    isCreatingAdminLesson.value = true;
-    adminError.value = null;
-    try {
-      const response = await api.createDiscoverLesson(payload);
-      const data = extractPayload(response);
-      const newLesson = data as DiscoverLesson;
-      if (newLesson) adminLessons.value.push(newLesson);
-      currentAdminLesson.value = newLesson;
-      return newLesson;
-    } catch {
-      adminError.value = "Erreur lors de la création de la leçon";
-      return null;
-    } finally {
-      isCreatingAdminLesson.value = false;
-    }
-  };
-
-  /** @deprecated */
-  const updateAdminLesson = async (id: string, payload: UpdateDiscoverLessonRequest): Promise<DiscoverLesson | null> => {
-    isUpdatingAdminLesson.value = true;
-    adminError.value = null;
-    try {
-      const response = await api.updateDiscoverLesson(id, payload);
-      const data = extractPayload(response);
-      const updated = data as DiscoverLesson;
-      if (updated) {
-        const idx = adminLessons.value.findIndex(l => l.id === id);
-        if (idx !== -1) adminLessons.value[idx] = updated;
-        if (currentAdminLesson.value?.id === id) currentAdminLesson.value = updated;
-      }
-      return updated;
-    } catch {
-      adminError.value = "Erreur lors de la mise à jour de la leçon";
-      return null;
-    } finally {
-      isUpdatingAdminLesson.value = false;
-    }
-  };
-
-  /** @deprecated */
-  const deleteAdminLesson = async (id: string): Promise<boolean> => {
-    isDeletingAdminLesson.value = true;
-    adminError.value = null;
-    try {
-      await api.deleteDiscoverLesson(id);
-      adminLessons.value = adminLessons.value.filter(l => l.id !== id);
-      if (currentAdminLesson.value?.id === id) currentAdminLesson.value = null;
-      return true;
-    } catch {
-      adminError.value = "Erreur lors de la suppression de la leçon";
-      return false;
-    } finally {
-      isDeletingAdminLesson.value = false;
-    }
-  };
-
-  /** @deprecated */
-  const publishAdminLesson = async (id: string, publish: boolean): Promise<DiscoverLesson | null> => {
-    isPublishingAdminLesson.value = true;
-    adminError.value = null;
-    try {
-      const response = await api.publishDiscoverLesson(id, publish);
-      const data = extractPayload(response);
-      const updated = data as DiscoverLesson;
-      if (updated) {
-        const idx = adminLessons.value.findIndex(l => l.id === id);
-        if (idx !== -1) adminLessons.value[idx] = updated;
-        if (currentAdminLesson.value?.id === id) currentAdminLesson.value = updated;
-      }
-      return updated;
-    } catch {
-      adminError.value = "Erreur lors du changement de publication";
-      return null;
-    } finally {
-      isPublishingAdminLesson.value = false;
-    }
-  };
-
   return {
     // ── Apprenant ──
     languages,
-    sessionId,
     selectedLanguageId,
     selectedLanguageCode,
-    score,
     isLoadingLanguages,
-    isCreatingSession,
-    isLoadingScore,
     error,
     fetchLanguages,
     fetchLanguagePreview,
     fetchLanguageDemo,
     tryDemo,
-    createSession,
-    fetchScore,
 
     // ── Sections (nouveau modèle) ──
     adminSections,
@@ -531,18 +336,5 @@ export const useDiscoveryStore = defineStore("discovery", () => {
     // ── Erreur admin ──
     adminError,
 
-    // ── Legacy lessons ──
-    adminLessons,
-    currentAdminLesson,
-    isLoadingAdminLessons,
-    isCreatingAdminLesson,
-    isUpdatingAdminLesson,
-    isDeletingAdminLesson,
-    isPublishingAdminLesson,
-    fetchAdminLessons,
-    createAdminLesson,
-    updateAdminLesson,
-    deleteAdminLesson,
-    publishAdminLesson,
   };
 });

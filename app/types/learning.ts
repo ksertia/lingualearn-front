@@ -1,6 +1,9 @@
+import type { ApiResponse, JsonValue } from './api'
+export type { ApiResponse, PaginatedResponse } from './api'
 
 export interface LearningPath {
   id: string
+  moduleId?: string
   title: string
   description: string
   code?: string
@@ -12,8 +15,8 @@ export interface LearningPath {
   isPublished?: boolean
   sortOrder?: number
   isActive?: boolean
-  createdAt?: Date
-  updatedAt?: Date
+  createdAt?: string
+  updatedAt?: string
   levels?: Level[]
 }
 
@@ -37,13 +40,15 @@ export interface Level {
 export interface Step {
   id: string
   pathId: string
+  learningPathId?: string
+  parcoursId?: string
   title: string
   description?: string
   stepType: 'lesson' | 'exercise' | 'quiz'
   index: number
   estimatedMinutes: number
   isActive: boolean
-  content?: any
+  content?: JsonValue
   createdAt?: string
   updatedAt?: string
 }
@@ -58,7 +63,7 @@ export interface CreateStepRequest {
   stepNumber?: number 
   estimatedMinutes?: number
   isActive?: boolean
-  content?: any
+  content?: JsonValue
 }
 
 export interface Exercise {
@@ -68,9 +73,9 @@ export interface Exercise {
   title: string
   exerciseType: 'multiple_choice' | 'fill_blank' | 'matching'
   instructions?: string
-  content: Record<string, any>
-  correctAnswers: Record<string, any>
-  hints?: Record<string, any>
+  content: Record<string, JsonValue>
+  correctAnswers: Record<string, JsonValue>
+  hints?: Record<string, JsonValue>
   explanation?: string
   points?: number
   xpReward?: number
@@ -79,8 +84,8 @@ export interface Exercise {
   timeLimitSeconds?: number
   sortOrder?: number
   isActive?: boolean
-  createdAt?: Date
-  updatedAt?: Date
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type LessonSectionType =
@@ -126,7 +131,7 @@ export interface Course {
   description?: string
   contentType?: 'video' | 'audio' | 'text' | 'pdf' | 'image'
   content?: string
-  attachments?: true | unknown[]
+  attachments?: boolean | unknown[]
   isActive?: boolean
   blocks?: LessonBlock[]
 }
@@ -143,9 +148,13 @@ export interface StepQuiz {
   xpReward?: number
   coinReward?: number
   isActive?: boolean
-  createdAt?: Date
-  updatedAt?: Date
+  createdAt?: string
+  updatedAt?: string
 }
+
+export type StepQuizzesResponseData = StepQuiz[] | { quizzes: StepQuiz[] }
+export type StepQuizzesResponse = ApiResponse<StepQuizzesResponseData> | StepQuizzesResponseData
+export type StepQuizResponse = ApiResponse<StepQuiz> | StepQuiz
 
 export interface QuizQuestion {
   id: string
@@ -158,8 +167,13 @@ export interface QuizQuestion {
 }
 
 export interface CreateLearningPathRequest {
+  moduleId?: string
   title: string
   description: string
+  thumbnailUrl?: string
+  difficulty?: string
+  estimatedHours?: number
+  isActive?: boolean
   isPublished?: boolean
 }
 
@@ -175,10 +189,10 @@ export interface CreateExerciseRequest {
   lessonId: string
   title: string
   exerciseType: 'multiple_choice' | 'fill_blank' | 'matching'
-  content: Record<string, any>
-  correctAnswers?: Record<string, any>
+  content: Record<string, JsonValue>
+  correctAnswers?: Record<string, JsonValue>
   instructions?: string
-  hints?: Record<string, any>
+  hints?: Record<string, JsonValue>
   explanation?: string
   points?: number
   xpReward?: number
@@ -209,7 +223,7 @@ export interface CreateCourseRequest {
   description?: string
   contentType?: 'video' | 'audio' | 'text' | 'pdf' | 'image'
   content?: string
-  attachments?: true | unknown[]
+  attachments?: boolean | unknown[]
   isActive?: boolean
 }
 
@@ -219,30 +233,9 @@ export interface UpdateCourseRequest {
   description?: string
   contentType?: 'video' | 'audio' | 'text' | 'pdf' | 'image'
   content?: string
-  attachments?: true | unknown[]
+  attachments?: boolean | unknown[]
   isActive?: boolean
 }
-export interface ApiResponse<T> {
-  success: boolean
-  data?: T
-  message?: string
-}
+// API envelope types are shared through app/types/api.ts.
 // export type ProgressStatus = 'locked' | 'unlocked' | 'started' | 'completed'
 // export type ProgressStepType = 'lesson' | 'exercise' | 'quiz'
-
-// export interface ProgressionLanguaexport interface ApiResponse<T> {
-//   success: boolean
-//   data?: T
-//   message?: string
-// }
-
-// export interface PaginatedResponse<T> {
-//   success: boolean
-//   data: T[]
-//   pagination: {
-//     page: number
-//     limit: number
-//     total: number
-//     totalPages: number
-//   }
-// }

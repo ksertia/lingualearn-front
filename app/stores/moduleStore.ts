@@ -1,4 +1,3 @@
-import type { moduleResponse } from './../types/modules';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { useApiService } from '~/services/api';
@@ -14,8 +13,8 @@ export const useModuleStore = defineStore('module', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getModule(levelId);
-            const data = response.data || (Array.isArray(response) ? response : null);
+            const response = await apiService.getModule(levelId);
+            const data = response.data;
             if (data) {
                 module.value = data;
             } else {
@@ -29,17 +28,11 @@ export const useModuleStore = defineStore('module', () => {
     }
 
     async function createModule(data: moduleRequest) {
-        console.log("Creating module with data:", data);
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.createModule(data);
-            console.log("Response from createModule:", response);
-            const responseData = response?.data ?? response
-            const moduleData = responseData?.module
-                || (Array.isArray(responseData?.modules) ? responseData.modules[0] : null)
-                || (responseData?.id ? responseData : null)
-                || (response?.id ? response : null);
+            const response = await apiService.createModule(data);
+            const moduleData = response.data;
             if (moduleData) {
                 module.value.push(moduleData);
                 return true;
@@ -55,14 +48,14 @@ export const useModuleStore = defineStore('module', () => {
         }
     }
 
-    async function updateModule(id: string, data: Partial<moduleResponse>) {
+    async function updateModule(id: string, data: Partial<moduleRequest>) {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.updateModule(id, data);
-            const moduleData = response.data || (response.id ? response : null);
+            const response = await apiService.updateModule(id, data);
+            const moduleData = response.data;
             if (moduleData) {
-                const index = module.value.findIndex(m => m.levelId === id);
+                const index = module.value.findIndex(m => m.id === id);
                 if (index !== -1) {
                     module.value[index] = moduleData;
                 }
@@ -83,9 +76,9 @@ export const useModuleStore = defineStore('module', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.deleteModule(id);
-            if (response.success || response === true || !response || Object.keys(response).length === 0) {
-                module.value = module.value.filter(m => m.title !== id);
+            const response = await apiService.deleteModule(id);
+            if (response.success !== false) {
+                module.value = module.value.filter(m => m.id !== id);
                 return true;
             } else {
                 error.value = response.message || "Échec de la suppression du module";

@@ -1,23 +1,23 @@
-import type { CreateLanguagePayload, CreateLevelPayload, Level, PaginatedResponse } from '~/types/language-level'
-import type { ApiResponse } from '~/types/learning'
-import type { module, moduleRequest, moduleResponse } from '~/types/modules'
+import type { CreateLanguagePayload, UpdateLanguagePayload, Language, CreateLevelPayload, Level, PaginatedResponse } from '~/types/language-level'
+import type { ApiResponse, LearningPath, Step } from '~/types/learning'
+import type { module, moduleRequest } from '~/types/modules'
 import type { Theme, ThemeCreateRequest, ThemeUpdateRequest, SubTheme, SubThemeCreateRequest, SubThemeUpdateRequest } from '~/types/theme'
 import { UsersApi } from './users-api'
 
 export class CurriculumApi extends UsersApi {
   /* ===================== LANGUAGES ===================== */
 
-  async getLanguages(): Promise<ApiResponse<any[]>> {
+  async getLanguages(): Promise<ApiResponse<Language[]>> {
     return await this.api("/v1/languages");
   }
 
-  async getLanguage(id: string): Promise<ApiResponse<any>> {
+  async getLanguage(id: string): Promise<ApiResponse<Language>> {
     return await this.api(`/v1/languages/${id}`);
   }
 
   async createLanguage(
       data: CreateLanguagePayload,
-  ): Promise<ApiResponse<any>> {
+  ): Promise<ApiResponse<Language>> {
     return await this.api("/v1/languages", {
       method: "POST",
       body: {
@@ -32,14 +32,8 @@ export class CurriculumApi extends UsersApi {
 
   async updateLanguage(
       id: string,
-      data: Partial<{
-        name: string;
-        code: string;
-        description?: string;
-        iconUrl?: string;
-        isActive?: boolean;
-      }>,
-  ): Promise<ApiResponse<any>> {
+      data: UpdateLanguagePayload,
+  ): Promise<ApiResponse<Language>> {
     return await this.api(`/v1/languages/${id}`, {
       method: "PUT",
       body: data,
@@ -54,13 +48,13 @@ export class CurriculumApi extends UsersApi {
 
   /* ==== ACTIVATE / DEACTIVATE LANGUAGE ==== */
 
-  async activateLanguage(id: string): Promise<ApiResponse<any>> {
+  async activateLanguage(id: string): Promise<ApiResponse<Language>> {
     return await this.api(`/v1/languages/${id}/activate`, {
       method: "PATCH",
     });
   }
 
-  async deactivateLanguage(id: string): Promise<ApiResponse<any>> {
+  async deactivateLanguage(id: string): Promise<ApiResponse<Language>> {
     return await this.api(`/v1/languages/${id}/deactivate`, {
       method: "PATCH",
     });
@@ -142,7 +136,7 @@ export class CurriculumApi extends UsersApi {
     languageId: string,
     levelId: string,
     moduleId: string,
-  ): Promise<ApiResponse<any[]>> {
+  ): Promise<ApiResponse<LearningPath[]>> {
     return await this.api(
       `/v1/languages/${languageId}/levels/${levelId}/modules/${moduleId}/paths`,
     );
@@ -153,7 +147,7 @@ export class CurriculumApi extends UsersApi {
     levelId: string,
     moduleId: string,
     pathId: string,
-  ): Promise<ApiResponse<any[]>> {
+  ): Promise<ApiResponse<Step[]>> {
     return await this.api(
       `/v1/languages/${languageId}/levels/${levelId}/modules/${moduleId}/paths/${pathId}/steps`,
     );
@@ -174,7 +168,7 @@ export class CurriculumApi extends UsersApi {
 
   async updateModule(
       id: string,
-      data: Partial<moduleResponse>,
+      data: Partial<moduleRequest>,
   ): Promise<ApiResponse<module>> {
     return await this.api(`/v1/modules/${id}`, {
       method: "PUT",

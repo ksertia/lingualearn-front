@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useContenuStore } from "~/stores/contenuStore";
+import ContentPathsSteps from "~/components/gestionnaire/gestionContenus/ContentPathsSteps.vue";
 import type { Contenu } from "~/types/contenu";
 
 const { t, locale } = useI18n();
@@ -39,8 +40,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   isMounted.value = false
-  // Clear current contenu to prevent reactivity issues
-  store.currentContenu = null
 })
 
 // Formatage des dates
@@ -335,134 +334,11 @@ const moduleDetails = computed(() => store.selectedModuleDetails);
         </div>
       </div>
 
-      <!-- Module Content (Parcours & Steps) -->
-
-      <div class="space-y-6 mb-8">
-        <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-5 h-5 text-[#000099]"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-            />
-          </svg>
-
-          {{ t("manager.content.pathsAndSteps") }}
-        </h3>
-
-        <div
-          v-if="!isLoading && moduleDetails.parcours.length === 0"
-          class="text-center py-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200"
-        >
-          <p class="text-gray-400 text-sm font-medium">
-            {{ t("manager.content.noPaths") }}
-          </p>
-        </div>
-
-        <div v-else-if="moduleDetails.parcours.length > 0" class="space-y-4">
-          <div
-            v-for="parcours in moduleDetails.parcours"
-            :key="parcours.id"
-            class="border border-gray-100 rounded-2xl overflow-hidden bg-white shadow-sm"
-          >
-            <div
-              class="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between"
-            >
-              <div>
-                <h4 class="font-bold text-gray-900 text-sm">
-                  {{ parcours.title }}
-                </h4>
-
-                <p class="text-[10px] text-gray-500 line-clamp-1">
-                  {{ parcours.description }}
-                </p>
-              </div>
-
-              <span
-                class="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full uppercase"
-                >{{ t("manager.content.path") }}</span
-              >
-            </div>
-
-            <div class="p-4">
-              <h5
-                class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3"
-              >
-                {{ t("manager.content.pathSteps") }}
-              </h5>
-
-              <div
-                v-if="
-                  !moduleDetails.steps[String(parcours.id).trim()] ||
-                  moduleDetails.steps[String(parcours.id).trim()].length === 0
-                "
-                class="text-xs text-gray-400 italic"
-              >
-                {{ t("manager.content.noSteps") }}
-              </div>
-
-              <div v-else class="space-y-2">
-                <div
-                  v-for="step in moduleDetails.steps[
-                    String(parcours.id).trim()
-                  ]"
-                  :key="step.id"
-                  class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
-                >
-                  <div
-                    class="w-8 h-8 rounded-lg bg-[#00ced1]/10 flex items-center justify-center text-[#000099] font-bold text-xs"
-                  >
-                    {{ step.index || "•" }}
-                  </div>
-
-                  <div class="flex-1 min-w-0">
-                    <p class="text-xs font-semibold text-gray-900 truncate">
-                      {{ step.title }}
-                    </p>
-
-                    <div class="flex items-center gap-2 mt-0.5">
-                      <span
-                        class="text-[9px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-medium uppercase tracking-wider"
-                      >
-                        {{ step.stepType }}
-                      </span>
-
-                      <span
-                        v-if="step.estimatedMinutes"
-                        class="text-[9px] text-gray-400 flex items-center gap-1"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="w-2.5 h-2.5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
-
-                        {{ step.estimatedMinutes }} min
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ContentPathsSteps
+        :parcours="moduleDetails.parcours"
+        :steps="moduleDetails.steps"
+        :loading="isLoading"
+      />
 
       <!-- Hierarchy -->
 

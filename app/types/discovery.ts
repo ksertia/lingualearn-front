@@ -1,3 +1,5 @@
+import type { JsonValue } from './api'
+
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
 export type ContentMediaType = 'text' | 'audio' | 'image' | 'video' | 'file';
@@ -58,10 +60,61 @@ export interface DiscoveryLanguage {
     id: string;
     code: string;
     name: string;
+    description?: string;
+}
+
+export interface DiscoveryLanguageQuery {
+    search?: string;
+    page?: number;
+    limit?: number;
+    level?: string;
+}
+
+export interface DiscoveryLanguagePreview {
+    code?: string;
+    name?: string;
+    description?: string;
+    levels: Array<{
+        id: string;
+        code?: string;
+        name: string;
+        description?: string;
+        index?: number;
+        themes?: Array<{ id: string; index?: number; title: string; description?: string }>;
+    }>;
+}
+
+export interface DiscoveryDemoBlock {
+    id?: string;
+    caption?: string;
+    sectionType: string;
+    content: string;
+    index?: number;
+}
+
+export interface DiscoveryDemoContent {
+    id: string;
+    contentType: string;
+    title: string;
+    summary?: string;
+    blocks?: DiscoveryDemoBlock[];
+    statement?: string;
+    question?: string;
+    possibleAnswers?: string[];
+}
+
+export interface DiscoveryDemoResponse {
+    subTheme?: { id?: string; title: string; description?: string };
+    contents: DiscoveryDemoContent[];
+}
+
+export interface DiscoveryDemoAttemptResult {
+    isCorrect: boolean;
+    explanation?: string;
 }
 
 export interface SubmitExercisePayload {
-    answers: Record<string, any>;
+    answers: Record<string, JsonValue>;
 }
 
 /** @deprecated */

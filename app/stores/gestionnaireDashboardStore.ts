@@ -7,8 +7,11 @@ import type {
   GestionnaireDashboardData,
   LanguageContent,
 } from "~/types/gestionnaire-dashboard";
+import type { ApiResponse, PaginatedResponse } from '~/types/api'
+import type { Content } from '~/types/content'
+import type { Theme } from '~/types/theme'
 
-// Données de démonstration (à remplacer par de vraies données API)
+// Valeurs de repli si un compteur serveur est indisponible.
 const EMPTY_DATA: GestionnaireDashboardData = {
   trainers: { total: 0, active: 0 },
   languages: { total: 0, active: 0 },
@@ -22,68 +25,13 @@ const EMPTY_DATA: GestionnaireDashboardData = {
   formation: { themes: 0, subThemes: 0, contents: 0, levels: 0 },
 };
 
-const toTotal = (response?: any): number => {
-  if (typeof response === "number") return Number.isFinite(response) ? response : 0;
-  if (!response || typeof response !== "object") return 0;
-
-  const candidates = [
-    response.total,
-    response.count,
-    response.data?.total,
-    response.data?.count,
-    response.data?.data?.total,
-    response.data?.data?.count,
-  ];
-  for (const candidate of candidates) {
-    const parsed = Number(candidate);
-    if (candidate !== undefined && candidate !== null && Number.isFinite(parsed)) return parsed;
-  }
-
-  if (typeof response.data === "number") return response.data;
-  if (typeof response.data?.data === "number") return response.data.data;
-
-  for (const value of Object.values(response.data && typeof response.data === "object" ? response.data : response)) {
-    const parsed = Number(value);
-    if (typeof value === "number" || (typeof value === "string" && value.trim() !== "" && Number.isFinite(parsed))) {
-      return parsed;
-    }
-  }
-  return 0;
-};
-
-const safeTotal = async (promise: Promise<any>) => {
-  try {
-    return toTotal(await promise);
-  } catch (err) {
-    console.warn("Compteur dashboard indisponible:", err);
-    return 0;
-  }
-};
-
-const extractListTotal = (response: any, keys: string[]): number => {
-  const candidates = [
-    response?.pagination?.total,
-    response?.meta?.total,
-    response?.data?.pagination?.total,
-    response?.data?.meta?.total,
-    response?.data?.total,
-    response?.total,
-  ];
-  for (const candidate of candidates) {
-    const parsed = Number(candidate);
-    if (candidate !== undefined && candidate !== null && Number.isFinite(parsed)) return parsed;
-  }
-
-  const data = response?.data ?? response;
-  for (const key of keys) {
-    if (Array.isArray(data?.[key])) return data[key].length;
-  }
-  if (Array.isArray(data)) return data.length;
-  for (const key of keys) {
-    if (Array.isArray(response?.[key])) return response[key].length;
-  }
-  return 0;
-};
+const extractListTotal = <T>(response: ApiResponse<T[] | PaginatedResponse<T>>): number => {
+  const metaTotal = response.meta?.total
+  if (typeof metaTotal === 'number') return metaTotal
+  const data = response.data
+  if (Array.isArray(data)) return data.length
+  return data?.total ?? data?.items.length ?? 0
+}
 
 export const useGestionnaireDashboardStore = defineStore(
   "gestionnaireDashboard",
@@ -135,20 +83,9 @@ export const useGestionnaireDashboardStore = defineStore(
     // );
     const activeLanguages = computed(() => {
       if (languageStore.languages.length > 0) {
-        return languageStore.languages.filter((l: any) => l.isActive).length;
+        return languageStore.languages.filter((language) => language.isActive).length;
       }
       return stats.value?.languages?.active ?? 0;
-    });
-
-    // Calcul des variations (demo)
-    // const contentsVariation = computed(() => {
-    //   // Variation simulée pour le demo
-    //   return 12; // +12% ce mois
-    // });
-
-    const reportsVariation = computed(() => {
-      // Variation simulée pour le demo
-      return -5; // -5% de signalements en attente
     });
 
     async function fetchDashboardData() {
@@ -160,23 +97,14 @@ export const useGestionnaireDashboardStore = defineStore(
         let trainersTotal = 0;
         let trainersActive = 0;
         try {
-          const totalResponse: any = await apiService.getFilterUsers({
+          const totalResponse = await apiService.getFilterUsers({
             accountType: "teacher",
             page: 1,
             limit: 20,
           });
-          trainersTotal =
-            totalResponse?.data?.pagination?.total
-            ?? totalResponse?.pagination?.total
-            ?? totalResponse?.data?.users?.length
-            ?? 0;
-          const teachers =
-            totalResponse?.data?.users
-            ?? totalResponse?.users
-            ?? [];
-          trainersActive = Array.isArray(teachers)
-            ? teachers.filter((user: any) => user.isActive).length
-            : 0;
+          const teachers = totalResponse.data?.users ?? []
+          trainersTotal = totalResponse.data?.pagination.total ?? teachers.length
+          trainersActive = teachers.filter((user) => user.isActive).length
         } catch (err) {
           console.warn("Statistiques formateurs indisponibles:", err);
         }
@@ -192,9 +120,9 @@ export const useGestionnaireDashboardStore = defineStore(
               apiService.getSubThemes(undefined, { page: 1, limit: 20 }),
               apiService.getContents(undefined, { page: 1, limit: 20 }),
             ]);
-          themesTotal = extractListTotal(themesResponse, ["themes", "items"]);
-          subThemesTotal = extractListTotal(subThemesResponse, ["subThemes", "sub_themes", "items"]);
-          contentsTotal = extractListTotal(contentsResponse, ["contents", "items"]);
+          themesTotal = extractListTotal<Theme>(themesResponse);
+          subThemesTotal = extractListTotal(subThemesResponse);
+          contentsTotal = extractListTotal<Content>(contentsResponse);
         } catch (err) {
           console.warn("Compteurs formation indisponibles:", err);
         }
@@ -207,10 +135,8 @@ export const useGestionnaireDashboardStore = defineStore(
         }
 
         const totalLanguagesReal = languageStore.languages.length;
-        const activeLanguagesReal = languageStore.languages.filter(
-          (l: any) => l.isActive,
-        ).length;
-        const levelsByLanguage = new Map<string, any[]>();
+        const activeLanguagesReal = languageStore.languages.filter((language) => language.isActive).length;
+        const levelsByLanguage = new Map<string, (typeof levelStore.levels)[number][]>();
         for (const level of levelStore.levels) {
           const languageId = String(level.languageId ?? "");
           const levels = levelsByLanguage.get(languageId) ?? [];
@@ -221,18 +147,10 @@ export const useGestionnaireDashboardStore = defineStore(
         for (const lang of languageStore.languages) {
           let themeCount = 0;
           const languageLevels = levelsByLanguage.get(String(lang.id)) ?? [];
-          await Promise.all(languageLevels.map(async (level: any) => {
+          await Promise.all(languageLevels.map(async (level) => {
             try {
-              const response: any = await apiService.getThemesByLevel(level.id);
-              const data = response?.data ?? response;
-              const themes = Array.isArray(data)
-                ? data
-                : Array.isArray(data?.themes)
-                  ? data.themes
-                  : Array.isArray(data?.items)
-                    ? data.items
-                    : [];
-              themeCount += themes.length;
+              const response = await apiService.getThemesByLevel(level.id);
+              themeCount += response.data?.length ?? 0;
             } catch (err) {
               console.warn(`Thèmes indisponibles pour le niveau ${level.id}:`, err);
             }
@@ -316,11 +234,6 @@ export const useGestionnaireDashboardStore = defineStore(
       // Computed - Données graphiques
       publicationsLast30Days,
       contentsByLanguage,
-
-      // Computed - Variations
-      // contentsVariation,
-      reportsVariation,
-      // disabledCoursesPercentage,
 
       totalParcours,
       totalEtapes,

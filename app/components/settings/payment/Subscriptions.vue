@@ -16,7 +16,7 @@ const planToDelete   = ref<SubscriptionPlan | null>(null)
 const newPlan = ref<CreatePlanPayload>({
   planCode: '', planName: '', description: '',
   priceMonthly: 0, priceYearly: 0, currency: 'XOF',
-  features: [], maxSubAccounts: 0, isActive: true,
+  features: {}, maxSubAccounts: 0, isActive: true,
 })
 
 onMounted(() => subscriptionStore.fetchPlans())
@@ -27,7 +27,7 @@ const togglePlan    = (plan: SubscriptionPlan) => subscriptionStore.togglePlan(p
 const openEditModal = (plan: SubscriptionPlan) => { editingPlan.value = { ...plan }; showEditModal.value = true }
 const openDeleteModal = (plan: SubscriptionPlan) => { planToDelete.value = plan; showDeleteModal.value = true }
 const openCreateModal = () => {
-  newPlan.value = { planCode: '', planName: '', description: '', priceMonthly: 0, priceYearly: 0, currency: 'XOF', features: [], maxSubAccounts: 0, isActive: true }
+  newPlan.value = { planCode: '', planName: '', description: '', priceMonthly: 0, priceYearly: 0, currency: 'XOF', features: {}, maxSubAccounts: 0, isActive: true }
   showCreateModal.value = true
 }
 

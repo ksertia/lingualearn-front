@@ -228,11 +228,9 @@ export const useUserStore = defineStore('user', () => {
     error.value = null
 
     try {
-      // ⚡ Cast temporaire si TypeScript continue à souligner
-      const response: ApiResponse<void> =
-        await (apiService as any).deleteUser(id)
+      const response: ApiResponse<void> = await apiService.deleteUser(id)
 
-      if (response.success) {
+      if (response.success !== false) {
         users.value = users.value.filter(user => user.id !== id)
         pagination.value.total = Math.max(0, pagination.value.total - 1)
         invalidateFilteredUsersCache()

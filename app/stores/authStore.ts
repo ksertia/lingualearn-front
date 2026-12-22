@@ -3,6 +3,13 @@ import { ref, computed } from 'vue';
 import { useApiService } from '~/services/api';
 import type { LoginCredentials, User } from '~/types/auth';
 
+interface AuthRequestError {
+  statusCode?: number
+  status?: number
+  data?: { message?: string }
+  message?: string
+}
+
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
@@ -89,9 +96,9 @@ export const useAuthStore = defineStore('auth', () => {
         return false;
       }
     } catch (err) {
-      const e = err as FetchError;
+      const e = err as AuthRequestError;
 
-      const status = e.statusCode;
+      const status = e.statusCode ?? e.status;
       switch (status) {
         case 401:
           error.value = 'Email ou mot de passe incorrect';
@@ -132,8 +139,8 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await apiService.getMe()
       setUser(response.data.user)
     } catch (err) {
-      const e = err as FetchError
-      const status = e.statusCode
+      const e = err as AuthRequestError
+      const status = e.statusCode ?? e.status
       if (status === 401 || status === 403) {
         clearAuth()
       }

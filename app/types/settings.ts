@@ -1,3 +1,5 @@
+import type { ApiResponse, JsonValue } from './api'
+
 export interface CreateSubscriptionPlanPayload {
   planCode: string;
   planName: string;
@@ -5,7 +7,7 @@ export interface CreateSubscriptionPlanPayload {
   priceMonthly: number;
   priceYearly: number;
   currency: string;
-  features: Record<string, any>;
+  features: Record<string, JsonValue> | JsonValue[];
   maxSubAccounts: number;
   isActive: boolean;
 }
@@ -32,7 +34,7 @@ export interface SubscriptionPlan {
   priceMonthly: number;
   priceYearly: number;
   currency: string;
-  features: Record<string, any>; // Changed to match backend
+  features: Record<string, JsonValue> | JsonValue[];
   maxSubAccounts: number;
   isActive: boolean;
   subscribers?: number;
@@ -41,7 +43,13 @@ export interface SubscriptionPlan {
   updatedAt?: string;
 }
 
-// Payload pour créer un plan (utilise Record<string, any> pour features)
+/** Subscription plan payload returned by the API before UI normalization. */
+export type SubscriptionPlanApi = Omit<SubscriptionPlan, 'priceMonthly' | 'priceYearly'> & {
+  priceMonthly: number | string
+  priceYearly: number | string
+}
+
+// Payload pour créer un plan.
 export interface CreatePlanPayload {
   planCode: string;
   planName: string;
@@ -49,7 +57,7 @@ export interface CreatePlanPayload {
   priceMonthly: number;
   priceYearly: number;
   currency: string;
-  features: Record<string, any>;
+  features: Record<string, JsonValue> | JsonValue[];
   maxSubAccounts: number;
   isActive: boolean;
 }
@@ -143,13 +151,7 @@ export interface PaginatedTransactions {
 }
 
 // Réponse API pour les plans
-export interface SubscriptionPlansResponse {
-  success: boolean;
-  data: SubscriptionPlan[];
-  meta?: {
-    total: number;
-  };
-}
+export interface SubscriptionPlansResponse extends ApiResponse<SubscriptionPlanApi[]> {}
 
 // Réponse API pour une transaction
 export interface TransactionResponse {
@@ -167,4 +169,3 @@ export interface TransactionsResponse {
     totalItems: number;
   };
 }
-

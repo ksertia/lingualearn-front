@@ -1,4 +1,6 @@
 import { useSessionStore } from '~/stores/sessionStore'
+import type { FetchOptions } from 'ofetch'
+import { isRecord } from '~/types/api'
 
 export class ApiCore {
   protected api: ReturnType<typeof $fetch.create>;
@@ -60,12 +62,12 @@ export class ApiCore {
     this.accessToken = token;
   }
 
-  protected async discoverRequest<T>(path: string, options: Record<string, any> = {}): Promise<T> {
+  protected async discoverRequest<T>(path: string, options: FetchOptions = {}): Promise<T> {
     const baseURL = this.discoverBase || undefined;
     try {
       return await this.api(path, { ...options, baseURL });
-    } catch (err: any) {
-      const status = err?.statusCode ?? err?.status;
+    } catch (err: unknown) {
+      const status = isRecord(err) ? err.statusCode ?? err.status : undefined;
       if (status === 404 && this.discoverFallbackBase) {
         return await this.api(path, { ...options, baseURL: this.discoverFallbackBase });
       }

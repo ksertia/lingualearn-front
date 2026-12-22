@@ -300,9 +300,9 @@ onMounted(() => {
               </div>
               <span
                 class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border"
-                :class="getModuleStatusBadge(module.isActive, module.isPublished).class"
+                :class="getModuleStatusBadge(module.isActive, !!module.isPublished).class"
               >
-                {{ getModuleStatusBadge(module.isActive, module.isPublished).label }}
+                {{ getModuleStatusBadge(module.isActive, !!module.isPublished).label }}
               </span>
             </div>
           </div>

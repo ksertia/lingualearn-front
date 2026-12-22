@@ -99,6 +99,7 @@
 
     <!-- ══ PAGE CONTENT ═══════════════════════════════════════════════════════ -->
     <main class="learner-main">
+      <DemoDataNotice :message="t('demoData.learner')" />
       <slot />
     </main>
 
@@ -108,15 +109,18 @@
   <div v-if="isMenuOpen" class="fixed inset-0 z-40" @click="isMenuOpen = false" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useLearnerStore } from '~/stores/learnerStore'
+import DemoDataNotice from '~/components/ui/DemoDataNotice.vue'
+
+const { t } = useI18n()
 
 const authStore = useAuthStore()
 const learnerStore = useLearnerStore()
 const route = useRoute()
 const isMenuOpen = ref(false)
 
-const starts = (p) => route.path.startsWith(p)
+const starts = (p: string) => route.path.startsWith(p)
 
 onMounted(() => {
   learnerStore.init()

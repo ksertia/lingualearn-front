@@ -109,6 +109,7 @@ export interface Badge {
   progress: number
   maxProgress: number
   unlockedAt: string
+  xpReward?: number
 }
 
 export interface LearnerStats {

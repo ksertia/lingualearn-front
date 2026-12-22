@@ -21,6 +21,11 @@
       "label": "Pagination"
     }
   },
+  "demoData": {
+    "label": "Demo data:",
+    "learner": "Learning progress, rewards and lesson activity are sample data and are not saved to the platform.",
+    "signalements": "Reports and moderation actions are simulated in memory and are not saved to the platform."
+  },
   "admin": {
     "theme": {
       "darkMode": "Enable dark mode",

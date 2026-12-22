@@ -1,4 +1,23 @@
 import type { User as BaseUser } from '../../shared/models/user'
+export interface UserReportSummary {
+  id: string
+  status: string
+  createdAt?: string
+  reason?: string
+  reportedBy?: string
+}
+
+export interface UserModuleSummary {
+  id: string
+  title?: string
+  description?: string
+  isActive: boolean
+  isPublished?: boolean
+  stepsCount?: number
+  coursesCount?: number
+  exercisesCount?: number
+  quizzesCount?: number
+}
 
 export type User = BaseUser & {
   isActive: boolean
@@ -17,8 +36,8 @@ export type User = BaseUser & {
     totalQuizzes?: number
     lastPublicationDate?: string
   }
-  reports?: any[]
-  modules?: any[]
+  reports?: UserReportSummary[]
+  modules?: UserModuleSummary[]
 }
 
 export interface CreateUserPayload {
@@ -48,11 +67,8 @@ export interface UpdateUserPayload {
   password?: string
   accountType?: AccountType
   isActive?: boolean
-  profile?: {
-    firstName?: string
-    lastName?: string
-    [key: string]: any
-  }
+  isVerified?: boolean
+  profile?: Partial<BaseUser['profile']>
 }
 
 export interface UserFilter {

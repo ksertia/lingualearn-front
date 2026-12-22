@@ -363,9 +363,9 @@ export function getMascotMessage(
   replace?: Record<string, string>
 ): string {
   const charMessages = MASCOT_MESSAGES[characterId] ?? MASCOT_MESSAGES.zaki
-  const contextMessages = charMessages[context] ?? charMessages.encouragement
+  const contextMessages = charMessages[context] ?? charMessages.encouragement ?? ['On continue !']
   const idx = Math.floor(Math.random() * contextMessages.length)
-  let msg = contextMessages[idx]
+  let msg = contextMessages[idx] ?? contextMessages[0] ?? 'On continue !'
 
   if (replace) {
     Object.entries(replace).forEach(([key, val]) => {

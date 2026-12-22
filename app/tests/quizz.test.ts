@@ -78,7 +78,7 @@ describe('Quizz Store', () => {
     describe('createQuiz', () => {
         it('devrait créer un quiz avec succès et l\'ajouter à la liste', async () => {
             const store = useQuizStore()
-            const newQuiz = { id: '3', title: 'Nouveau Quiz', questions: [] }
+            const newQuiz = { id: '3', stepId: 'step-1', title: 'Nouveau Quiz', questions: [] }
             const createData = { title: 'Nouveau Quiz', stepId: 'step-1', questions: [] }
 
             mockCreateStepQuiz.mockResolvedValue({ data: newQuiz })
@@ -92,8 +92,8 @@ describe('Quizz Store', () => {
 
         it('devrait gérer une réponse sans data mais avec id', async () => {
             const store = useQuizStore()
-            const newQuiz = { id: '4', title: 'Quiz Direct' }
-            const createData = { title: 'Quiz Direct', stepId: 'step-1' }
+            const newQuiz = { id: '4', stepId: 'step-1', title: 'Quiz Direct', questions: [] }
+            const createData = { title: 'Quiz Direct', stepId: 'step-1', questions: [] }
 
             mockCreateStepQuiz.mockResolvedValue(newQuiz)
 
@@ -104,7 +104,7 @@ describe('Quizz Store', () => {
 
         it('devrait gérer les erreurs de création', async () => {
             const store = useQuizStore()
-            const createData = { title: 'Quiz Erreur', stepId: 'step-1' }
+            const createData = { title: 'Quiz Erreur', stepId: 'step-1', questions: [] }
 
             mockCreateStepQuiz.mockResolvedValue({ message: 'Erreur de validation' })
 

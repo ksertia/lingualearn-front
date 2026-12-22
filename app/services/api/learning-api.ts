@@ -1,6 +1,16 @@
 import type {
   ApiResponse,
+  LearningPath,
+  CreateLearningPathRequest,
+  Step,
+  CreateStepRequest,
+  Course,
+  Exercise,
+  LessonBlock,
+  CreateExerciseRequest,
   StepQuiz,
+  StepQuizzesResponse,
+  StepQuizResponse,
   CreateStepQuizRequest,
   CreateCourseRequest,
   UpdateCourseRequest,
@@ -8,6 +18,7 @@ import type {
   LessonBlockUpdateRequest,
   LessonBlockReorderRequest,
 } from '~/types/learning'
+import type { UploadMediaResponse } from '~/types/api'
 import { ContentApi } from './content-api'
 
 type UploadKind = 'image' | 'video' | 'audio' | 'pdf' | 'content'
@@ -15,13 +26,13 @@ type UploadKind = 'image' | 'video' | 'audio' | 'pdf' | 'content'
 export class LearningApi extends ContentApi {
   /* ===================== LEARNING PATHS ===================== */
 
-  async getLearningPaths(moduleId?: string): Promise<ApiResponse<any[]>> {
+  async getLearningPaths(moduleId?: string): Promise<ApiResponse<LearningPath[]>> {
     return await this.api("/v1/learning-paths", {
       query: moduleId ? { moduleId } : {},
     });
   }
 
-  async createLearningPath(data: any): Promise<ApiResponse<any>> {
+  async createLearningPath(data: CreateLearningPathRequest): Promise<ApiResponse<LearningPath>> {
     return await this.api("/v1/learning-paths", {
       method: "POST",
       body: data,
@@ -30,8 +41,8 @@ export class LearningApi extends ContentApi {
 
   async updateLearningPath(
       id: string,
-      data: any,
-  ): Promise<ApiResponse<any>> {
+      data: Partial<CreateLearningPathRequest>,
+  ): Promise<ApiResponse<LearningPath>> {
     return await this.api(`/v1/learning-paths/${id}`, {
       method: "PUT",
       body: data,
@@ -46,7 +57,7 @@ export class LearningApi extends ContentApi {
 
   /* ===================== STEPS ===================== */
 
-  async getSteps(pathId: string): Promise<ApiResponse<any[]>> {
+  async getSteps(pathId: string): Promise<ApiResponse<Step[]>> {
     return await this.api("/v1/steps", {
       query: {
         pathId,
@@ -55,18 +66,18 @@ export class LearningApi extends ContentApi {
     });
   }
 
-  async getStep(id: string): Promise<ApiResponse<any>> {
+  async getStep(id: string): Promise<ApiResponse<Step>> {
     return await this.api(`/v1/steps/${id}`);
   }
 
-  async createStep(data: any): Promise<ApiResponse<any>> {
+  async createStep(data: CreateStepRequest): Promise<ApiResponse<Step>> {
     return await this.api("/v1/steps", {
       method: "POST",
       body: data,
     });
   }
 
-  async updateStep(id: string, data: any): Promise<ApiResponse<any>> {
+  async updateStep(id: string, data: Partial<CreateStepRequest>): Promise<ApiResponse<Step>> {
     return await this.api(`/v1/steps/${id}`, {
       method: "PUT",
       body: data,
@@ -81,32 +92,32 @@ export class LearningApi extends ContentApi {
 
   /* ===================== COURSES ===================== */
 
-  async getCourses(stepId?: string): Promise<ApiResponse<any[]>> {
+  async getCourses(stepId?: string): Promise<ApiResponse<Course[]>> {
     return await this.api("/v1/courses", {
       query: stepId ? { stepId } : {},
     });
   }
 
-  async getCourse(id: string): Promise<ApiResponse<any>> {
+  async getCourse(id: string): Promise<ApiResponse<Course>> {
     return await this.api(`/v1/courses/${id}`);
   }
 
-  async getCoursesByStep(stepId: string): Promise<ApiResponse<any>> {
+  async getCoursesByStep(stepId: string): Promise<ApiResponse<Course[]>> {
     return await this.api(`/v1/courses/step/${stepId}/lessons`);
   }
 
-  async getCoursesByUser(userId: string): Promise<ApiResponse<any>> {
+  async getCoursesByUser(userId: string): Promise<ApiResponse<Course[]>> {
     return await this.api(`/v1/courses/user/${userId}`);
   }
 
-  async createCourse(data: CreateCourseRequest): Promise<ApiResponse<any>> {
+  async createCourse(data: CreateCourseRequest): Promise<ApiResponse<Course>> {
     return await this.api("/v1/courses", {
       method: "POST",
       body: data,
     });
   }
 
-  async updateCourse(id: string, data: UpdateCourseRequest): Promise<ApiResponse<any>> {
+  async updateCourse(id: string, data: UpdateCourseRequest): Promise<ApiResponse<Course>> {
     return await this.api(`/v1/courses/${id}`, {
       method: "PATCH",
       body: data,
@@ -119,21 +130,21 @@ export class LearningApi extends ContentApi {
     });
   }
 
-  async createCourseBlock(courseId: string, data: LessonBlockCreateRequest): Promise<ApiResponse<any>> {
+  async createCourseBlock(courseId: string, data: LessonBlockCreateRequest): Promise<ApiResponse<LessonBlock>> {
     return await this.api(`/v1/courses/${courseId}/blocks`, {
       method: "POST",
       body: data,
     });
   }
 
-  async reorderCourseBlocks(courseId: string, data: LessonBlockReorderRequest): Promise<ApiResponse<any>> {
+  async reorderCourseBlocks(courseId: string, data: LessonBlockReorderRequest): Promise<ApiResponse<void>> {
     return await this.api(`/v1/courses/${courseId}/blocks/reorder`, {
       method: "POST",
       body: data,
     });
   }
 
-  async updateCourseBlock(courseId: string, blockId: string, data: LessonBlockUpdateRequest): Promise<ApiResponse<any>> {
+  async updateCourseBlock(courseId: string, blockId: string, data: LessonBlockUpdateRequest): Promise<ApiResponse<LessonBlock>> {
     return await this.api(`/v1/courses/${courseId}/blocks/${blockId}`, {
       method: "PATCH",
       body: data,
@@ -148,24 +159,24 @@ export class LearningApi extends ContentApi {
 
   /* ===================== EXERCISES ===================== */
 
-  async getExercises(lessonId?: string): Promise<ApiResponse<any[]>> {
+  async getExercises(lessonId?: string): Promise<ApiResponse<Exercise[]>> {
     return await this.api("/v1/exercises", {
       query: lessonId ? { lessonId } : {},
     });
   }
 
-  async getExercise(id: string): Promise<ApiResponse<any>> {
+  async getExercise(id: string): Promise<ApiResponse<Exercise>> {
     return await this.api(`/v1/exercises/${id}`);
   }
 
-  async createExercise(data: any): Promise<ApiResponse<any>> {
+  async createExercise(data: CreateExerciseRequest): Promise<ApiResponse<Exercise>> {
     return await this.api("/v1/exercises", {
       method: "POST",
       body: data,
     });
   }
 
-  async updateExercise(id: string, data: any): Promise<ApiResponse<any>> {
+  async updateExercise(id: string, data: Partial<CreateExerciseRequest>): Promise<ApiResponse<Exercise>> {
     return await this.api(`/v1/exercises/${id}`, {
       method: "PUT",
       body: data,
@@ -180,7 +191,7 @@ export class LearningApi extends ContentApi {
 
   /* ===================== STEP QUIZZES ===================== */
 
-  async getStepQuizzes(stepId?: string): Promise<ApiResponse<StepQuiz[]>> {
+  async getStepQuizzes(stepId?: string): Promise<StepQuizzesResponse> {
     if (!stepId) {
       return await this.api("/v1/step-quizzes");
     }
@@ -189,8 +200,10 @@ export class LearningApi extends ContentApi {
       return await this.api("/v1/step-quizzes", {
         query: { stepId },
       });
-    } catch (err: any) {
-      const status = err?.statusCode ?? err?.status;
+    } catch (err: unknown) {
+      const status = err && typeof err === 'object' && 'statusCode' in err
+        ? err.statusCode
+        : err && typeof err === 'object' && 'status' in err ? err.status : undefined;
       if (status === 404) {
         return await this.api(`/v1/step-quizzes/${stepId}`);
       }
@@ -204,7 +217,7 @@ export class LearningApi extends ContentApi {
 
   async createStepQuiz(
       data: CreateStepQuizRequest,
-  ): Promise<ApiResponse<StepQuiz>> {
+  ): Promise<StepQuizResponse> {
     return await this.api("/v1/step-quizzes", {
       method: "POST",
       body: {
@@ -217,7 +230,7 @@ export class LearningApi extends ContentApi {
   async updateStepQuiz(
       id: string,
       data: Partial<StepQuiz>,
-  ): Promise<ApiResponse<StepQuiz>> {
+  ): Promise<StepQuizResponse> {
     return await this.api(`/v1/step-quizzes/${id}`, {
       method: "PUT",
       body: data,
@@ -232,7 +245,7 @@ export class LearningApi extends ContentApi {
 
   /* ===================== UPLOADS ===================== */
 
-  async uploadMedia(mediaType: UploadKind | null, file: File): Promise<any> {
+  async uploadMedia(mediaType: UploadKind | null, file: File): Promise<UploadMediaResponse> {
     const formData = new FormData();
 
     let fieldName = "content";
@@ -284,7 +297,7 @@ export class LearningApi extends ContentApi {
    * Upload un fichier média pour les sections discover.
    * Détecte automatiquement le type et utilise uploadMedia en interne.
    */
-  async uploadDiscoverMedia(file: File): Promise<any> {
+  async uploadDiscoverMedia(file: File): Promise<UploadMediaResponse> {
     return this.uploadMedia(null, file);
   }
 

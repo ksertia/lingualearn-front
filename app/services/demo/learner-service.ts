@@ -14,7 +14,7 @@ import {
   getLessonByNodeId,
   getQuizByNodeId,
   getParcoursForLanguage
-} from '~/data/learner-mock'
+} from '~/data/demo/learner-mock'
 
 import type {
   LearnerLanguage,

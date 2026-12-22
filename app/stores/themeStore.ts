@@ -129,8 +129,8 @@ export const useThemeStore = defineStore('theme', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.createTheme(data)
-      const created = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.createTheme(data)
+      const created = response.data
       if (!created) {
         throw new Error(response?.message || 'trainerModule.themes.createError')
       }
@@ -162,8 +162,8 @@ export const useThemeStore = defineStore('theme', () => {
     isLoading.value = true
     error.value = null
     try {
-      const response: any = await apiService.updateTheme(id, data)
-      const updated = response?.data ?? (response?.id ? response : null)
+      const response = await apiService.updateTheme(id, data)
+      const updated = response.data
       if (!updated) {
         throw new Error(response?.message || 'trainerModule.themes.updateError')
       }
@@ -186,8 +186,8 @@ export const useThemeStore = defineStore('theme', () => {
     try {
       const parentId = themes.value.find(theme => theme.id === id)?.levelId
         ?? [...cache.values()].find(entry => entry.items.some(theme => theme.id === id))?.parentId
-      const response: any = await apiService.deleteTheme(id)
-      const isSuccess = response === undefined || response === null || response === true || response?.success === true || (typeof response === 'object' && Object.keys(response).length === 0)
+      const response = await apiService.deleteTheme(id)
+      const isSuccess = response.success !== false
       if (!isSuccess) {
         throw new Error(response?.message || 'trainerModule.themes.deleteError')
       }

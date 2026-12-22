@@ -10,7 +10,7 @@ describe('lesson block typing', () => {
     ] satisfies LessonBlock[]
 
     expect(blocks).toHaveLength(3)
-    expect(blocks[0].sectionType).toBe('introduction')
-    expect(blocks[1].contentType).toBe('video')
+    expect(blocks[0]?.sectionType).toBe('introduction')
+    expect(blocks[1]?.contentType).toBe('video')
   })
 })

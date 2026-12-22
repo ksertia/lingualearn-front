@@ -21,10 +21,18 @@ export default defineNuxtConfig({
   i18n: {
     defaultLocale: 'fr',
     strategy: 'prefix_except_default',
+    langDir: 'locales',
     locales: [
-      { code: 'fr', name: 'Francais', file: 'fr.json' },
-      { code: 'en', name: 'English', file: 'en.json' }
-    ]
+      { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' }
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root',
+      alwaysRedirect: false,
+      fallbackLocale: 'fr',
+    },
   },
 
   vite: {
@@ -45,7 +53,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       // Relatif par défaut. Ne pas définir NUXT_PUBLIC_API_BASE avec une URL http:// en prod.
-      apiBase: '/api/v1',
+      // Service methods append `/v1/...`; keeping `/api` here avoids
+      // producing `/api/v1/v1/...` and matches the same-origin proxy rule.
+      apiBase: '/api',
       discoverApiBase: '',
       realtimeUrl: process.env.NUXT_PUBLIC_REALTIME_URL || '',
     },

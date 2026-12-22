@@ -68,12 +68,6 @@ export const useLanguageStore = defineStore("language", () => {
   // -----------------------------
   // UTILS
   // -----------------------------
-  const normalizeLevelsResponse = (res: any): Level[] => {
-    if (Array.isArray(res)) return res;
-    if (res?.success && Array.isArray(res.data)) return res.data;
-    return [];
-  };
-
   // -----------------------------
   // ACTIONS
   // -----------------------------
@@ -93,7 +87,7 @@ export const useLanguageStore = defineStore("language", () => {
         const res = await api.getLanguages();
         if (!res.success || !res.data) throw new Error(res.message);
 
-        languages.value = res.data.map((l: LanguageWithLevels) => ({
+        languages.value = res.data.map((l) => ({
           ...l,
           levels: [],
           levelsLoaded: false,
@@ -125,7 +119,7 @@ export const useLanguageStore = defineStore("language", () => {
       loading.value = true;
       try {
         const res = await api.getLevelsByLanguage(languageId);
-        const levels = normalizeLevelsResponse(res).filter(
+        const levels = (res.data ?? []).filter(
           (l) => l.languageId === languageId,
         );
 
@@ -182,32 +176,8 @@ export const useLanguageStore = defineStore("language", () => {
       const payloadWithId = { ...payload, languageId };
       const res = await api.createLevelForLanguage(languageId, payloadWithId);
 
-      let newLevel: Level;
-
-      if (res && "data" in res && res.data) {
-        newLevel = res.data as Level;
-      } else if (res) {
-        // 🔹 Cast sûr : d'abord unknown puis on vérifie les champs obligatoires
-        const temp = res as unknown;
-        if (
-          typeof temp === "object" &&
-          temp !== null &&
-          "id" in temp &&
-          "languageId" in temp &&
-          "code" in temp &&
-          "name" in temp &&
-          "index" in temp &&
-          "isActive" in temp
-        ) {
-          newLevel = temp as Level;
-        } else {
-          throw new Error("Réponse API invalide pour le niveau");
-        }
-      } else {
-        throw new Error(
-          "Impossible de créer le niveau, réponse inattendue de l'API",
-        );
-      }
+      const newLevel = res.data;
+      if (!newLevel) throw new Error(res.message || "Réponse API invalide pour le niveau");
 
       const exists = lang.levels.some((l) => l.id === newLevel.id);
       if (!exists) lang.levels.push(newLevel);
@@ -233,6 +203,7 @@ export const useLanguageStore = defineStore("language", () => {
 
     try {
       const res = await api.updateLevelForLanguage(levelId, payload);
+      if (!res.data) throw new Error(res.message || "Réponse API invalide pour le niveau");
       Object.assign(level, res.data);
       return level;
     } catch (e) {
@@ -296,8 +267,9 @@ export const useLanguageStore = defineStore("language", () => {
 
       const index = languages.value.findIndex((l) => l.id === id);
       if (index !== -1) {
-        languages.value[index] = {
-          ...languages.value[index],
+        const currentLanguage = languages.value[index];
+        if (currentLanguage) languages.value[index] = {
+          ...currentLanguage,
           ...res.data,
         };
       }

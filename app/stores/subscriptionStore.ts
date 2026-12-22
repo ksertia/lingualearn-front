@@ -2,8 +2,10 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { useApiService } from "~/services/api";
 import { useAuthStore } from "~/stores/authStore";
+import type { JsonValue } from '~/types/api'
 import type {
   SubscriptionPlan,
+  SubscriptionPlanApi,
   CreatePlanPayload,
   UpdatePlanPayload,
   PaymentMethod,
@@ -16,10 +18,10 @@ import type {
 
 // Helper : convertit un tableau ou objet features en objet { "0": ..., "1": ... }
 // car l'API attend features de type object {}
-const toFeaturesObject = (features: any): Record<string, any> => {
+const toFeaturesObject = (features: SubscriptionPlan['features']): Record<string, JsonValue> => {
   if (!features) return {};
   if (Array.isArray(features)) {
-    return Object.fromEntries(features.map((f, i) => [String(i), f]));
+    return Object.fromEntries(features.map((feature, index): [string, JsonValue] => [String(index), feature]));
   }
   if (typeof features === "object") return features;
   return {};
@@ -28,7 +30,7 @@ const toFeaturesObject = (features: any): Record<string, any> => {
 // Helper : normalise un plan reçu de l'API vers le format interne
 // - priceMonthly/priceYearly sont des strings dans la réponse → on les convertit en number
 // - subscribers n'existe pas → on lit _count.subscriptions
-const normalizePlan = (plan: any): SubscriptionPlan => ({
+const normalizePlan = (plan: SubscriptionPlanApi): SubscriptionPlan => ({
   ...plan,
   priceMonthly: Number(plan.priceMonthly ?? 0),
   priceYearly: Number(plan.priceYearly ?? 0),
@@ -104,21 +106,9 @@ export const useSubscriptionStore = defineStore("subscription", () => {
     try {
       const res = await api.getSubscriptionPlans();
 
-      // Cas 1 : l'API retourne directement un tableau
-      if (Array.isArray(res)) {
-        plans.value = res.map(normalizePlan);
-        return;
-      }
-
-      // Cas 2 : l'API retourne { success, data }
-      if (res?.success && Array.isArray(res.data)) {
-        plans.value = res.data.map(normalizePlan);
-        return;
-      }
-
-      // Cas 3 : l'API retourne { data } sans success
-      if (Array.isArray(res?.data)) {
-        plans.value = res.data.map(normalizePlan);
+      const apiPlans = Array.isArray(res) ? res : res.data;
+      if (apiPlans) {
+        plans.value = apiPlans.map(normalizePlan);
         return;
       }
 
@@ -151,28 +141,15 @@ export const useSubscriptionStore = defineStore("subscription", () => {
         isActive: payload.isActive,
       };
 
-      console.log("[createPlan] Payload envoyé:", JSON.stringify(apiPayload));
-
       const res = await api.createSubscriptionPlan(apiPayload);
-
-      console.log("[createPlan] Réponse reçue:", res);
-
-      // Normalise selon le format retourné
-      const created = Array.isArray(res)
-        ? normalizePlan(res[0])
-        : res?.data
-        ? normalizePlan(res.data)
-        : normalizePlan(res);
-
-      if (!created?.id) {
+      if (!res.data) {
         throw new Error(res?.message || "Erreur création du plan");
       }
+      const created = normalizePlan(res.data);
 
       plans.value.push(created);
       return created;
-    } catch (e: any) {
-      console.error("[createPlan] Erreur complète:", e);
-      console.error("[createPlan] Réponse serveur:", e?.response?._data);
+    } catch (e) {
       plansError.value =
         e instanceof Error ? e.message : "Erreur création du plan";
       throw e;
@@ -203,16 +180,10 @@ export const useSubscriptionStore = defineStore("subscription", () => {
       };
 
       const res = await api.updateSubscriptionPlan(planId, apiPayload);
-
-      const updated = Array.isArray(res)
-        ? normalizePlan(res[0])
-        : res?.data
-        ? normalizePlan(res.data)
-        : normalizePlan(res);
-
-      if (!updated?.id) {
+      if (!res.data) {
         throw new Error(res?.message || "Erreur mise à jour du plan");
       }
+      const updated = normalizePlan(res.data);
 
       const index = plans.value.findIndex((p) => p.id === planId);
       if (index !== -1) {

@@ -21,6 +21,11 @@
       "label": "Pagination"
     }
   },
+  "demoData": {
+    "label": "Données de démonstration :",
+    "learner": "La progression, les récompenses et l’activité des leçons sont des exemples et ne sont pas enregistrées sur la plateforme.",
+    "signalements": "Les signalements et les actions de modération sont simulés en mémoire et ne sont pas enregistrés sur la plateforme."
+  },
   "admin": {
     "theme": {
       "darkMode": "Activer le mode sombre",

@@ -36,7 +36,7 @@ const pickerUsers = computed(() => {
     .filter(u => !q ||
       u.profile.firstName.toLowerCase().includes(q) ||
       u.profile.lastName.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q)
+      (u.email ?? '').toLowerCase().includes(q)
     )
     .slice(0, 60)
 })
@@ -112,10 +112,10 @@ onMounted(() => {
           @click="startWith(u)"
           class="picker-item"
         >
-          <div class="avatar avatar-sm">{{ (u.profile.firstName[0] + u.profile.lastName[0]).toUpperCase() }}</div>
+          <div class="avatar avatar-sm">{{ ((u.profile.firstName[0] ?? '') + (u.profile.lastName[0] ?? '')).toUpperCase() }}</div>
           <div class="picker-item-info">
             <span class="picker-item-name">{{ u.profile.firstName }} {{ u.profile.lastName }}</span>
-            <span class="picker-item-email">{{ u.email }}</span>
+            <span class="picker-item-email">{{ u.email || '—' }}</span>
           </div>
         </button>
         <p v-if="pickerUsers.length === 0" class="picker-empty">{{ t('admin.messagesSearch.noUsers') }}</p>

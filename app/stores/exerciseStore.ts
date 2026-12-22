@@ -13,8 +13,8 @@ export const useExerciseStore = defineStore('exercise', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.getExercises(lessonId);
-            const data = response.data || (Array.isArray(response) ? response : null);
+            const response = await apiService.getExercises(lessonId);
+            const data = response.data;
             if (data) {
                 exercises.value = data;
             } else {
@@ -31,11 +31,11 @@ export const useExerciseStore = defineStore('exercise', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.createExercise(data);
-            const exerciseData = response.data || (response.id ? response : null);
+            const response = await apiService.createExercise(data);
+            const exerciseData = response.data;
             if (exerciseData) {
                 exercises.value.push(exerciseData);
-                return exerciseData as Exercise;
+                return exerciseData;
             } else {
                 error.value = response.message || "Échec de la création de l'exercice";
                 return null;
@@ -52,8 +52,8 @@ export const useExerciseStore = defineStore('exercise', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.updateExercise(id, data);
-            const exerciseData = response.data || (response.id ? response : null);
+            const response = await apiService.updateExercise(id, data);
+            const exerciseData = response.data;
             if (exerciseData) {
                 const index = exercises.value.findIndex(e => e.id === id);
                 if (index !== -1) {
@@ -76,8 +76,8 @@ export const useExerciseStore = defineStore('exercise', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            const response: any = await apiService.deleteExercise(id);
-            if (response.success || response === true || !response || Object.keys(response).length === 0) {
+            const response = await apiService.deleteExercise(id);
+            if (response.success !== false) {
                 exercises.value = exercises.value.filter(e => e.id !== id);
                 return true;
             } else {

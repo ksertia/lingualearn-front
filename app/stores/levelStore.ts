@@ -142,16 +142,9 @@ export const useLevelStore = defineStore("level", () => {
       // Vérifier index obligatoire
       if (payload.index === undefined || payload.index === null) payload.index = 0;
 
-      const res: any = await api.createLevelForLanguage(payload.languageId, payload);
-
-      let newLevel;
-      if (res && res.id) {
-        newLevel = res;
-      } else if (res.success && res.data) {
-        newLevel = res.data;
-      } else {
-        throw new Error(res.message || "Erreur inconnue");
-      }
+      const res = await api.createLevelForLanguage(payload.languageId, payload);
+      const newLevel = res.data;
+      if (!newLevel) throw new Error(res.message || "Erreur inconnue");
 
       levels.value.push(newLevel);
       invalidateLevelCaches();
@@ -175,16 +168,9 @@ export const useLevelStore = defineStore("level", () => {
       // ⚡ transformer index undefined si nécessaire
       const payloadToSend = { ...payload };
 
-      const res: any = await api.updateLevelForLanguage(id, payloadToSend);
-
-      let updatedLevel;
-      if (res && res.id) {
-        updatedLevel = res;
-      } else if (res.success && res.data) {
-        updatedLevel = res.data;
-      } else {
-        throw new Error(res.message || "Erreur inconnue");
-      }
+      const res = await api.updateLevelForLanguage(id, payloadToSend);
+      const updatedLevel = res.data;
+      if (!updatedLevel) throw new Error(res.message || "Erreur inconnue");
 
       const index = levels.value.findIndex(l => l.id === id);
       if (index !== -1) levels.value[index] = { ...levels.value[index], ...updatedLevel };
@@ -208,10 +194,8 @@ export const useLevelStore = defineStore("level", () => {
 
     try {
       // Correction: passer l'ID du niveau, pas le languageId
-      const res: any = await api.deleteLevelForLanguage(id);
-
-      // Accepter true, success:true, ou objet vide
-      if (res === true || res?.success || (res && !res.error)) {
+      const res = await api.deleteLevelForLanguage(id);
+      if (res.success !== false) {
         levels.value = levels.value.filter(l => l.id !== id);
         invalidateLevelCaches();
       } else {

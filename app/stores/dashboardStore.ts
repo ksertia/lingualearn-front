@@ -3,20 +3,12 @@ import { ref } from 'vue'
 import { useApiService } from '~/services/api'
 import type { DashboardData, StatTotalResponse, UsersTotalParams } from '~/types/dashboard'
 
-const toTotal = (response?: any) => {
-    const data = response?.data ?? response
-    if (typeof data === 'number') {
-        return Number.isFinite(data) ? data : 0
-    }
-    if (data && typeof data === 'object') {
-        const total = data.total ?? data.count ?? data.data?.total
-        const parsed = Number(total)
-        return Number.isFinite(parsed) ? parsed : 0
-    }
-    return 0
+const toTotal = (response: StatTotalResponse) => {
+    const total = typeof response.data === 'number' ? response.data : response.data.total
+    return Number.isFinite(total) ? total : 0
 }
 
-const safeTotal = async (promise: Promise<any>) => {
+const safeTotal = async (promise: Promise<StatTotalResponse>) => {
     try {
         return toTotal(await promise)
     } catch (err) {

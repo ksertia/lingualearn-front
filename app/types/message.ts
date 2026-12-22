@@ -1,4 +1,5 @@
 export type MessageType = 'text' | 'image' | 'file'
+import type { JsonValue } from './api'
 
 export interface MessageUser {
   id: string
@@ -16,7 +17,7 @@ export interface Message {
   recipientId: string
   content: string
   type: MessageType
-  metadata?: Record<string, any>
+  metadata?: Record<string, JsonValue>
   isRead: boolean
   createdAt: string
   sender?: MessageUser
@@ -47,5 +48,5 @@ export interface SendMessagePayload {
   recipientId: string
   content: string
   type?: MessageType
-  metadata?: Record<string, any>
+  metadata?: Record<string, JsonValue>
 }

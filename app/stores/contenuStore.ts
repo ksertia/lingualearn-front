@@ -239,9 +239,8 @@ export const useContenuStore = defineStore('contenu', () => {
     selectedModuleDetails.value = { parcours: [], steps: {} }
 
     try {
-      const response: any = await apiService.getContent(contentId)
-      const data = response?.data ?? response
-      const content = data?.content ?? data?.data ?? data
+      const response = await apiService.getContent(contentId)
+      const content = response.data
       if (!content?.id) return
 
       const pseudoPath = {

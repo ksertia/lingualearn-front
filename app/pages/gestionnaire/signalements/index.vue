@@ -7,6 +7,7 @@ import ReportsTable from '~/components/gestionnaire/signalements/ReportsTable.vu
 import ReportDetailsDrawer from '~/components/gestionnaire/signalements/ReportDetailsDrawer.vue'
 import ModerationDecisionModal from '~/components/gestionnaire/signalements/ModerationDecisionModal.vue'
 import ToastNotice from '~/components/ui/ToastNotice.vue'
+import DemoDataNotice from '~/components/ui/DemoDataNotice.vue'
 import type { Signalement, ModerationDecision } from '~/types/signalement'
 
 definePageMeta({ layout: 'gestionnaire' })
@@ -64,6 +65,8 @@ const stats = computed(() => [
         <p class="page-sub">{{ t('manager.pages.reportsDescription') }}</p>
       </div>
     </div>
+
+    <DemoDataNotice :message="t('demoData.signalements')" />
 
     <!-- Urgent alert -->
     <Transition name="slide-down">

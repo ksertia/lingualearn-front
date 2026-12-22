@@ -1,6 +1,7 @@
 import type { ApiResponse, PaginatedResponse } from '~/types/learning'
 import type {
   Content,
+  ContentBlock,
   ContentListQuery,
   ContentCreateRequest,
   ContentUpdateRequest,
@@ -64,14 +65,14 @@ export class ContentApi extends CurriculumApi {
     });
   }
 
-  async createContentBlock(contentId: string, data: BlockCreateRequest): Promise<ApiResponse<any>> {
+  async createContentBlock(contentId: string, data: BlockCreateRequest): Promise<ApiResponse<ContentBlock>> {
     return await this.api(`/v1/contents/${contentId}/blocks`, {
       method: "POST",
       body: data,
     });
   }
 
-  async updateContentBlock(contentId: string, blockId: string, data: BlockUpdateRequest): Promise<ApiResponse<any>> {
+  async updateContentBlock(contentId: string, blockId: string, data: BlockUpdateRequest): Promise<ApiResponse<ContentBlock>> {
     return await this.api(`/v1/contents/${contentId}/blocks/${blockId}`, {
       method: "PATCH",
       body: data,
@@ -84,7 +85,7 @@ export class ContentApi extends CurriculumApi {
     });
   }
 
-  async reorderContentBlocks(contentId: string, orderedIds: string[]): Promise<ApiResponse<any>> {
+  async reorderContentBlocks(contentId: string, orderedIds: string[]): Promise<ApiResponse<void>> {
     return await this.api(`/v1/contents/${contentId}/blocks/reorder`, {
       method: "PATCH",
       body: { orderedIds },
