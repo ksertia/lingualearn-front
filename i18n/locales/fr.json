@@ -1,5 +1,10 @@
 {
   "t-login": "Se connecter",
+  "session": {
+    "title" : "Session expirée",
+    "description" :"Votre session a expiré. Reconnectez-vous pour continuer.",
+    "OK" : "ok"
+  },
   "login": {
     "title": "Connectez-vous",
     "description": "Entrez votre email et mot de passe pour vous connecter!",

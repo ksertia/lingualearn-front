@@ -31,17 +31,17 @@
             </svg>
           </div>
           <h2 class="text-center text-lg font-bold text-slate-800">
-            Session expirée
+            {{  t("session.title")}}
           </h2>
           <p class="mt-2 text-center text-sm text-slate-500">
-            Votre session a expiré. Reconnectez-vous pour continuer.
+            {{  t("session.description")}}
           </p>
           <button
             type="button"
             class="mt-6 w-full rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-rose-600/20 transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-500/20"
             @click="handleOk"
           >
-            OK
+            {{  t("session.OK")}}
           </button>
         </div>
       </div>
@@ -55,6 +55,7 @@ import { useSessionStore } from "~/stores/sessionStore";
 
 const sessionStore = useSessionStore();
 const authStore = useAuthStore();
+const { t } = useI18n();
 
 const handleOk = () => {
   sessionStore.hideSessionExpired();
