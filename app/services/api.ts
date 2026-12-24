@@ -1,10 +1,11 @@
-import type { LoginCredentials, AuthResponse, User } from "~/types/auth";
+import type { LoginCredentials, AuthResponse, User, UserSessionsResponse } from "~/types/auth";
 import type {
   CreateLanguagePayload,
   CreateLevelPayload,
   Level,
   PaginatedResponse,
 } from "~/types/language-level";
+
 import type {
   ApiResponse,
   StepQuiz,
@@ -129,6 +130,12 @@ class ApiService {
     return await this.api("/v1/auth/login", {
       method: "POST",
       body: credentials,
+    });
+  }
+
+  async getSessions(): Promise<UserSessionsResponse> {
+    return await this.api<UserSessionsResponse>("/v1/auth/sessions", {
+      method: "GET",
     });
   }
 

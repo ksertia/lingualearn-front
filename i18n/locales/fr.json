@@ -5,6 +5,26 @@
     "description" :"Votre session a expiré. Reconnectez-vous pour continuer.",
     "OK" : "ok"
   },
+  "sessions": {
+    "title": "Historique des sessions",
+    "description": "Appareils connectés et activité récente de votre compte",
+    "active": "Actives",
+    "expired": "Expirées",
+    "search": "Rechercher par IP ou appareil...",
+    "allStatuses": "Tous les statuts",
+    "activeStatus": "Active",
+    "expiredStatus": "Expirée",
+    "device": "Appareil",
+    "ip": "Adresse IP",
+    "status": "Statut",
+    "lastActivity": "Dernière activité",
+    "createdAt": "Connexion",
+    "current": "Actuelle",
+    "none": "Aucune session trouvée",
+    "page": "Page",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
   "login": {
     "title": "Connectez-vous",
     "description": "Entrez votre email et mot de passe pour vous connecter!",

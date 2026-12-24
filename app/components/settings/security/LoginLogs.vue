@@ -1,60 +1,116 @@
 ﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
-const { t } = useI18n()
+import { ref, computed, onMounted } from 'vue'
+import { useApiService } from '~/services/api';
+import type { UserSessionItem, SessionDeviceInfo } from '~/types/auth'
 
-interface LoginLog {
-  id: number
-  user: string
-  email: string
-  ip: string
-  device: string
-  location: string
-  status: 'success' | 'failed'
-  date: string
-}
+const { t, locale } = useI18n()
 
-const logs = ref<LoginLog[]>([
-  { id: 1, user: 'Jean Dupont',       email: 'jean.dupont@email.com',     ip: '192.168.1.100', device: 'Chrome / Windows', location: 'Paris, France',     status: 'success', date: '2024-01-15 14:30:25' },
-  { id: 2, user: 'Marie Martin',      email: 'marie.martin@email.com',    ip: '192.168.1.101', device: 'Safari / macOS',   location: 'Lyon, France',      status: 'success', date: '2024-01-15 14:25:10' },
-  { id: 3, user: 'Pierre Durant',     email: 'pierre.durant@email.com',   ip: '45.33.22.111',  device: 'Firefox / Linux',  location: 'Inconnu',           status: 'failed',  date: '2024-01-15 14:20:45' },
-  { id: 4, user: 'Sophie Bernard',    email: 'sophie.bernard@email.com',  ip: '192.168.1.102', device: 'Chrome / Android', location: 'Marseille, France', status: 'success', date: '2024-01-15 14:15:30' },
-  { id: 5, user: 'Lucas Moreau',      email: 'lucas.moreau@email.com',    ip: '78.45.12.34',   device: 'Safari / iOS',     location: 'Toulouse, France',  status: 'success', date: '2024-01-15 14:10:55' },
-  { id: 6, user: 'Admin System',      email: 'admin@lingualearn.com',     ip: '192.168.1.1',   device: 'Chrome / Windows', location: 'Paris, France',     status: 'success', date: '2024-01-15 14:05:00' },
-  { id: 7, user: 'Emma Petit',        email: 'emma.petit@email.com',      ip: '82.12.34.56',   device: 'Edge / Windows',   location: 'Nice, France',      status: 'failed',  date: '2024-01-15 13:55:22' },
-  { id: 8, user: 'Thomas Blanc',      email: 'thomas.blanc@email.com',    ip: '192.168.1.105', device: 'Chrome / Windows', location: 'Bordeaux, France',  status: 'success', date: '2024-01-15 13:50:18' },
-])
+const sessions = ref<UserSessionItem[]>([])
+const isLoading = ref(true)
+const error = ref<string | null>(null)
+const apiService = useApiService();
 
-const search       = ref('')
-const statusFilter = ref('')
-const currentPage  = ref(1)
+const search = ref('')
+const statusFilter = ref<'all' | 'active' | 'expired'>('all')
+const currentPage = ref(1)
 const itemsPerPage = 5
 
-const filteredLogs = computed(() =>
-  logs.value.filter(log => {
+const fetchSessions = async () => {
+  isLoading.value = true
+  error.value = null
+  try {
+    // ✅ Utilisation de l'instance importée "apiService" (en minuscule)
+    const res = await apiService.getSessions()
+    if (res.success && res.data) {
+      const allSessions: UserSessionItem[] = []
+      if (res.data.current) allSessions.push(res.data.current)
+      if (Array.isArray(res.data.history)) {
+        const historyFiltered = res.data.history.filter(
+          h => h.id !== res.data.current?.id
+        )
+        allSessions.push(...historyFiltered)
+      }
+      sessions.value = allSessions
+    }
+  } catch (err: any) {
+    error.value = err?.data?.message || err?.message || 'Impossible de récupérer les sessions'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+onMounted(() => {
+  fetchSessions()
+})
+
+// ✅ Typage corrigé avec "SessionDeviceInfo"
+const formatDevice = (device: SessionDeviceInfo) => {
+  if (device.deviceName) return device.deviceName
+  const ua = device.userAgent || ''
+
+  let browser = 'Navigateur inconnu'
+  if (ua.includes('Firefox')) browser = 'Firefox'
+  else if (ua.includes('Edg')) browser = 'Edge'
+  else if (ua.includes('Chrome')) browser = 'Chrome'
+  else if (ua.includes('Safari')) browser = 'Safari'
+
+  let os = device.platform || ''
+  if (!os) {
+    if (ua.includes('Android')) os = 'Android'
+    else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS'
+    else if (ua.includes('Windows')) os = 'Windows'
+    else if (ua.includes('Mac OS')) os = 'macOS'
+    else if (ua.includes('Linux')) os = 'Linux'
+  }
+
+  return os ? `${browser} / ${os}` : browser
+}
+
+const filteredSessions = computed(() =>
+  sessions.value.filter(session => {
     const q = search.value.toLowerCase()
-    const matchSearch = log.user.toLowerCase().includes(q) || log.email.toLowerCase().includes(q) || log.ip.includes(q)
-    const matchStatus = statusFilter.value ? log.status === statusFilter.value : true
+    const deviceLabel = formatDevice(session.device).toLowerCase()
+    const matchSearch =
+      session.ipAddress.toLowerCase().includes(q) ||
+      deviceLabel.includes(q) ||
+      (session.device.userAgent || '').toLowerCase().includes(q)
+
+    const matchStatus =
+      statusFilter.value === 'all'
+        ? true
+        : statusFilter.value === 'active'
+          ? !session.isExpired
+          : session.isExpired
+
     return matchSearch && matchStatus
   })
 )
 
-const totalPages   = computed(() => Math.ceil(filteredLogs.value.length / itemsPerPage))
-const paginatedLogs = computed(() => {
+const totalPages = computed(() => Math.ceil(filteredSessions.value.length / itemsPerPage))
+const paginatedSessions = computed(() => {
   const start = (currentPage.value - 1) * itemsPerPage
-  return filteredLogs.value.slice(start, start + itemsPerPage)
+  return filteredSessions.value.slice(start, start + itemsPerPage)
 })
 
-const resetPagination = () => { currentPage.value = 1 }
+const resetPagination = () => {
+  currentPage.value = 1
+}
 
-const formatDate = (d: string) => new Date(d).toLocaleString('fr-FR')
+const formatDate = (d: string) => {
+  if (!d) return '-'
+  return new Date(d).toLocaleString(locale.value || 'fr-FR', {
+    dateStyle: 'short',
+    timeStyle: 'medium'
+  })
+}
 
-const successCount = computed(() => logs.value.filter(l => l.status === 'success').length)
-const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed').length)
+const activeCount = computed(() => sessions.value.filter(s => !s.isExpired).length)
+const expiredCount = computed(() => sessions.value.filter(s => s.isExpired).length)
 </script>
+
 
 <template>
   <div class="s-card">
-
     <!-- Header -->
     <div class="s-card-header">
       <div class="s-card-icon s-card-icon--blue">
@@ -63,19 +119,18 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
         </svg>
       </div>
       <div class="flex-1">
-        <h2 class="s-card-title">{{ t('admin.loginLogs.title') }}</h2>
-        <p class="s-card-desc">{{ t('admin.loginLogs.description') }}</p>
+        <h2 class="s-card-title">{{ t('sessions.title', 'Historique des sessions') }}</h2>
+        <p class="s-card-desc">{{ t('sessions.description', 'Appareils connectés et activité récente de votre compte') }}</p>
       </div>
       <!-- Stats pills -->
       <div class="s-header-pills">
-        <span class="s-pill s-pill--green">{{ successCount }} {{ t('admin.loginLogs.success') }}</span>
-        <span class="s-pill s-pill--red">{{ failedCount }} {{ t('admin.loginLogs.failed') }}</span>
+        <span class="s-pill s-pill--green">{{ activeCount }} {{ t('sessions.active', 'Actives') }}</span>
+        <span class="s-pill s-pill--red">{{ expiredCount }} {{ t('sessions.expired', 'Expirées') }}</span>
       </div>
     </div>
 
     <!-- Body -->
     <div class="s-card-body">
-
       <!-- Filters -->
       <div class="s-filters">
         <div class="s-search-wrap">
@@ -86,73 +141,101 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
             v-model="search"
             @input="resetPagination"
             type="text"
-            :placeholder="t('admin.loginLogs.search')"
+            :placeholder="t('sessions.search', 'Rechercher par IP ou appareil...')"
             class="s-search"
           />
         </div>
         <select v-model="statusFilter" @change="resetPagination" class="s-select">
-          <option value="">{{ t('admin.loginLogs.allStatuses') }}</option>
-          <option value="success">{{ t('admin.loginLogs.successStatus') }}</option>
-          <option value="failed">{{ t('admin.loginLogs.failedStatus') }}</option>
+          <option value="all">{{ t('sessions.allStatuses', 'Tous les statuts') }}</option>
+          <option value="active">{{ t('sessions.activeStatus', 'Actives') }}</option>
+          <option value="expired">{{ t('sessions.expiredStatus', 'Expirées') }}</option>
         </select>
       </div>
 
+      <!-- État de chargement -->
+      <div v-if="isLoading" class="s-empty">
+        <p>{{ t('common.loading', 'Chargement des sessions...') }}</p>
+      </div>
+
+      <!-- État d'erreur -->
+      <div v-else-if="error" class="s-empty" style="color: #DC2626;">
+        <p>{{ error }}</p>
+        <button class="s-page-btn" @click="fetchSessions">{{ t('common.retry', 'Réessayer') }}</button>
+      </div>
+
       <!-- Table -->
-      <div class="s-table-wrap">
+      <div v-else class="s-table-wrap">
         <table class="s-table">
           <thead>
             <tr>
-              <th>{{ t('admin.loginLogs.user') }}</th>
-              <th>{{ t('admin.loginLogs.ip') }}</th>
-              <th>{{ t('admin.loginLogs.device') }}</th>
-              <th>{{ t('admin.loginLogs.status') }}</th>
-              <th>{{ t('admin.loginLogs.date') }}</th>
+              <th>{{ t('sessions.device', 'Appareil') }}</th>
+              <th>{{ t('sessions.ip', 'Adresse IP') }}</th>
+              <th>{{ t('sessions.status', 'Statut') }}</th>
+              <th>{{ t('sessions.lastActivity', 'Dernière activité') }}</th>
+              <th>{{ t('sessions.createdAt', 'Connexion') }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="log in paginatedLogs" :key="log.id" class="s-row">
+            <tr v-for="session in paginatedSessions" :key="session.id" class="s-row">
               <td>
-                <p class="s-cell-name">{{ log.user }}</p>
-                <p class="s-cell-sub">{{ log.email }}</p>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <p class="s-cell-name">{{ formatDevice(session.device) }}</p>
+                  <span v-if="session.isCurrent" class="s-badge-current">
+                    {{ t('sessions.current', 'Actuelle') }}
+                  </span>
+                </div>
+                <p class="s-cell-sub" :title="session.device.userAgent">
+                  {{ session.device.userAgent?.slice(0, 45) }}{{ (session.device.userAgent?.length || 0) > 45 ? '...' : '' }}
+                </p>
               </td>
               <td>
-                <p class="s-cell-mono">{{ log.ip }}</p>
-                <p class="s-cell-sub">{{ log.location }}</p>
+                <p class="s-cell-mono">{{ session.ipAddress }}</p>
+                <p v-if="session.device.platform" class="s-cell-sub">{{ session.device.platform }}</p>
               </td>
-              <td class="s-cell-text">{{ log.device }}</td>
               <td>
-                <span class="s-status" :class="log.status === 'success' ? 's-status--ok' : 's-status--fail'">
+                <span class="s-status" :class="!session.isExpired ? 's-status--ok' : 's-status--fail'">
                   <span class="s-status-dot"></span>
-                  {{ log.status === 'success' ? t('admin.loginLogs.successStatus') : t('admin.loginLogs.failedStatus') }}
+                  {{ !session.isExpired ? t('sessions.activeStatus', 'Active') : t('sessions.expiredStatus', 'Expirée') }}
                 </span>
               </td>
-              <td class="s-cell-date">{{ formatDate(log.date) }}</td>
+              <td class="s-cell-date">{{ formatDate(session.lastActivity) }}</td>
+              <td class="s-cell-date">{{ formatDate(session.createdAt) }}</td>
             </tr>
           </tbody>
         </table>
 
-        <div v-if="filteredLogs.length === 0" class="s-empty">
+        <div v-if="filteredSessions.length === 0" class="s-empty">
           <svg class="w-8 h-8" style="color:#D1D5DB" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2" />
           </svg>
-          <p>{{ t('admin.loginLogs.none') }}</p>
+          <p>{{ t('sessions.none', 'Aucune session trouvée') }}</p>
         </div>
       </div>
 
       <!-- Pagination -->
-      <div v-if="totalPages > 1" class="s-pagination">
-        <span class="s-page-info">{{ t('admin.loginLogs.page') }} {{ currentPage }} / {{ totalPages }}</span>
+      <div v-if="!isLoading && totalPages > 1" class="s-pagination">
+        <span class="s-page-info">{{ t('sessions.page', 'Page') }} {{ currentPage }} / {{ totalPages }}</span>
         <div class="s-page-btns">
-          <button class="s-page-btn" :disabled="currentPage === 1" @click="currentPage--">{{ t('admin.loginLogs.previous') }}</button>
-          <button class="s-page-btn" :disabled="currentPage === totalPages" @click="currentPage++">{{ t('admin.loginLogs.next') }}</button>
+          <button class="s-page-btn" :disabled="currentPage === 1" @click="currentPage--">{{ t('sessions.previous', 'Précédent') }}</button>
+          <button class="s-page-btn" :disabled="currentPage === totalPages" @click="currentPage++">{{ t('sessions.next', 'Suivant') }}</button>
         </div>
       </div>
-
     </div>
   </div>
 </template>
 
 <style scoped>
+
+.s-badge-current {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+
+
 .s-card {
   background: #FFFFFF;
   border-radius: 14px;
@@ -350,4 +433,3 @@ const failedCount  = computed(() => logs.value.filter(l => l.status === 'failed'
 .s-page-btn:hover:not(:disabled) { background: #E5E7EB; }
 .s-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
-

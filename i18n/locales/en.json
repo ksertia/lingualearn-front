@@ -5,6 +5,26 @@
     "description": "Your session has expired. Please log in again to continue.",
     "OK": "OK"
   },
+  "sessions": {
+    "title": "Session history",
+    "description": "Connected devices and recent account activity",
+    "active": "Active",
+    "expired": "Expired",
+    "search": "Search by IP or device...",
+    "allStatuses": "All statuses",
+    "activeStatus": "Active",
+    "expiredStatus": "Expired",
+    "device": "Device",
+    "ip": "IP address",
+    "status": "Status",
+    "lastActivity": "Last activity",
+    "createdAt": "Signed in",
+    "current": "Current",
+    "none": "No sessions found",
+    "page": "Page",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "login": {
     "title": "Sign in",
     "description": "Enter your email and password to sign in!",
