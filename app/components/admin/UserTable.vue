@@ -330,7 +330,7 @@ const filteredUsers = computed(() => {
       (selectedStatus.value === 'inactive' && !user.isActive) ||
       (selectedStatus.value === 'verified' && user.isVerified) ||
       (selectedStatus.value === 'unverified' && !user.isVerified) ||
-      (selectedStatus.value === 'premium' && !user.subscription)
+      (selectedStatus.value === 'premium' && user.subscription)
 
     return matchSearch && matchRole && matchStatus
   })
