@@ -14,6 +14,36 @@
     "sloganAction": "Faites-la revivre.",
     "platform": "Plateforme d'apprentissage des langues"
   },
+  "profile": {
+    "avatarAlt": "Photo de profil",
+    "loading": "Chargement des informations...",
+    "actions": {
+      "back": "Retour",
+      "save": "Sauvegarder",
+      "saving": "Enregistrement..."
+    },
+    "accountInfo": {
+      "title": "Informations du compte",
+      "subtitle": "Modifiez votre nom d'utilisateur ou votre adresse e-mail."
+    },
+    "fields": {
+      "username": "Nom d'utilisateur",
+      "email": "Adresse e-mail"
+    },
+    "roles": {
+      "admin": "Administrateur",
+      "manager": "Gestionnaire",
+      "trainer": "Formateur",
+      "learner": "Apprenant",
+      "user": "Utilisateur"
+    },
+    "messages": {
+      "loadError": "Impossible de charger les informations du profil.",
+      "noChanges": "Aucune modification détectée.",
+      "saveSuccess": "Profil mis à jour avec succès.",
+      "saveError": "Erreur serveur lors de la mise à jour."
+    }
+  },
   "admin": {
     "theme": {
       "darkMode": "Activer le mode sombre",

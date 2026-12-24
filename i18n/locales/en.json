@@ -14,6 +14,36 @@
     "sloganAction": "Bring it back to life.",
     "platform": "Language learning platform"
   },
+  "profile": {
+    "avatarAlt": "Profile picture",
+    "loading": "Loading profile information...",
+    "actions": {
+      "back": "Back",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "accountInfo": {
+      "title": "Account information",
+      "subtitle": "Update your username or email address."
+    },
+    "fields": {
+      "username": "Username",
+      "email": "Email address"
+    },
+    "roles": {
+      "admin": "Administrator",
+      "manager": "Manager",
+      "trainer": "Trainer",
+      "learner": "Learner",
+      "user": "User"
+    },
+    "messages": {
+      "loadError": "Unable to load profile information.",
+      "noChanges": "No changes detected.",
+      "saveSuccess": "Profile updated successfully.",
+      "saveError": "Server error while updating profile."
+    }
+  },
   "admin": {
     "theme": {
       "darkMode": "Enable dark mode",

@@ -3,31 +3,31 @@
     <!-- Barre d'actions supérieure -->
     <div class="profil-topbar">
       <button type="button" class="btn-back" @click="router.back()">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="btn-ico" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
-        <span>Retour</span>
+        <span>{{ t('profile.actions.back') }}</span>
       </button>
 
       <button type="button" class="btn-save" :disabled="isSaving || isLoading" @click="saveProfile">
-        <span v-if="isSaving">Enregistrement...</span>
-        <span v-else>Sauvegarder</span>
+        <span v-if="isSaving">{{ t('profile.actions.saving') }}</span>
+        <span v-else>{{ t('profile.actions.save') }}</span>
       </button>
     </div>
 
     <!-- Message de confirmation ou d'erreur -->
-    <div v-if="feedback.message" :class="['feedback-banner', feedback.type]">
+    <div v-if="feedback.message" :class="['feedback-banner', feedback.type]" role="status">
       {{ feedback.message }}
     </div>
-
+    <div>
     <div class="profil-grid">
       <!-- Carte 1 : Identité (Lecture seule) -->
-      <div class="profil-card profil-card--center">
+
         <div class="avatar-wrapper">
           <img
             v-if="authStore.user?.profile?.avatarUrl"
             :src="authStore.user.profile.avatarUrl"
-            alt="Avatar"
+            :alt="t('profile.avatarAlt')"
             class="avatar-img"
           />
           <span v-else class="avatar-initial">
@@ -35,55 +35,57 @@
           </span>
         </div>
 
-        <h2 class="profil-name">{{ authStore.fullname }}</h2>
-        <span class="role-badge">{{ roleLabel }}</span>
-        <p class="profil-email">{{ form.email }}</p>
+
+          <h2 class="profil-name">{{ authStore.fullname }}</h2>
+          <span class="role-badge">{{ roleLabel }}</span>
+          <p class="profil-email">{{ form.email }}</p>
+        </div>
       </div>
 
       <!-- Carte 2 : Informations modifiables -->
       <form class="profil-card" @submit.prevent="saveProfile">
-        <h3 class="card-title">Informations du compte</h3>
-        <p class="card-subtitle">Modifiez votre nom d'utilisateur ou votre adresse e-mail.</p>
+        <h3 class="card-title">{{ t('profile.accountInfo.title') }}</h3>
+        <p class="card-subtitle">{{ t('profile.accountInfo.subtitle') }}</p>
 
         <div v-if="isLoading" class="loading-text">
-          Chargement des informations...
+          {{ t('profile.loading') }}
         </div>
 
         <div v-else class="form-grid">
           <div class="form-group">
-            <label for="username">Nom d'utilisateur</label>
+            <label for="username">{{ t('profile.fields.username') }}</label>
             <input
               id="username"
               v-model="form.username"
               type="text"
               class="form-input"
+              autocomplete="username"
               required
             />
           </div>
 
           <div class="form-group">
-            <label for="email">Adresse e-mail</label>
+            <label for="email">{{ t('profile.fields.email') }}</label>
             <input
               id="email"
               v-model="form.email"
               type="email"
               class="form-input"
+              autocomplete="email"
               required
             />
           </div>
         </div>
       </form>
     </div>
-  </div>
 </template>
+
+
 
 <script setup>
 import { useApiService } from '~/services/api'
 
-definePageMeta({
-  layout: 'admin'
-})
-
+const { t } = useI18n()
 const authStore = useAuthStore()
 const apiService = useApiService()
 const router = useRouter()
@@ -104,35 +106,35 @@ const form = reactive({
 const roleLabel = computed(() => {
   switch (authStore.user?.accountType) {
     case 'admin':
-      return 'Administrateur'
+      return t('profile.roles.admin')
     case 'plateform_manager':
-      return 'Gestionnaire'
+      return t('profile.roles.manager')
     case 'teacher':
-      return 'Formateur'
+      return t('profile.roles.trainer')
+    case 'learner':
+    case 'sub_account_learner':
+      return t('profile.roles.learner')
     default:
-      return authStore.user?.accountType || 'Utilisateur'
+      return authStore.user?.accountType || t('profile.roles.user')
   }
 })
 
 const fillForm = (user) => {
   if (!user) return
-  console.log('Réponse exacte de getMe :', user) // À retirer une fois vérifié
-
   form.username =
     user.username ||
     user.profile?.username ||
     user.name ||
     user.profile?.firstName ||
     ''
-
   form.email = user.email || ''
 }
 
-
-// 1. Chargement via apiService.getMe()
 onMounted(async () => {
-  if (authStore.user) {
+  if (authStore.user && (authStore.user.username || authStore.user.email)) {
     fillForm(authStore.user)
+    isLoading.value = false
+    return
   }
 
   try {
@@ -149,7 +151,7 @@ onMounted(async () => {
       fillForm(freshUser)
     }
   } catch (error) {
-    showFeedback('error', 'Impossible de charger les informations du profil.')
+    showFeedback('error', t('profile.messages.loadError'))
   } finally {
     isLoading.value = false
   }
@@ -161,7 +163,6 @@ const showFeedback = (type, message) => {
   setTimeout(() => { feedback.message = '' }, 4000)
 }
 
-// 2. Sauvegarde (uniquement username et email)
 const saveProfile = async () => {
   isSaving.value = true
   try {
@@ -175,14 +176,13 @@ const saveProfile = async () => {
       body.email = form.email.trim()
     }
 
-    // Si rien n'a été modifié, inutile d'appeler l'API
     if (Object.keys(body).length === 0) {
       isSaving.value = false
-      return showFeedback('success', 'Aucune modification détectée.')
+      return showFeedback('success', t('profile.messages.noChanges'))
     }
 
     await apiService.api('/v1/users/me', {
-      method: 'PUT', // Teste aussi 'PATCH' si PUT plante côté serveur
+      method: 'PUT',
       body
     })
 
@@ -193,58 +193,72 @@ const saveProfile = async () => {
       fillForm(refreshed.data.user)
     }
 
-    showFeedback('success', 'Profil mis à jour avec succès.')
+    showFeedback('success', t('profile.messages.saveSuccess'))
   } catch (error) {
-    showFeedback('error', error?.data?.message || 'Erreur serveur lors de la mise à jour.')
+    showFeedback('error', error?.data?.message || t('profile.messages.saveError'))
   } finally {
     isSaving.value = false
   }
 }
-
 </script>
 
 <style scoped>
 .profil-container {
-  max-width: 880px;
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 24px 28px;
+  padding: clamp(16px, 3vw, 28px);
+  box-sizing: border-box;
 }
 
+/* ── Barre supérieure ───────────────────────── */
 .profil-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: clamp(16px, 2.5vw, 22px);
+}
+
+.btn-back,
+.btn-save {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  white-space: nowrap;
 }
 
 .btn-back {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  font-size: 13px;
   font-weight: 500;
-  color: var(--app-text);
-  background: var(--app-sidebar);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s;
+  color: var(--app-text, #374151);
+  background: var(--app-sidebar, #ffffff);
+  border: 1px solid var(--app-border, #DFE0E6);
 }
 .btn-back:hover {
-  background: var(--app-border);
+  background: var(--app-border, #E8E9EF);
+}
+
+.btn-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .btn-save {
-  padding: 8px 18px;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 600;
   color: #ffffff;
   background: #166534;
   border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s;
 }
 .btn-save:hover:not(:disabled) {
   background: #15803d;
@@ -254,12 +268,22 @@ const saveProfile = async () => {
   cursor: not-allowed;
 }
 
+/* Très petits écrans (< 380px) : boutons empilés */
+@media (max-width: 380px) {
+  .profil-topbar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+/* ── Notification ───────────────────────────── */
 .feedback-banner {
-  padding: 10px 14px;
+  padding: 11px 14px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 18px;
+  line-height: 1.4;
 }
 .feedback-banner.success {
   background: rgba(16, 185, 129, 0.12);
@@ -272,31 +296,38 @@ const saveProfile = async () => {
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
 
+/* ── Grille principale ──────────────────────── */
 .profil-grid {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 20px;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: clamp(16px, 2.5vw, 22px);
   align-items: start;
 }
 
-@media (max-width: 768px) {
-  .profil-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+/* ── Cartes ─────────────────────────────────── */
 .profil-card {
-  background: var(--app-sidebar);
-  border: 1px solid var(--app-border);
+  background: var(--app-sidebar, #ffffff);
+  border: 1px solid var(--app-border, #DFE0E6);
   border-radius: 12px;
-  padding: 20px;
+  padding: clamp(16px, 2.5vw, 22px);
+  min-width: 0;
 }
 
-.profil-card--center {
+/* Carte identité : colonne centrée sur desktop */
+.profil-identity {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  gap: 12px;
+}
+
+.identity-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
 }
 
 .avatar-wrapper {
@@ -308,7 +339,7 @@ const saveProfile = async () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 .avatar-img {
@@ -326,11 +357,16 @@ const saveProfile = async () => {
 .profil-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--app-text);
+  color: var(--app-text, #111827);
   margin: 0 0 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .role-badge {
+  display: inline-block;
   font-size: 11px;
   font-weight: 600;
   padding: 3px 10px;
@@ -342,66 +378,112 @@ const saveProfile = async () => {
 
 .profil-email {
   font-size: 12px;
-  color: var(--app-muted);
+  color: var(--app-muted, #6B7280);
   margin: 0;
-  word-break: break-all;
+  word-break: break-word;
+  max-width: 100%;
 }
 
+/* Tablette & Mobile (< 768px) : grille 1 colonne et identité horizontale */
+@media (max-width: 768px) {
+  .profil-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-identity {
+    flex-direction: row;
+    text-align: left;
+    gap: 16px;
+  }
+
+  .identity-meta {
+    align-items: flex-start;
+  }
+
+  .avatar-wrapper {
+    width: 60px;
+    height: 60px;
+  }
+
+  .avatar-initial {
+    font-size: 22px;
+  }
+}
+
+/* Très petit mobile (< 420px) : identité recentrée */
+@media (max-width: 420px) {
+  .profil-identity {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .identity-meta {
+    align-items: center;
+  }
+}
+
+/* ── Formulaire ─────────────────────────────── */
 .card-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--app-text);
+  color: var(--app-text, #111827);
   margin: 0 0 4px;
 }
 
 .card-subtitle {
-  font-size: 12px;
-  color: var(--app-muted);
-  margin: 0 0 18px;
+  font-size: 12.5px;
+color: var(--app-muted, #6B7280);
+margin: 0 0 18px;
+line-height: 1.4;
 }
-
 .loading-text {
-  font-size: 13px;
-  color: var(--app-muted);
-  padding: 12px 0;
+font-size: 13px;
+color: var(--app-muted, #6B7280);
+padding: 12px 0;
 }
-
 .form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 16px;
 }
-
-@media (max-width: 600px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 640px) {
+.form-grid {
+grid-template-columns: 1fr;
+gap: 14px;
 }
-
+}
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+min-width: 0;
 }
-
 .form-group label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--app-text);
+font-size: 12.5px;
+font-weight: 500;
+color: var(--app-text, #374151);
 }
-
 .form-input {
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--app-text);
-  background: var(--app-bg);
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  transition: border-color 0.15s;
+width: 100%;
+min-height: 40px;
+padding: 9px 12px;
+font-size: 13.5px;
+color: var(--app-text, #111827);
+background: var(--app-bg, #F4F6F9);
+border: 1px solid var(--app-border, #DFE0E6);
+border-radius: 8px;
+box-sizing: border-box;
+transition: border-color 0.15s, box-shadow 0.15s;
 }
-
+/* Évite le zoom automatique sur iPhone/iPad lors du focus */
+@media (max-width: 640px) {
+.form-input {
+font-size: 16px;
+}
+}
 .form-input:focus {
-  outline: none;
-  border-color: #16A34A;
+outline: none;
+border-color: #16A34A;
+box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
 }
 </style>
