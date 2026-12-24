@@ -67,21 +67,63 @@
 
       <!-- User footer -->
       <div class="sidebar-foot">
-        <div class="sidebar-user">
+        <div class="sidebar-user relative">
           <div class="sidebar-avatar">
             <img v-if="authStore.user?.profile?.avatarUrl" :src="authStore.user.profile.avatarUrl" class="w-full h-full object-cover rounded-full" />
             <span v-else class="sidebar-initial">{{ authStore.fullname?.charAt(0) }}</span>
           </div>
+
           <div class="sidebar-user-meta">
             <p class="sidebar-user-name">{{ authStore.fullname }}</p>
             <p class="sidebar-user-role">{{ t('admin.layout.administrator') }}</p>
           </div>
-          <button class="f-logout" :title="t('trainerModule.navigation.logout')" :aria-label="t('trainerModule.navigation.logout')" @click="authStore.logout()">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="f-logout-ico">
+
+          <!-- Bouton d'ouverture du menu (3 points verticaux) -->
+          <button
+            type="button"
+            class="sidebar-more"
+            aria-label="Menu utilisateur"
+            @click.stop="isMenuOpen = !isMenuOpen"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
             </svg>
           </button>
+
+          <!-- Menu déroulant -->
+          <Transition name="pop">
+            <div v-if="isMenuOpen" class="sidebar-menu" @click="isMenuOpen = false">
+
+              <!-- Bouton Profil -->
+              <NuxtLink
+                :to="localePath('/admin/profil')"
+                class="sidebar-menu-item"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>{{ t('admin.layout.myProfile') }}</span>
+              </NuxtLink>
+
+              <div class="sidebar-menu-sep"></div>
+
+              <!-- Bouton Déconnexion -->
+              <button
+                type="button"
+                class="sidebar-menu-item sidebar-menu-item--red"
+                @click="authStore.logout()"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>{{ t('trainerModule.navigation.logout') }}</span>
+              </button>
+
+            </div>
+          </Transition>
         </div>
       </div>
     </aside>
@@ -450,6 +492,16 @@ const pageTitle = computed(() => {
 }
 .f-logout:hover { background: rgba(239,68,68,0.10); color: #EF4444; }
 .f-logout-ico { width: 13px; height: 13px; }
+
+.f-profil {
+  width: 26px; height: 26px;
+  border: none; background: none; color: #9CA3AF;
+  border-radius: 6px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+
+.f-profil:hover { background:rgba(20, 184, 166, 0.10); color: #16A34A; }
 </style>
 
 <style>

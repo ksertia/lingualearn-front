@@ -41,12 +41,46 @@
             <p class="f-user-name">{{ authStore.fullname }}</p>
             <p class="f-user-role">{{ t('trainerModule.navigation.trainer') }}</p>
           </div>
-          <button class="f-logout" :title="t('trainerModule.navigation.logout')" :aria-label="t('trainerModule.navigation.logout')" @click="authStore.logout()">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="f-logout-ico">
+
+          <!-- Bouton menu (3 points) -->
+          <button
+            type="button"
+            class="f-more"
+            aria-label="Menu utilisateur"
+            @click.stop="isMenuOpen = !isMenuOpen"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
             </svg>
           </button>
+
+          <!-- Menu déroulant -->
+          <Transition name="pop">
+            <div v-if="isMenuOpen" class="f-menu" @click="isMenuOpen = false">
+              <NuxtLink :to="localePath('/module-formateur/profil')" class="f-menu-item">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>{{ t('admin.layout.myProfile') }}</span>
+              </NuxtLink>
+
+              <div class="f-menu-sep"></div>
+
+              <button
+                type="button"
+                class="f-menu-item f-menu-item--red"
+                @click="authStore.logout()"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>{{ t('trainerModule.navigation.logout') }}</span>
+              </button>
+            </div>
+          </Transition>
         </div>
       </div>
     </aside>
@@ -72,6 +106,9 @@
     </div>
 
   </div>
+
+  <!-- Overlay fermeture menu -->
+  <div v-if="isMenuOpen" class="fixed inset-0 z-40" @click="isMenuOpen = false"></div>
 </template>
 
 <script setup>
@@ -79,6 +116,7 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const route = useRoute()
 const localePath = useLocalePath()
+const isMenuOpen = ref(false)
 
 const exact  = (p) => route.path === localePath(p)
 const starts = (p) => route.path.startsWith(localePath(p))
@@ -90,6 +128,7 @@ const pageTitle = computed(() => {
   if (starts('/module-formateur/themes')) return t('trainerModule.themes.title')
   if (starts('/module-formateur/sous-themes')) return t('trainerModule.subThemes.title')
   if (starts('/module-formateur/contents')) return t('trainerModule.contents.title')
+  if (starts('/module-formateur/profil')) return t('admin.layout.myProfile')
   return t('trainerModule.navigation.trainer')
 })
 </script>
@@ -115,6 +154,7 @@ const pageTitle = computed(() => {
   border-right: 1px solid #DFE0E6;
   position: sticky;
   top: 0;
+  z-index: 50;
 }
 
 .f-brand {
@@ -177,6 +217,7 @@ const pageTitle = computed(() => {
 }
 
 .f-user {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -207,15 +248,51 @@ const pageTitle = computed(() => {
 
 .f-user-role { font-size: 10.5px; color: #9CA3AF; margin-top: 1px; }
 
-.f-logout {
+.f-more {
   width: 26px; height: 26px;
   border: none; background: none; color: #9CA3AF;
   border-radius: 6px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: all 0.15s; flex-shrink: 0;
 }
-.f-logout:hover { background: rgba(239,68,68,0.10); color: #EF4444; }
-.f-logout-ico { width: 13px; height: 13px; }
+.f-more:hover { background: #DFE0E6; color: #374151; }
+
+/* Popup menu */
+.f-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 4px;
+  min-width: 160px;
+  z-index: 50;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.04);
+}
+
+.f-menu-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 450; color: #374151;
+  cursor: pointer; transition: background 0.1s;
+  width: 100%; border: none; background: none; text-align: left;
+  text-decoration: none;
+}
+.f-menu-item:hover { background: #F3F4F6; }
+.f-menu-item--red { color: #EF4444; }
+.f-menu-item--red:hover { background: #FEF2F2; }
+
+.f-menu-sep { height: 1px; background: #F3F4F6; margin: 3px 0; }
+
+/* Menu transition */
+.pop-enter-active, .pop-leave-active {
+  transition: opacity 0.13s ease, transform 0.13s cubic-bezier(0.4,0,0.2,1);
+}
+.pop-enter-from, .pop-leave-to {
+  opacity: 0;
+  transform: translateY(4px) scale(0.97);
+}
 
 /* ── Main ────────────────────────────── */
 .f-main {
@@ -242,11 +319,4 @@ const pageTitle = computed(() => {
 .f-bc-page { font-size: 13px; font-weight: 600; color: #374151; }
 
 .f-page { flex: 1; overflow-y: auto; background: #F4F6F9; }
-</style>
-
-<style>
-.f-root :focus-visible {
-  outline: 2px solid #16A34A;
-  outline-offset: 2px;
-}
 </style>

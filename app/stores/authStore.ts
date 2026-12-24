@@ -142,6 +142,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     user,
+    setUser,
     initAuth,
     userProfile,
     fullname,
