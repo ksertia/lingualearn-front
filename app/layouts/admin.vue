@@ -76,32 +76,12 @@
             <p class="sidebar-user-name">{{ authStore.fullname }}</p>
             <p class="sidebar-user-role">{{ t('admin.layout.administrator') }}</p>
           </div>
-          <div class="relative">
-            <button class="sidebar-more" @click="isMenuOpen = !isMenuOpen" :title="t('admin.layout.options')">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="w-[13px] h-[13px]">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01" />
-              </svg>
-            </button>
-            <Transition name="pop">
-              <div v-if="isMenuOpen" class="sidebar-menu">
-                <NuxtLink :to="localePath('/admin/profil')" class="sidebar-menu-item" @click="isMenuOpen = false">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  {{ t('admin.layout.profile') }}
-                </NuxtLink>
-                <div class="sidebar-menu-sep"></div>
-                <button class="sidebar-menu-item sidebar-menu-item--red" @click="authStore.logout()">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                  {{ t('admin.layout.logout') }}
-                </button>
-              </div>
-            </Transition>
-          </div>
+          <button class="f-logout" :title="t('trainerModule.navigation.logout')" :aria-label="t('trainerModule.navigation.logout')" @click="authStore.logout()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="f-logout-ico">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
         </div>
       </div>
     </aside>
@@ -460,6 +440,16 @@ const pageTitle = computed(() => {
   opacity: 0;
   transform: translateY(4px) scale(0.97);
 }
+
+.f-logout {
+  width: 26px; height: 26px;
+  border: none; background: none; color: #9CA3AF;
+  border-radius: 6px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.f-logout:hover { background: rgba(239,68,68,0.10); color: #EF4444; }
+.f-logout-ico { width: 13px; height: 13px; }
 </style>
 
 <style>

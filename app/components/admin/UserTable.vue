@@ -330,7 +330,7 @@ const filteredUsers = computed(() => {
       (selectedStatus.value === 'inactive' && !user.isActive) ||
       (selectedStatus.value === 'verified' && user.isVerified) ||
       (selectedStatus.value === 'unverified' && !user.isVerified) ||
-      (selectedStatus.value === 'premium' && (user as any).withSubscription)
+      (selectedStatus.value === 'premium' && ! user.subscription)
 
     return matchSearch && matchRole && matchStatus
   })
@@ -902,4 +902,3 @@ watch([search, selectedRole, selectedStatus], () => { currentPage.value = 1 })
 .modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
 .modal-fade-enter-from .del-box, .modal-fade-leave-to .del-box { transform: scale(0.96) translateY(8px); opacity: 0; }
 </style>
-
