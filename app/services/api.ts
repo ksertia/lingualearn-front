@@ -1,4 +1,5 @@
 import type { LoginCredentials, AuthResponse, User, UserSessionsResponse } from "~/types/auth";
+import { readCookie, refreshTokens } from "~/utils/authSession";
 import type {
   CreateLanguagePayload,
   CreateLevelPayload,
@@ -52,49 +53,24 @@ import type { Message, Conversation, MessagesListResponse, SendMessagePayload } 
 import { useSessionStore } from "~/stores/sessionStore";
 
 class ApiService {
-  private api: ReturnType<typeof $fetch.create>;
+  private http: ReturnType<typeof $fetch.create>;
+  private apiBase = "";
   private discoverBase: string | null = null;
   private discoverFallbackBase: string | null = null;
-
-  private accessToken: string | null = null;
 
   constructor() {
     const config = useRuntimeConfig();
     const apiBase = (config.public.apiBase || "").replace(/\/+$/, "");
     const discoverBase = (config.public.discoverApiBase || apiBase).replace(/\/+$/, "");
 
-    this.api = $fetch.create({
+    this.apiBase = apiBase;
+    this.http = $fetch.create({
       baseURL: apiBase,
       onRequest: ({ options }) => {
-        const token = this.accessToken || useCookie("token").value;
-
-        if (!options.headers) {
-          options.headers = new Headers();
-        }
-
-        if (token) {
-          (options.headers as Headers).set(
-              "Authorization",
-              `Bearer ${token}`,
-          );
-        }
-      },
-      onResponseError: ({ response, request }) => {
-        if (!process.client) return;
-
-        const status = response?.status;
-        // 403 = accès refusé/autorisations insuffisantes, pas forcément session expirée.
-        if (status !== 401) return;
-
-        // Endpoints background — un 401 ne doit pas expirer la session
-        const url = String(request ?? "");
-        if (url.includes("/notifications") || url.includes("/messages-ws")) return;
-
-        const token = this.accessToken || useCookie("token").value;
-        if (!token) return;
-
-        const sessionStore = useSessionStore();
-        sessionStore.showSessionExpired();
+        const token = readCookie("token");
+        const headers = new Headers(options.headers);
+        if (token) headers.set("Authorization", `Bearer ${token}`);
+        options.headers = headers;
       },
     });
 
@@ -107,8 +83,22 @@ class ApiService {
     }
   }
 
-  setAccessToken(token: string | null) {
-    this.accessToken = token;
+  private async api<T = any>(url: string, options: any = {}): Promise<T> {
+    const sentToken = readCookie("token");
+    try {
+      return (await this.http(url, options)) as T;
+    } catch (err: any) {
+      const status = err?.statusCode ?? err?.status;
+      if (!import.meta.client || status !== 401 || url.includes("/auth/login")) throw err;
+
+      if (readCookie("token") !== sentToken || (await refreshTokens(this.apiBase))) {
+        return (await this.http(url, options)) as T;
+      }
+
+      const background = url.includes("/notifications") || url.includes("/messages-ws");
+      if (sentToken && !background) useSessionStore().showSessionExpired();
+      throw err;
+    }
   }
 
   private async discoverRequest<T>(path: string, options: Record<string, any> = {}): Promise<T> {

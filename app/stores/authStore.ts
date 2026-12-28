@@ -1,13 +1,14 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { useApiService } from '~/services/api';
+import { AUTH_MAX_AGE, readCookie, saveTokens, clearTokens } from '~/utils/authSession';
 import type { LoginCredentials, User } from '~/types/auth';
 
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
   const apiService = useApiService();
-  const token = useCookie<string | null>('token', { maxAge: 60 * 60 * 24 * 2 });
+  const token = useCookie<string | null>('token', { maxAge: AUTH_MAX_AGE });
   const isLoading = ref(false);
   const error = ref<string | null>(null);
   const isAuthenticated = computed(() => !!token.value);
@@ -16,20 +17,15 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = newUser;
   }
 
-  function setToken(newToken: string) {
-    token.value = newToken;
-    // Forcer un cookie persistant côté navigateur (maxAge = 2 jours)
-    if (import.meta.client) {
-      document.cookie = `token=${encodeURIComponent(newToken)}; max-age=${60 * 60 * 24 * 2}; path=/; SameSite=Lax`;
-    }
+  function setTokens(accessToken: string, refreshToken: string) {
+    token.value = accessToken;
+    saveTokens(accessToken, refreshToken);
   }
 
   function clearAuth() {
-    const cookie = useCookie<string | null>('token', { maxAge: 60 * 60 * 24 * 2 })
-    cookie.value = null
-    user.value = null
-    token.value = null
-    apiService.setAccessToken(null);
+    clearTokens();
+    token.value = null;
+    user.value = null;
   }
 
 
@@ -77,9 +73,9 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     try {
       const response = await apiService.login(credentials);
-      if (response.success && response.data && dashboardRoute) {
-        setToken(response.data.tokens.accessToken);
-        apiService.setAccessToken(response.data.tokens.accessToken);
+      if (response.success && response.data) {
+        const { accessToken, refreshToken } = response.data.tokens;
+        setTokens(accessToken, refreshToken);
 
         const userResp = await apiService.getMe();
         setUser(userResp.data.user);
@@ -119,22 +115,18 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function initAuth() {
     if (user.value) return
-
-    const cookieToken = useCookie<string | null>('token').value
-    if (!cookieToken) return
-
-    if (!token.value) {
-      token.value = cookieToken
-    }
-    apiService.setAccessToken(cookieToken)
+    if (!readCookie('token') && !readCookie('refreshToken')) return
 
     try {
       const response = await apiService.getMe()
       setUser(response.data.user)
+      // Le token a pu être renouvelé pendant l'appel
+      token.value = readCookie('token')
     } catch (err) {
       const e = err as FetchError
       const status = e.statusCode
-      if (status === 401 || status === 403) {
+      // Côté serveur on ne peut pas rafraîchir : ne pas déconnecter
+      if (import.meta.client && (status === 401 || status === 403)) {
         clearAuth()
       }
     }
