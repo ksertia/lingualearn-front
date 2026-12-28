@@ -37,6 +37,7 @@
             <option value="verified">{{ t('admin.userTable.verified') }}</option>
             <option value="unverified">{{ t('admin.userTable.unverified') }}</option>
             <option value="premium">Premium</option>
+            <option value="pending_deletion">Supprimé</option>
           </select>
           <svg class="select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -71,11 +72,11 @@
           v-for="user in paginatedUsers"
           :key="user.id"
           class="table-row"
-          :class="{ 'table-row--inactive': !user.isActive }"
+          :class="{ 'table-row--inactive': !user.isActive || isPendingDeletion(user) }"
         >
           <!-- User cell -->
           <div class="cell-user">
-            <div class="user-avatar" :class="{ 'user-avatar--inactive': !user.isActive }">
+            <div class="user-avatar" :class="{ 'user-avatar--inactive': !user.isActive || isPendingDeletion(user) }">
               {{ user.profile.firstName[0] }}{{ user.profile.lastName[0] }}
             </div>
             <div class="user-name-wrap">
@@ -95,7 +96,11 @@
               <span class="status-dot"></span>
               {{ user.isVerified ? t('admin.userTable.verified') : t('admin.stats.pending') }}
             </span>
-            <span class="status-pill mt-1" :class="user.isActive ? 'status-pill--emerald' : 'status-pill--gray'">
+            <span v-if="isPendingDeletion(user)" class="status-pill status-pill--red mt-1">
+              <span class="status-dot"></span>
+              {{ daysLeft(user) ? `Supprimé · ${daysLeft(user)} j restants` : 'Supprimé' }}
+            </span>
+            <span v-else class="status-pill mt-1" :class="user.isActive ? 'status-pill--emerald' : 'status-pill--gray'">
               <span class="status-dot"></span>
               {{ user.isActive ? t('admin.userTable.active') : t('admin.userTable.inactive') }}
             </span>
@@ -124,7 +129,7 @@
             <Transition name="menu">
               <div v-if="openMenuId === user.id" class="action-menu">
                 <button
-                  v-if="!user.isVerified"
+                  v-if="!user.isVerified && !isPendingDeletion(user)"
                   class="action-item action-item--green"
                   @click="[$emit('verify', user), openMenuId = null]"
                 >
@@ -143,7 +148,18 @@
                   {{ t('admin.userTable.viewDetails') }}
                 </button>
                 <button
+                  v-if="isPendingDeletion(user)"
+                  class="action-item action-item--green"
+                  @click="[$emit('cancel-deletion', user), openMenuId = null]"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  Annuler la suppression
+                </button>
+                <button
                   class="action-item action-item--blue"
+                  :disabled="isPendingDeletion(user)"
                   @click="[$emit('edit', user), openMenuId = null]"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -155,6 +171,7 @@
                 <button
                   class="action-item"
                   :class="user.isActive ? 'action-item--red' : 'action-item--green'"
+                  :disabled="isPendingDeletion(user)"
                   @click="[handleToggle(user), openMenuId = null]"
                 >
                   <svg v-if="user.isActive" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,6 +185,7 @@
                 <div class="action-sep"></div>
                 <button
                   class="action-item action-item--red"
+                  :disabled="isPendingDeletion(user)"
                   @click="[userToDelete = user, openMenuId = null]"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -244,13 +262,13 @@
             </div>
             <div class="del-header-text">
               <h3 class="del-title">Supprimer l'utilisateur</h3>
-              <p class="del-sub">Cette action est irréversible</p>
+              <p class="del-sub">Le compte sera désactivé pendant 30 jours</p>
             </div>
             <button class="del-close" @click="userToDelete = null">✕</button>
           </div>
           <div class="del-body">
             <p class="del-msg">
-              Êtes-vous sûr de vouloir supprimer <strong>{{ userToDelete.profile.firstName }} {{ userToDelete.profile.lastName }}</strong> ? Cette action ne peut pas être annulée.
+              Voulez-vous supprimer <strong>{{ userToDelete.profile.firstName }} {{ userToDelete.profile.lastName }}</strong> ? Son compte sera désactivé immédiatement, puis supprimé définitivement après 30 jours.
             </p>
           </div>
           <div class="del-footer">
@@ -275,7 +293,7 @@ const props = defineProps<{
   initialStatus?: string
 }>()
 
-const emit = defineEmits(['create', 'edit', 'delete', 'show-details', 'toggle-status', 'verify'])
+const emit = defineEmits(['create', 'edit', 'delete', 'show-details', 'toggle-status', 'verify', 'cancel-deletion'])
 
 const search = ref('')
 const selectedRole = ref(props.initialRole || '')
@@ -288,6 +306,33 @@ const userToDelete = ref<User | null>(null)
 const toggleMenu = (id: string) => {
   openMenuId.value = openMenuId.value === id ? null : id
 }
+
+// ── Suppression différée ──
+const DELETION_DELAY_DAYS = 30
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// Champs que l'API peut renvoyer pour un compte supprimé (à ajuster selon la réponse réelle)
+type DeletableUser = User & {
+  deletedAt?: string | null
+  deletionRequestedAt?: string | null
+  scheduledDeletionAt?: string | null
+}
+
+// Nombre de jours avant la suppression définitive (null si la date est inconnue)
+const daysLeft = (user: User): number | null => {
+  const u = user as DeletableUser
+  const requestedAt = u.deletionRequestedAt || u.deletedAt
+  const end = u.scheduledDeletionAt
+    ? new Date(u.scheduledDeletionAt).getTime()
+    : requestedAt ? new Date(requestedAt).getTime() + DELETION_DELAY_DAYS * DAY_MS : NaN
+  if (Number.isNaN(end)) return null
+  return Math.max(0, Math.ceil((end - Date.now()) / DAY_MS))
+}
+
+const isPendingDeletion = (user: User) =>
+  daysLeft(user) !== null ||
+  // Repli : l'API remplace actuellement le nom par « Compte supprimé »
+  `${user.profile.firstName} ${user.profile.lastName}`.trim().toLowerCase() === 'compte supprimé'
 
 const handleClickOutside = () => { openMenuId.value = null }
 const handleKeydown = (e: KeyboardEvent) => { if (e.key === 'Escape') openMenuId.value = null }
@@ -326,8 +371,9 @@ const filteredUsers = computed(() => {
 
     const matchRole = selectedRole.value ? user.accountType === selectedRole.value : true
     const matchStatus = !selectedStatus.value ||
-      (selectedStatus.value === 'active' && user.isActive) ||
-      (selectedStatus.value === 'inactive' && !user.isActive) ||
+      (selectedStatus.value === 'active' && user.isActive && !isPendingDeletion(user)) ||
+      (selectedStatus.value === 'inactive' && !user.isActive && !isPendingDeletion(user)) ||
+      (selectedStatus.value === 'pending_deletion' && isPendingDeletion(user)) ||
       (selectedStatus.value === 'verified' && user.isVerified) ||
       (selectedStatus.value === 'unverified' && !user.isVerified) ||
       (selectedStatus.value === 'premium' && user.subscription)
@@ -624,6 +670,8 @@ watch([search, selectedRole, selectedStatus], () => { currentPage.value = 1 })
 .status-pill--emerald .status-dot { background: #10B981; }
 .status-pill--gray   { background: #F3F4F6; color: #6B7280; }
 .status-pill--gray .status-dot   { background: #9CA3AF; }
+.status-pill--red    { background: #FEE2E2; color: #B91C1C; }
+.status-pill--red .status-dot    { background: #DC2626; }
 
 /* Role cell */
 .cell-role { display: flex; align-items: center; }
@@ -705,6 +753,14 @@ watch([search, selectedRole, selectedStatus], () => { currentPage.value = 1 })
 .action-item--blue:hover    { background: #EFF6FF; }
 .action-item--red           { color: #DC2626; }
 .action-item--red:hover     { background: #FEF2F2; }
+
+.action-item:disabled,
+.action-item:disabled:hover {
+  color: #9CA3AF;
+  background: none;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
 .action-sep {
   height: 1px;

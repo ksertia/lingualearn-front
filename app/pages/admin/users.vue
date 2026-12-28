@@ -28,6 +28,7 @@
       :initial-role="route.query.role as string"
       :initial-status="route.query.status as string"
       @create="openModal = true"
+      @cancel-deletion="cancelDeletion"
       @delete="deleteUser"
       @show-details="showUserDetails"
       @toggle-status="toggleUserStatus"
@@ -125,34 +126,6 @@
       </div>
     </Teleport>
 
-    <!-- Delete modal -->
-    <Teleport to="body">
-      <div v-if="userToDelete" class="modal-overlay" @click.self="userToDelete = null">
-        <div class="modal-box modal-box--sm">
-          <div class="del-header">
-            <div class="del-icon">
-              <svg class="del-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </div>
-            <div>
-              <h3 class="del-title">{{ t('admin.users.deleteUser') }}</h3>
-              <p class="del-sub">{{ t('admin.users.deleteWarning') }}</p>
-            </div>
-          </div>
-          <p class="del-msg">
-            Vous êtes sur le point de supprimer
-            <strong class="del-name">{{ userToDelete.profile.firstName }} {{ userToDelete.profile.lastName }}</strong>.
-            Toutes ses données seront définitivement supprimées.
-          </p>
-          <div class="del-actions">
-            <button class="btn-cancel" @click="userToDelete = null">{{ t('admin.users.cancel') }}</button>
-            <button class="btn-delete" @click="confirmDeleteUser">{{ t('admin.users.delete') }}</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
     <!-- Toast -->
     <Transition name="toast-fade">
       <div
@@ -176,6 +149,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '~/stores/userStore'
+import { useApiService } from '~/services/api'
 import type { User } from '~/types/user'
 
 import UserTable from '~/components/admin/UserTable.vue'
@@ -186,11 +160,11 @@ definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 
 const userStore = useUserStore()
+const apiService = useApiService()
 const route = useRoute()
 const openModal = ref(false)
 const selectedUser = ref<User | null>(null)
 const editingUser = ref<User | null>(null)
-const userToDelete = ref<User | null>(null)
 const toast = ref({ show: false, message: '', type: 'success' as 'success' | 'error' })
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -227,22 +201,16 @@ const addUser = async (newUser: any) => {
   }
 }
 
+// La confirmation est déjà demandée par UserTable
 const deleteUser = async (user: User) => {
   if (!user?.id) return
-  userToDelete.value = user
-}
-
-const confirmDeleteUser = async () => {
-  if (!userToDelete.value) return
+  const { firstName, lastName } = user.profile
   try {
-    const user = userToDelete.value
     await userStore.deleteUser(user.id)
-    userStore.users = userStore.users.filter(u => u.id !== user.id)
-    showToast(t('admin.toasts.userDeleted', { firstName: user.profile.firstName, lastName: user.profile.lastName }))
+    showToast(t('admin.toasts.userDeleted', { firstName, lastName }))
+    await userStore.fetchUsers() // le compte reste visible avec le statut « Supprimé »
   } catch {
     showToast(t('admin.toasts.deleteError'), 'error')
-  } finally {
-    userToDelete.value = null
   }
 }
 
@@ -277,6 +245,21 @@ const editUser = (user: User) => { editingUser.value = JSON.parse(JSON.stringify
 
 const toggleStatusInPopup = () => {
   if (editingUser.value) editingUser.value.isActive = !editingUser.value.isActive
+}
+
+const cancelDeletion = async (user: User) => {
+  try {
+    const res = await apiService.cancelUserDeletion(user.id)
+    if (res && !res.success) {
+      showToast(res.message || "Impossible d'annuler la suppression", 'error')
+      return
+    }
+    showToast('Suppression annulée')
+    await userStore.fetchUsers()
+  } catch (err: any) {
+    console.error('cancel-deletion :', err)
+    showToast(err?.data?.message || err?.message || "Impossible d'annuler la suppression", 'error')
+  }
 }
 
 const saveEdit = async () => {
@@ -369,18 +352,6 @@ const saveEdit = async () => {
   box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 8px 24px rgba(0,0,0,0.08);
   overflow: hidden;
 }
-
-.modal-box--sm { max-width: 400px; padding: 24px; }
-
-/* Delete modal content */
-.del-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.del-icon { width: 40px; height: 40px; border-radius: 10px; background: #FEF2F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.del-icon-svg { width: 20px; height: 20px; color: #EF4444; }
-.del-title { font-size: 14px; font-weight: 600; color: #111827; }
-.del-sub { font-size: 12px; color: #9CA3AF; margin-top: 2px; }
-.del-msg { font-size: 13px; color: #6B7280; line-height: 1.6; margin-bottom: 24px; }
-.del-name { font-weight: 600; color: #111827; }
-.del-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .modal-header {
   display: flex;
@@ -578,20 +549,6 @@ const saveEdit = async () => {
 }
 
 .btn-save:hover { background: #15803D; }
-
-.btn-delete {
-  padding: 7px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: white;
-  background: #DC2626;
-  border: none;
-  cursor: pointer;
-  transition: background 0.13s;
-}
-
-.btn-delete:hover { background: #B91C1C; }
 
 /* Toast */
 .toast {

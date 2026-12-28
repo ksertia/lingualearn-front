@@ -242,6 +242,13 @@ async deconnectSessions(userId: string, id: string): Promise<UserSessionsRespons
     });
   }
 
+  // Annuler la suppression : /api/v1/users/{id}/cancel-deletion
+  async cancelUserDeletion(id: string): Promise<ApiResponse<void>> {
+    return await this.api(`/v1/users/${id}/cancel-deletion`, {
+      method : "POST",
+    })
+  }
+
   async getUserById(id: string): Promise<ApiResponse<User>> {
     return await this.api(`/v1/users/${id}`);
   }
