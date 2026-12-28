@@ -133,11 +133,48 @@ class ApiService {
     });
   }
 
-  async getSessions(): Promise<UserSessionsResponse> {
-    return await this.api<UserSessionsResponse>("/v1/auth/sessions", {
-      method: "GET",
+/// Liste des sessions (admin) : GET /api/v1/auth/admin/sessions?page=1&limit=20
+async getSessions(page = 1, limit = 20): Promise<UserSessionsResponse> {
+  return await this.api<UserSessionsResponse>("/v1/auth/admin/sessions", {
+    method: "GET",
+    query: { page, limit },
+  });
+}
+
+// Déconnecter un appareil à distance : DELETE /api/v1/auth/users/:userId/sessions/:id
+async deconnectSessions(userId: string, id: string): Promise<UserSessionsResponse> {
+  return await this.api<UserSessionsResponse>(`/v1/auth/users/${userId}/sessions/${id}`, {
+    method: "DELETE",
+  });
+}
+
+
+/*
+ async addSessions(): Promise<UserSessionsResponse> {
+    return await this.api<UserSessionsResponse>("/v1/standard/admin/sessions", {
+      method: "POST",
+    })
+  }
+
+  async updateSessions(id : String): Promise<UserSessionsResponse> {
+    return await this.api<UserSessionsResponse>(`v1/standard/admin/sessions/${id}`, {
+      method : "PUT",
     });
   }
+
+  async publishSessions(id : String): Promise<UserSessionsResponse> {
+    return await this.api<UserSessionsResponse>(`v1/standard/admin/sessions/${id}/publish`, {
+      method: "PATCH",
+    });
+  }
+
+  async reorganizeSessions(languageId : String): Promise<UserSessionsResponse> {
+    return await this.api<UserSessionsResponse>(`v1/standard/admin/languages/${languageId}/order`, {
+      method : "PUT",
+    });
+  }
+
+*/
 
   async getMe(): Promise<{ data: { user: User } }> {
     return await this.api("/v1/users/me");
