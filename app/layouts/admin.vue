@@ -400,7 +400,7 @@ const pageTitle = computed(() => {
 
 .sidebar-more {
   width: 26px; height: 26px;
-  border: none; background: none; color: #9CA3AF;
+  border: none; background: none; color: #4F46E5,;
   border-radius: 6px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: all 0.15s; flex-shrink: 0;
