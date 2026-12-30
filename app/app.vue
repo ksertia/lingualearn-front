@@ -3,12 +3,14 @@
     <NuxtPage />
   </NuxtLayout>
   <SessionExpiredModal />
-  <LanguageSwitcher />
+  <LanguageSwitcher class="langue-gauche" />
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" >
 import SessionExpiredModal from "~/components/session/SessionExpiredModal.vue";
 import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
+
+
 </script>
 
 <style>
@@ -23,5 +25,9 @@ import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
   opacity: 0;
   filter: blur(1rem);
 } */
+
+.langue-gauche {
+  right: 18rem !important;
+}
 
 </style>
